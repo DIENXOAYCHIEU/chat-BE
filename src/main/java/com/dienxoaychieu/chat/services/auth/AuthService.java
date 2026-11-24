@@ -1,32 +1,34 @@
 package com.dienxoaychieu.chat.services.auth;
 
+import com.dienxoaychieu.chat.dtos.auth.AuthResult;
 import com.dienxoaychieu.chat.dtos.auth.LoginRequest;
 import com.dienxoaychieu.chat.dtos.auth.LoginResponse;
 import com.dienxoaychieu.chat.dtos.auth.RegisterRequest;
 import com.dienxoaychieu.chat.dtos.user.UserDto;
-import com.dienxoaychieu.chat.dtos.auth.RefreshTokenRequest;
 import com.dienxoaychieu.chat.entities.User;
 import com.dienxoaychieu.chat.exceptions.InvalidCredentialsException;
 import com.dienxoaychieu.chat.interfaces.IAuth;
 import com.dienxoaychieu.chat.interfaces.ICreate;
 import com.dienxoaychieu.chat.interfaces.IUserQuery;
 import com.dienxoaychieu.chat.mappers.AuthMapper;
-import com.dienxoaychieu.chat.security.JwtService;
 import com.dienxoaychieu.chat.repositories.UserRepository;
+import com.dienxoaychieu.chat.security.JwtService;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import java.time.LocalDateTime;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService implements IAuth {
 
     private final IUserQuery userQueryService;
+
     @Qualifier("userCreateService")
     private final ICreate<User, RegisterRequest> userCreateService;
+
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final AuthMapper authMapper;
@@ -34,14 +36,14 @@ public class AuthService implements IAuth {
 
     @Override
     @Transactional
-    public LoginResponse register(RegisterRequest request) {
+    public AuthResult register(RegisterRequest request) {
         User user = userCreateService.create(request);
         return issueTokensAndSave(user);
     }
 
     @Override
     @Transactional
-    public LoginResponse login(LoginRequest request) {
+    public AuthResult login(LoginRequest request) {
         User user = userQueryService.findByEmail(request.getEmail());
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new InvalidCredentialsException("Email hoặc mật khẩu không chính xác");
@@ -51,9 +53,8 @@ public class AuthService implements IAuth {
 
     @Override
     @Transactional
-    public LoginResponse refreshToken(RefreshTokenRequest request) {
-        String token = request.getRefreshToken();
-        if (!jwtService.isValid(token)) {
+    public AuthResult refreshToken(String token) {
+        if (token == null || token.isBlank() || !jwtService.isValid(token)) {
             throw new InvalidCredentialsException("Refresh token không hợp lệ hoặc đã hết hạn");
         }
 
@@ -86,7 +87,7 @@ public class AuthService implements IAuth {
         return authMapper.toUserDto(user);
     }
 
-    private LoginResponse issueTokensAndSave(User user) {
+    private AuthResult issueTokensAndSave(User user) {
         String accessToken = jwtService.generateToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
 
@@ -96,6 +97,7 @@ public class AuthService implements IAuth {
         );
         userRepository.save(user);
 
-        return authMapper.toLoginResponse(accessToken, refreshToken, user);
+        LoginResponse response = authMapper.toLoginResponse(accessToken, user);
+        return new AuthResult(response, refreshToken);
     }
 }

@@ -13,9 +13,9 @@ public class AuthMapper {
 
     private final ModelMapper modelMapper;
 
-    public LoginResponse toLoginResponse(String accessToken, String refreshToken, User user) {
+    public LoginResponse toLoginResponse(String accessToken, User user) {
         UserDto userDto = toUserDto(user);
-        return new LoginResponse(accessToken, refreshToken, userDto);
+        return new LoginResponse(accessToken, userDto);
     }
 
     public UserDto toUserDto(User user) {
