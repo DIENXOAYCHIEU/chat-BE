@@ -1,0 +1,41 @@
+package com.dienxoaychieu.chat.services.user;
+
+import com.dienxoaychieu.chat.common.enums.RoleEnum;
+import com.dienxoaychieu.chat.dtos.auth.RegisterRequest;
+import com.dienxoaychieu.chat.entities.User;
+import com.dienxoaychieu.chat.interfaces.ICreate;
+import com.dienxoaychieu.chat.interfaces.IUserQuery;
+import com.dienxoaychieu.chat.repositories.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service("userCreateService")
+@RequiredArgsConstructor
+public class UserCreateService implements ICreate<User, RegisterRequest> {
+
+    private final UserRepository userRepository;
+    private final IUserQuery userQueryService;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    @Transactional
+    public User create(RegisterRequest request) {
+        userQueryService.existsByEmail(request.getEmail());
+        userQueryService.existsByPhone(request.getPhone());
+        userQueryService.existsByUsername(request.getUsername());
+
+        String hashedPassword = passwordEncoder.encode(request.getPassword());
+
+        User user = new User(
+                request.getUsername(),
+                request.getEmail(),
+                request.getPhone(),
+                hashedPassword,
+                RoleEnum.USER
+        );
+
+        return userRepository.save(user);
+    }
+}

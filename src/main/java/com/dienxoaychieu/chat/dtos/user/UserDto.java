@@ -1,0 +1,23 @@
+package com.dienxoaychieu.chat.dtos.user;
+
+import com.dienxoaychieu.chat.common.enums.RoleEnum;
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class UserDto {
+
+    private Long id;
+    private String username;
+    private String email;
+    private String phone;
+    private String avatar;
+    private RoleEnum role;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private LocalDateTime deletedAt;
+}
