@@ -6,7 +6,7 @@ import com.dienxoaychieu.chat.entities.User;
 import com.dienxoaychieu.chat.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.interfaces.IMail;
 import com.dienxoaychieu.chat.interfaces.IUpdate;
-import com.dienxoaychieu.chat.interfaces.IUserQuery;
+import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.repositories.PasswordResetTokenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class UserForgotPasswordService implements IUpdate<String, ForgotPasswordRequest> {
 
-    private final IUserQuery userQueryService;
+    private final IQueryUser userQueryService;
     private final PasswordResetTokenRepository tokenRepository;
     private final IMail mailService;
 

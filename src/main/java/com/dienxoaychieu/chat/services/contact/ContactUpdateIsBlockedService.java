@@ -4,9 +4,9 @@ import com.dienxoaychieu.chat.dtos.contact.ContactBlockRequest;
 import com.dienxoaychieu.chat.dtos.contact.ContactResponse;
 import com.dienxoaychieu.chat.entities.Contact;
 import com.dienxoaychieu.chat.entities.User;
-import com.dienxoaychieu.chat.interfaces.IContactQuery;
+import com.dienxoaychieu.chat.interfaces.IQueryContact;
 import com.dienxoaychieu.chat.interfaces.IUpdate;
-import com.dienxoaychieu.chat.interfaces.IUserQuery;
+import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.mappers.ContactMapper;
 import com.dienxoaychieu.chat.repositories.ContactRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContactUpdateIsBlockedService implements IUpdate<ContactResponse, ContactBlockRequest> {
 
     private final ContactRepository contactRepository;
-    private final IContactQuery contactQueryService;
-    private final IUserQuery userQueryService;
+    private final IQueryContact contactQueryService;
+    private final IQueryUser userQueryService;
     private final ContactMapper contactMapper;
 
     @Override

@@ -1,0 +1,53 @@
+package com.dienxoaychieu.chat.repositories;
+
+import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.entities.Room;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface RoomRepository extends JpaRepository<Room, Long> {
+
+    @Query("""
+        SELECT r FROM Room r
+        JOIN r.roomDetails rd1
+        JOIN r.roomDetails rd2
+        WHERE r.type = :type
+          AND rd1.user.id = :userId1
+          AND rd2.user.id = :userId2
+    """)
+    Optional<Room> findPrivateRoomBetweenUsers(
+            @Param("userId1") Long userId1,
+            @Param("userId2") Long userId2,
+            @Param("type") RoomTypeEnum type
+    );
+
+
+    @Query("""
+        SELECT r FROM Room r
+        JOIN r.roomDetails rd
+        WHERE rd.user.id = :userId
+        ORDER BY r.updatedAt DESC
+    """)
+    Page<Room> findRoomsByUserId(@Param("userId") Long userId, Pageable pageable);
+
+
+    @Query("""
+        SELECT DISTINCT r FROM Room r
+        JOIN r.roomDetails rd
+        WHERE rd.user.id = :userId
+          AND LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+        ORDER BY r.updatedAt DESC
+    """)
+    Page<Room> searchUserRoomsByName(
+            @Param("userId") Long userId,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
+}

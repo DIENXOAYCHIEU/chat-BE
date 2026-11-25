@@ -2,7 +2,10 @@ package com.dienxoaychieu.chat.interfaces;
 
 import com.dienxoaychieu.chat.entities.User;
 
-public interface IUserQuery {
+import java.util.Collection;
+import java.util.List;
+
+public interface IQueryUser {
     void existsByUsername(String username);
     void existsByEmail(String email);
     void existsByPhone(String phone);
@@ -10,4 +13,5 @@ public interface IUserQuery {
     User findByUsername(String username);
     User findByPhone(String phone);
     User getCurrentUser();
+    List<User> findAllByIds(Collection<Long> ids);
 }

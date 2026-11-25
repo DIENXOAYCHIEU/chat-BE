@@ -6,9 +6,10 @@ import com.dienxoaychieu.chat.dtos.contact.ContactCreateRequest;
 import com.dienxoaychieu.chat.dtos.contact.ContactFavoriteRequest;
 import com.dienxoaychieu.chat.dtos.contact.ContactFriendRequest;
 import com.dienxoaychieu.chat.dtos.contact.ContactResponse;
-import com.dienxoaychieu.chat.interfaces.IContactQuery;
+import com.dienxoaychieu.chat.interfaces.IQueryContact;
 import com.dienxoaychieu.chat.interfaces.ICreate;
 import com.dienxoaychieu.chat.interfaces.IDelete;
+import com.dienxoaychieu.chat.interfaces.IRestore;
 import com.dienxoaychieu.chat.interfaces.IUpdate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,13 +26,14 @@ import org.springframework.web.bind.annotation.*;
 public class ContactController {
 
     private final ICreate<ContactResponse, ContactCreateRequest> contactCreateService;
-    private final IContactQuery contactQueryService;
+    private final IQueryContact contactQueryService;
 
     private final IUpdate<ContactResponse, ContactBlockRequest> contactUpdateIsBlockedService;
     private final IUpdate<ContactResponse, ContactFriendRequest> contactUpdateIsFriendService;
     private final IUpdate<ContactResponse, ContactFavoriteRequest> contactUpdateIsFavoriteService;
 
     private final IDelete<ContactResponse, Long> contactDeleteService;
+    private final IRestore<ContactResponse, Long> contactRestoreService;
 
     // 1. Thêm người dùng vào danh bạ
     @PostMapping
@@ -137,7 +139,7 @@ public class ContactController {
     @PatchMapping("/{targetUserId}/restore")
     public ResponseEntity<SuccessResponse<ContactResponse>> restoreContact(
             @PathVariable Long targetUserId) {
-        ContactResponse response = contactDeleteService.restore(targetUserId);
+        ContactResponse response = contactRestoreService.restore(targetUserId);
         return ResponseEntity.ok(SuccessResponse.success("Khôi phục liên hệ thành công", response));
     }
 }

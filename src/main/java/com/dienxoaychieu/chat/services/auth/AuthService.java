@@ -9,7 +9,7 @@ import com.dienxoaychieu.chat.entities.User;
 import com.dienxoaychieu.chat.exceptions.InvalidCredentialsException;
 import com.dienxoaychieu.chat.interfaces.IAuth;
 import com.dienxoaychieu.chat.interfaces.ICreate;
-import com.dienxoaychieu.chat.interfaces.IUserQuery;
+import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.mappers.AuthMapper;
 import com.dienxoaychieu.chat.repositories.UserRepository;
 import com.dienxoaychieu.chat.security.JwtService;
@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AuthService implements IAuth {
 
-    private final IUserQuery userQueryService;
+    private final IQueryUser userQueryService;
 
     @Qualifier("userCreateService")
     private final ICreate<User, RegisterRequest> userCreateService;

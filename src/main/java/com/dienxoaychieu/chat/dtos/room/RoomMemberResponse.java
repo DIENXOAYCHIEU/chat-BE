@@ -1,0 +1,22 @@
+package com.dienxoaychieu.chat.dtos.room;
+
+import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class RoomMemberResponse {
+
+    private Long userId;
+    private String username;
+    private String avatar;
+    private String nickname;
+    private MemberRoleEnum role;
+    private Boolean isMuted;
+    private LocalDateTime joinedAt;
+}

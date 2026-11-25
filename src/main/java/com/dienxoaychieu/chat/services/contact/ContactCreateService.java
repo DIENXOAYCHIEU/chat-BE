@@ -7,7 +7,7 @@ import com.dienxoaychieu.chat.entities.User;
 import com.dienxoaychieu.chat.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.exceptions.DuplicateResourceException;
 import com.dienxoaychieu.chat.interfaces.ICreate;
-import com.dienxoaychieu.chat.interfaces.IUserQuery;
+import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.mappers.ContactMapper;
 import com.dienxoaychieu.chat.repositories.ContactRepository;
 import java.util.Optional;
@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContactCreateService implements ICreate<ContactResponse, ContactCreateRequest> {
 
     private final ContactRepository contactRepository;
-    private final IUserQuery userQueryService;
+    private final IQueryUser userQueryService;
     private final ContactMapper contactMapper;
 
     @Override

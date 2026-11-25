@@ -4,7 +4,7 @@ import com.dienxoaychieu.chat.common.enums.RoleEnum;
 import com.dienxoaychieu.chat.dtos.auth.RegisterRequest;
 import com.dienxoaychieu.chat.entities.User;
 import com.dienxoaychieu.chat.interfaces.ICreate;
-import com.dienxoaychieu.chat.interfaces.IUserQuery;
+import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserCreateService implements ICreate<User, RegisterRequest> {
 
     private final UserRepository userRepository;
-    private final IUserQuery userQueryService;
+    private final IQueryUser userQueryService;
     private final PasswordEncoder passwordEncoder;
 
     @Override
