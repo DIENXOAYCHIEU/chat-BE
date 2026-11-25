@@ -1,4 +1,4 @@
-package com.dienxoaychieu.chat.controllers.auth;
+package com.dienxoaychieu.chat.controllers;
 
 import com.dienxoaychieu.chat.config.AppProperties;
 import com.dienxoaychieu.chat.dtos.api.SuccessResponse;

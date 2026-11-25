@@ -9,4 +9,5 @@ public interface IUserQuery {
     User findByEmail(String email);
     User findByUsername(String username);
     User findByPhone(String phone);
+    User getCurrentUser();
 }

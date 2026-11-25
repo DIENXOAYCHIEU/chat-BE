@@ -6,6 +6,9 @@ import com.dienxoaychieu.chat.exceptions.ResourceNotFoundException;
 import com.dienxoaychieu.chat.interfaces.IUserQuery;
 import com.dienxoaychieu.chat.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service("userQueryService")
@@ -51,5 +54,16 @@ public class UserQueryService implements IUserQuery {
     public User findByPhone(String phone) {
         return userRepository.findByPhone(phone)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với SĐT: " + phone));
+    }
+    
+    @Override
+    public User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null 
+                || !authentication.isAuthenticated() 
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResourceNotFoundException("Người dùng chưa đăng nhập");
+        }
+        return findByUsername(authentication.getName());
     }
 }
