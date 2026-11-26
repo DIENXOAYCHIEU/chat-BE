@@ -31,6 +31,8 @@ public class RoomController {
     private final IUpdate<RoomMemberResponse, RoomUpdateIsMutedRequest> roomUpdateIsMutedService;
     private final IUpdate<RoomResponse, RoomUpdateMemberRequest> roomUpdateMemberService;
     private final IUpdate<RoomMemberResponse, RoomUpdateRoleRequest> roomUpdateRoleService;
+    private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
+
     private final IDelete<RoomResponse, Long> roomDeleteService;
 
     @PostMapping
@@ -118,4 +120,12 @@ public class RoomController {
         return ResponseEntity.ok(SuccessResponse.success("Giải tán nhóm thành công", deletedRoom));
     }
 
+
+    @PatchMapping("/read")
+    public ResponseEntity<SuccessResponse<RoomMemberResponse>> updateLastReadMessage(
+            @Valid @RequestBody RoomUpdateLastMsgDtRequest request
+    ) {
+        RoomMemberResponse updatedMember = roomUpdateLastMsgDtService.update(request);
+        return ResponseEntity.ok(SuccessResponse.success("Cập nhật trạng thái đã đọc thành công", updatedMember));
+    }
 }

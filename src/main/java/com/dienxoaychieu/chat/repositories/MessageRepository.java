@@ -1,0 +1,76 @@
+package com.dienxoaychieu.chat.repositories;
+
+import com.dienxoaychieu.chat.entities.Message;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+
+@Repository
+public interface MessageRepository extends JpaRepository<Message, Long> {
+
+    boolean existsByIdAndRoomId(Long id, Long roomId);
+
+    @Query(
+        value = "SELECT m FROM Message m " +
+                "LEFT JOIN FETCH m.sender " +
+                "LEFT JOIN FETCH m.replyTo " +
+                "WHERE m.room.id = :roomId " +
+                "ORDER BY m.id DESC",
+        countQuery = "SELECT COUNT(m) FROM Message m WHERE m.room.id = :roomId"
+    )
+    Page<Message> findByRoomIdWithDetails(@Param("roomId") Long roomId, Pageable pageable);
+
+    @Query(
+        value = "SELECT m FROM Message m " +
+                "LEFT JOIN FETCH m.sender " +
+                "WHERE m.room.id = :roomId " +
+                "AND m.isDeleted = false " +
+                "AND m.type <> com.dienxoaychieu.chat.common.enums.MessageTypeEnum.SYSTEM " +
+                "AND LOWER(m.content) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+                "ORDER BY m.id DESC",
+        countQuery = "SELECT COUNT(m) FROM Message m " +
+                     "WHERE m.room.id = :roomId " +
+                     "AND m.isDeleted = false " +
+                     "AND m.type <> com.dienxoaychieu.chat.common.enums.MessageTypeEnum.SYSTEM " +
+                     "AND LOWER(m.content) LIKE LOWER(CONCAT('%', :keyword, '%'))"
+    )
+    Page<Message> searchMessagesInRoom(
+            @Param("roomId") Long roomId,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
+    @Query("SELECT COUNT(m) FROM Message m " +
+           "WHERE m.room.id = :roomId " +
+           "AND m.id > :lastReadMessageId " +
+           "AND (m.sender IS NULL OR m.sender.id <> :userId)")
+    long countUnreadMessages(
+            @Param("roomId") Long roomId,
+            @Param("lastReadMessageId") Long lastReadMessageId,
+            @Param("userId") Long userId
+    );
+
+    @Query("SELECT COUNT(m) FROM Message m " +
+           "WHERE m.room.id = :roomId " +
+           "AND (m.sender IS NULL OR m.sender.id <> :userId)")
+    long countAllUnreadMessages(
+            @Param("roomId") Long roomId,
+            @Param("userId") Long userId
+    );
+
+    @Query("SELECT m.room.id, COUNT(m) " +
+           "FROM Message m " +
+           "JOIN RoomDetail rd ON rd.room.id = m.room.id AND rd.user.id = :userId " +
+           "WHERE m.room.id IN :roomIds " +
+           "AND (m.sender IS NULL OR m.sender.id <> :userId) " +
+           "AND (rd.lastReadMessageId IS NULL OR m.id > rd.lastReadMessageId) " +
+           "GROUP BY m.room.id")
+    List<Object[]> countUnreadMessagesByRoomIds(
+            @Param("roomIds") List<Long> roomIds,
+            @Param("userId") Long userId
+    );
+}

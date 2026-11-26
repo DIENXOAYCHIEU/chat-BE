@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -40,14 +41,31 @@ public class RoomMapper {
         return response;
     }
 
-    public RoomResponse toRoomResponse(Room room, List<RoomDetail> details, Long currentUserId) {
+    public RoomResponse toRoomResponse(
+            Room room,
+            List<RoomDetail> details,
+            Long currentUserId,
+            Long unreadCount
+    ) {
         RoomResponse response = modelMapper.map(room, RoomResponse.class);
+        response.setLastReadMessageId(null);
+        response.setUnreadCount(unreadCount != null ? unreadCount : 0L);
 
         if (details != null && !details.isEmpty()) {
             List<RoomMemberResponse> memberResponses = details.stream()
                     .map(this::toRoomMemberResponse)
                     .toList();
             response.setMembers(memberResponses);
+
+            if (currentUserId != null) {
+                details.stream()
+                        .filter(d -> d.getUser() != null && d.getUser().getId().equals(currentUserId))
+                        .findFirst()
+                        .ifPresent(currentDetail -> {
+                            response.setLastReadMessageId(currentDetail.getLastReadMessageId());
+                            response.setIsMuted(currentDetail.getIsMuted());
+                        });
+            }
 
             if (room.getType() == RoomTypeEnum.PRIVATE && currentUserId != null) {
                 details.stream()
@@ -68,11 +86,28 @@ public class RoomMapper {
         return response;
     }
 
+    public RoomResponse toRoomResponse(Room room, List<RoomDetail> details, Long currentUserId) {
+        return toRoomResponse(room, details, currentUserId, 0L);
+    }
+
     public RoomResponse toRoomResponse(Room room, Long currentUserId) {
-        return toRoomResponse(room, room.getRoomDetails(), currentUserId);
+        return toRoomResponse(room, room.getRoomDetails(), currentUserId, 0L);
+    }
+
+    public Page<RoomResponse> toRoomResponsePage(
+            Page<Room> roomPage,
+            Long currentUserId,
+            Map<Long, Long> unreadCountMap
+    ) {
+        return roomPage.map(room -> toRoomResponse(
+                room,
+                room.getRoomDetails(),
+                currentUserId,
+                unreadCountMap.getOrDefault(room.getId(), 0L)
+        ));
     }
 
     public Page<RoomResponse> toRoomResponsePage(Page<Room> roomPage, Long currentUserId) {
-        return roomPage.map(room -> toRoomResponse(room, currentUserId));
+        return toRoomResponsePage(roomPage, currentUserId, Collections.emptyMap());
     }
 }

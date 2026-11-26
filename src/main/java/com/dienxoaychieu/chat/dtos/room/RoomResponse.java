@@ -18,7 +18,8 @@ public class RoomResponse {
     private RoomTypeEnum type;
     private String avatarUrl;
     private String bgUrl;
-    private Long lastMessageId;
+    private Long lastReadMessageId;
+    private Long unreadCount;
     private Boolean isMuted;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

@@ -1,0 +1,65 @@
+package com.dienxoaychieu.chat.mappers;
+
+import com.dienxoaychieu.chat.dtos.message.MessageCreateRequest;
+import com.dienxoaychieu.chat.dtos.message.MessageResponse;
+import com.dienxoaychieu.chat.entities.Message;
+import com.dienxoaychieu.chat.entities.User;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class MessageMapper {
+
+    private final ModelMapper modelMapper;
+
+    public Message toMessageEntity(MessageCreateRequest request) {
+        Message message = modelMapper.map(request, Message.class);
+        message.setId(null);
+        return message;
+    }
+
+    public MessageResponse toMessageResponse(Message message) {
+        if (message == null) {
+            return null;
+        }
+
+        MessageResponse response = modelMapper.map(message, MessageResponse.class);
+
+        if (message.getRoom() != null) {
+            response.setRoomId(message.getRoom().getId());
+        }
+
+        User sender = message.getSender();
+        if (sender != null) {
+            response.setSenderId(sender.getId());
+            response.setSenderName(sender.getUsername());
+            response.setSenderAvatar(sender.getAvatar());
+        } else {
+            response.setSenderName("Hệ thống");
+        }
+
+        Message replyTo = message.getReplyTo();
+        if (replyTo != null) {
+            response.setReplyToId(replyTo.getId());
+            response.setReplyToContent(
+                    Boolean.TRUE.equals(replyTo.getIsDeleted())
+                            ? "Tin nhắn đã bị thu hồi"
+                            : replyTo.getContent()
+            );
+        }
+
+        if (Boolean.TRUE.equals(message.getIsDeleted())) {
+            response.setContent("Tin nhắn đã bị thu hồi");
+            response.setFileUrl(null);
+        }
+
+        return response;
+    }
+
+    public Page<MessageResponse> toMessageResponsePage(Page<Message> messagePage) {
+        return messagePage.map(this::toMessageResponse);
+    }
+}

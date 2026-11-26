@@ -1,0 +1,81 @@
+package com.dienxoaychieu.chat.services.message;
+
+import com.dienxoaychieu.chat.common.enums.MessageTypeEnum;
+import com.dienxoaychieu.chat.dtos.message.MessageCreateRequest;
+import com.dienxoaychieu.chat.dtos.message.MessageResponse;
+import com.dienxoaychieu.chat.dtos.room.RoomMemberResponse;
+import com.dienxoaychieu.chat.dtos.room.RoomResponse;
+import com.dienxoaychieu.chat.dtos.room.RoomUpdateLastMsgDtRequest;
+import com.dienxoaychieu.chat.dtos.room.RoomUpdateLastMsgRequest;
+import com.dienxoaychieu.chat.entities.Message;
+import com.dienxoaychieu.chat.entities.Room;
+import com.dienxoaychieu.chat.entities.RoomDetail;
+import com.dienxoaychieu.chat.entities.User;
+import com.dienxoaychieu.chat.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.interfaces.*;
+import com.dienxoaychieu.chat.mappers.MessageMapper;
+import com.dienxoaychieu.chat.repositories.MessageRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service("messageCreateService")
+@RequiredArgsConstructor
+public class MessageCreateService implements ICreate<MessageResponse, MessageCreateRequest> {
+
+    private final MessageRepository messageRepository;
+    private final IQueryRoom roomQueryService;
+    private final IQueryUser userQueryService;
+    private final IQueryMessage messageQueryService;
+    private final MessageMapper messageMapper;
+
+    private final IUpdate<RoomResponse, RoomUpdateLastMsgRequest> roomUpdateLastMsgService;
+    private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
+
+    @Override
+    @Transactional
+    public MessageResponse create(MessageCreateRequest request) {
+        User currentUser = userQueryService.getCurrentUser();
+        Room room = roomQueryService.findEntityById(request.getRoomId());
+        RoomDetail memberDetail = roomQueryService.findMemberDetail(room.getId(), currentUser.getId());
+
+        if (memberDetail.isChatLocked()) {
+            throw new BadRequestException("Bạn đang bị tạm khóa quyền gửi tin nhắn trong phòng này.");
+        }
+
+        if ((request.getContent() == null || request.getContent().trim().isEmpty())
+                && (request.getFileUrl() == null || request.getFileUrl().trim().isEmpty())) {
+            throw new BadRequestException("Tin nhắn phải có nội dung văn bản hoặc tệp đính kèm.");
+        }
+
+        Message replyToMessage = null;
+        if (request.getReplyToId() != null) {
+            replyToMessage = messageQueryService.findEntityById(request.getReplyToId());
+            if (!replyToMessage.getRoom().getId().equals(room.getId())) {
+                throw new BadRequestException("Không thể trả lời tin nhắn từ phòng chat khác.");
+            }
+        }
+
+        Message message = messageMapper.toMessageEntity(request);
+        message.setRoom(room);
+        message.setSender(currentUser);
+        message.setType(request.getType() != null ? request.getType() : MessageTypeEnum.TEXT);
+        message.setContent(request.getContent() != null ? request.getContent().trim() : null);
+        message.setReplyTo(replyToMessage);
+
+        Message savedMessage = messageRepository.save(message);
+
+        roomUpdateLastMsgService.update(RoomUpdateLastMsgRequest.builder()
+                .roomId(room.getId())
+                .lastMessageId(savedMessage.getId())
+                .build());
+
+        roomUpdateLastMsgDtService.update(RoomUpdateLastMsgDtRequest.builder()
+                .roomId(room.getId())
+                .userId(currentUser.getId())
+                .lastReadMessageId(savedMessage.getId())
+                .build());
+
+        return messageMapper.toMessageResponse(savedMessage);
+    }
+}

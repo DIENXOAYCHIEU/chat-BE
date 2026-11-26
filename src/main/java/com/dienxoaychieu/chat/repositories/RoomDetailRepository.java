@@ -3,6 +3,7 @@ package com.dienxoaychieu.chat.repositories;
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
 import com.dienxoaychieu.chat.entities.RoomDetail;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -40,4 +41,18 @@ public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
     long countByRoomIdAndRole(Long roomId, MemberRoleEnum role);
 
     void deleteByRoomIdAndUserId(Long roomId, Long userId);
+
+    @Modifying(clearAutomatically = true)
+    @Query("""
+        UPDATE RoomDetail rd 
+        SET rd.lastReadMessageId = :lastReadMessageId 
+        WHERE rd.room.id = :roomId 
+          AND rd.user.id = :userId 
+          AND (rd.lastReadMessageId IS NULL OR rd.lastReadMessageId < :lastReadMessageId)
+    """)
+    int updateLastReadMessageIdIfNewer(
+            @Param("roomId") Long roomId,
+            @Param("userId") Long userId,
+            @Param("lastReadMessageId") Long lastReadMessageId
+    );
 }

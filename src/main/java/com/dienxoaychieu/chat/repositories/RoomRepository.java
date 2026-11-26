@@ -5,6 +5,7 @@ import com.dienxoaychieu.chat.entities.Room;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -28,7 +29,6 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             @Param("type") RoomTypeEnum type
     );
 
-
     @Query("""
         SELECT r FROM Room r
         JOIN r.roomDetails rd
@@ -36,7 +36,6 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
         ORDER BY r.updatedAt DESC
     """)
     Page<Room> findRoomsByUserId(@Param("userId") Long userId, Pageable pageable);
-
 
     @Query("""
         SELECT DISTINCT r FROM Room r
@@ -50,4 +49,13 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             @Param("keyword") String keyword,
             Pageable pageable
     );
+
+    @Modifying(clearAutomatically = true)
+    @Query("""
+        UPDATE Room r 
+        SET r.lastMessageId = :messageId, r.updatedAt = CURRENT_TIMESTAMP 
+        WHERE r.id = :roomId 
+          AND (r.lastMessageId IS NULL OR r.lastMessageId < :messageId)
+    """)
+    int updateLastMessageIdIfNewer(@Param("roomId") Long roomId, @Param("messageId") Long messageId);
 }
