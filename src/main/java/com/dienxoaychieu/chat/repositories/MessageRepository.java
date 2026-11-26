@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -73,4 +75,12 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             @Param("roomIds") List<Long> roomIds,
             @Param("userId") Long userId
     );
+
+    @Query("""
+        SELECT m FROM Message m
+        LEFT JOIN FETCH m.sender
+        LEFT JOIN FETCH m.replyTo
+        WHERE m.id IN :messageIds
+    """)
+    List<Message> findAllByIdsWithDetails(@Param("messageIds") Collection<Long> messageIds);
 }

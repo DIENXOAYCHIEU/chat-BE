@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.mappers;
 
 import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.dtos.message.MessageResponse;
 import com.dienxoaychieu.chat.dtos.room.RoomCreateRequest;
 import com.dienxoaychieu.chat.dtos.room.RoomMemberResponse;
 import com.dienxoaychieu.chat.dtos.room.RoomResponse;
@@ -45,11 +46,13 @@ public class RoomMapper {
             Room room,
             List<RoomDetail> details,
             Long currentUserId,
-            Long unreadCount
+            Long unreadCount,
+            MessageResponse lastMessage
     ) {
         RoomResponse response = modelMapper.map(room, RoomResponse.class);
         response.setLastReadMessageId(null);
         response.setUnreadCount(unreadCount != null ? unreadCount : 0L);
+        response.setLastMessage(lastMessage);
 
         if (details != null && !details.isEmpty()) {
             List<RoomMemberResponse> memberResponses = details.stream()
@@ -64,6 +67,7 @@ public class RoomMapper {
                         .ifPresent(currentDetail -> {
                             response.setLastReadMessageId(currentDetail.getLastReadMessageId());
                             response.setIsMuted(currentDetail.getIsMuted());
+                            response.setMutedUntil(currentDetail.getMutedUntil());
                         });
             }
 
@@ -86,12 +90,36 @@ public class RoomMapper {
         return response;
     }
 
+    public RoomResponse toRoomResponse(
+            Room room,
+            List<RoomDetail> details,
+            Long currentUserId,
+            Long unreadCount
+    ) {
+        return toRoomResponse(room, details, currentUserId, unreadCount, null);
+    }
+
     public RoomResponse toRoomResponse(Room room, List<RoomDetail> details, Long currentUserId) {
-        return toRoomResponse(room, details, currentUserId, 0L);
+        return toRoomResponse(room, details, currentUserId, 0L, null);
     }
 
     public RoomResponse toRoomResponse(Room room, Long currentUserId) {
-        return toRoomResponse(room, room.getRoomDetails(), currentUserId, 0L);
+        return toRoomResponse(room, room.getRoomDetails(), currentUserId, 0L, null);
+    }
+
+    public Page<RoomResponse> toRoomResponsePage(
+            Page<Room> roomPage,
+            Long currentUserId,
+            Map<Long, Long> unreadCountMap,
+            Map<Long, MessageResponse> lastMessageMap
+    ) {
+        return roomPage.map(room -> toRoomResponse(
+                room,
+                room.getRoomDetails(),
+                currentUserId,
+                unreadCountMap.getOrDefault(room.getId(), 0L),
+                lastMessageMap != null ? lastMessageMap.get(room.getLastMessageId()) : null
+        ));
     }
 
     public Page<RoomResponse> toRoomResponsePage(
@@ -99,15 +127,10 @@ public class RoomMapper {
             Long currentUserId,
             Map<Long, Long> unreadCountMap
     ) {
-        return roomPage.map(room -> toRoomResponse(
-                room,
-                room.getRoomDetails(),
-                currentUserId,
-                unreadCountMap.getOrDefault(room.getId(), 0L)
-        ));
+        return toRoomResponsePage(roomPage, currentUserId, unreadCountMap, Collections.emptyMap());
     }
 
     public Page<RoomResponse> toRoomResponsePage(Page<Room> roomPage, Long currentUserId) {
-        return toRoomResponsePage(roomPage, currentUserId, Collections.emptyMap());
+        return toRoomResponsePage(roomPage, currentUserId, Collections.emptyMap(), Collections.emptyMap());
     }
 }

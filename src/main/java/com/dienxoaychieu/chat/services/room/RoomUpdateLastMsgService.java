@@ -10,6 +10,7 @@ import com.dienxoaychieu.chat.repositories.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Collections;
 
 @Service("roomUpdateLastMsgService")
 @RequiredArgsConstructor
@@ -33,6 +34,6 @@ public class RoomUpdateLastMsgService implements IUpdate<RoomResponse, RoomUpdat
             room.setLastMessageId(request.getLastMessageId());
         }
 
-        return roomMapper.toRoomResponse(room, room.getRoomDetails(), null);
+        return roomMapper.toRoomResponse(room, Collections.emptyList(), null);
     }
 }

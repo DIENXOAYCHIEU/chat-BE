@@ -18,5 +18,6 @@ public class RoomMemberResponse {
     private String nickname;
     private MemberRoleEnum role;
     private Boolean isMuted;
+    private LocalDateTime mutedUntil;
     private LocalDateTime joinedAt;
 }

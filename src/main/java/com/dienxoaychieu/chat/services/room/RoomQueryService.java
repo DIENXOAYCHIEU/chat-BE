@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.services.room;
 
+import com.dienxoaychieu.chat.dtos.message.MessageResponse;
 import com.dienxoaychieu.chat.dtos.room.RoomMemberResponse;
 import com.dienxoaychieu.chat.dtos.room.RoomResponse;
 import com.dienxoaychieu.chat.entities.Room;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service("roomQueryService")
 @Transactional(readOnly = true)
@@ -75,11 +77,18 @@ public class RoomQueryService implements IQueryRoom {
         List<RoomDetail> details = roomDetailRepository.findAllByRoomIdWithUser(roomId);
         Map<Long, Long> unreadMap = messageQueryService.getUnreadCountMapByRoomIds(List.of(roomId), currentUser.getId());
 
+        MessageResponse lastMessage = null;
+        if (room.getLastMessageId() != null) {
+            lastMessage = messageQueryService.getMessageResponseMapByIds(List.of(room.getLastMessageId()))
+                    .get(room.getLastMessageId());
+        }
+
         return roomMapper.toRoomResponse(
                 room,
                 details,
                 currentUser.getId(),
-                unreadMap.getOrDefault(roomId, 0L)
+                unreadMap.getOrDefault(roomId, 0L),
+                lastMessage
         );
     }
 
@@ -87,14 +96,7 @@ public class RoomQueryService implements IQueryRoom {
     public Page<RoomResponse> getMyRooms(Pageable pageable) {
         User currentUser = userQueryService.getCurrentUser();
         Page<Room> roomPage = roomRepository.findRoomsByUserId(currentUser.getId(), pageable);
-
-        List<Long> roomIds = roomPage.getContent().stream()
-                .filter(r -> r.getLastMessageId() != null)
-                .map(Room::getId)
-                .toList();
-
-        Map<Long, Long> unreadCountMap = messageQueryService.getUnreadCountMapByRoomIds(roomIds, currentUser.getId());
-        return roomMapper.toRoomResponsePage(roomPage, currentUser.getId(), unreadCountMap);
+        return buildRoomResponsePage(roomPage, currentUser.getId());
     }
 
     @Override
@@ -110,14 +112,7 @@ public class RoomQueryService implements IQueryRoom {
                 keyword.trim(),
                 pageable
         );
-
-        List<Long> roomIds = roomPage.getContent().stream()
-                .filter(r -> r.getLastMessageId() != null)
-                .map(Room::getId)
-                .toList();
-
-        Map<Long, Long> unreadCountMap = messageQueryService.getUnreadCountMapByRoomIds(roomIds, currentUser.getId());
-        return roomMapper.toRoomResponsePage(roomPage, currentUser.getId(), unreadCountMap);
+        return buildRoomResponsePage(roomPage, currentUser.getId());
     }
 
     @Override
@@ -130,5 +125,25 @@ public class RoomQueryService implements IQueryRoom {
         return roomDetailRepository.findAllByRoomIdWithUser(roomId).stream()
                 .map(roomMapper::toRoomMemberResponse)
                 .toList();
+    }
+
+    private Page<RoomResponse> buildRoomResponsePage(Page<Room> roomPage, Long currentUserId) {
+        List<Room> roomsWithMessages = roomPage.getContent().stream()
+                .filter(r -> r.getLastMessageId() != null)
+                .toList();
+
+        List<Long> roomIds = roomsWithMessages.stream()
+                .map(Room::getId)
+                .toList();
+
+        List<Long> lastMessageIds = roomsWithMessages.stream()
+                .map(Room::getLastMessageId)
+                .filter(Objects::nonNull)
+                .toList();
+
+        Map<Long, Long> unreadCountMap = messageQueryService.getUnreadCountMapByRoomIds(roomIds, currentUserId);
+        Map<Long, MessageResponse> lastMessageMap = messageQueryService.getMessageResponseMapByIds(lastMessageIds);
+
+        return roomMapper.toRoomResponsePage(roomPage, currentUserId, unreadCountMap, lastMessageMap);
     }
 }

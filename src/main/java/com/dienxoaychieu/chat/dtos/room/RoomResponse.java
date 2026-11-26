@@ -1,9 +1,11 @@
 package com.dienxoaychieu.chat.dtos.room;
 
 import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.dtos.message.MessageResponse;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -18,10 +20,14 @@ public class RoomResponse {
     private RoomTypeEnum type;
     private String avatarUrl;
     private String bgUrl;
+    private MessageResponse lastMessage;
     private Long lastReadMessageId;
     private Long unreadCount;
     private Boolean isMuted;
+    private LocalDateTime mutedUntil;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private List<RoomMemberResponse> members;
+
+    @Builder.Default
+    private List<RoomMemberResponse> members = new ArrayList<>();
 }

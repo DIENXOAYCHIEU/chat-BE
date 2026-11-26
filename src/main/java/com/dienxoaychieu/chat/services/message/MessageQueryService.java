@@ -15,9 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service("messageQueryService")
@@ -92,4 +91,26 @@ public class MessageQueryService implements IQueryMessage {
                 ));
     }
 
+    @Override
+    public Map<Long, MessageResponse> getMessageResponseMapByIds(Collection<Long> messageIds) {
+        if (messageIds == null || messageIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Set<Long> uniqueIds = messageIds.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        if (uniqueIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        return messageRepository.findAllByIdsWithDetails(uniqueIds)
+                .stream()
+                .map(messageMapper::toMessageResponse)
+                .collect(Collectors.toMap(
+                        MessageResponse::getId,
+                        Function.identity()
+                ));
+    }
 }
