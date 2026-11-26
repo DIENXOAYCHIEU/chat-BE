@@ -3,68 +3,69 @@ package com.dienxoaychieu.chat.entities;
 import com.dienxoaychieu.chat.common.enums.RoleEnum;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(name = "users")
-@Setter
 @Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@SQLDelete(sql = "UPDATE users SET deleted_at = NOW() WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 public class User {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "id")
+  private Long id;
 
-    @Column(name = "username", nullable = false, unique = true, length = 50)
-    private String username;
+  @Column(name = "username", nullable = false, unique = true, length = 50)
+  private String username;
 
-    @Column(name = "email", nullable = false, unique = true, length = 50)
-    private String email;
+  @Column(name = "email", nullable = false, unique = true, length = 100)
+  private String email;
 
-    @Column(name = "phone", nullable = false, unique = true, length = 10)
-    private String phone;
+  @Column(name = "phone", nullable = false, unique = true, length = 15)
+  private String phone;
 
-    @Column(name = "password", nullable = false, length = 255)
-    private String password;
+  @Column(name = "password", nullable = false, length = 255)
+  private String password;
 
-    @Column(name = "avatar", nullable = true, length = 50)
-    private String avatar;
+  @Column(name = "avatar", length = 255)
+  private String avatar;
 
-    @Column(name = "role", nullable = false, length = 20)
-    private RoleEnum role;
+  @Column(name = "name", nullable = false, length = 100)
+  private String name;
 
-    @Column(name = "refresh_token", length = 512)
-    private String refreshToken;
+  @Builder.Default
+  @Enumerated(EnumType.STRING)
+  @Column(name = "role", nullable = false, length = 20)
+  private RoleEnum role = RoleEnum.USER;
 
-    @Column(name = "refresh_token_expiry")
-    private LocalDateTime refreshTokenExpiry;
+  @Column(name = "refresh_token", length = 512)
+  private String refreshToken;
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt;
+  @Column(name = "refresh_token_expiry")
+  private LocalDateTime refreshTokenExpiry;
 
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
+  @CreationTimestamp
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private LocalDateTime createdAt;
 
-    @Column(name = "deleted_at")
-    private LocalDateTime deletedAt;
+  @UpdateTimestamp
+  @Column(name = "updated_at", nullable = false)
+  private LocalDateTime updatedAt;
 
-    public User() {}
-
-    public User(
-        String username,
-        String email,
-        String phone,
-        String password,
-        RoleEnum role
-    ) {
-        this.username = username;
-        this.email = email;
-        this.phone = phone;
-        this.password = password;
-        this.role = role != null ? role : RoleEnum.USER;
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-    }
+  @Column(name = "deleted_at")
+  private LocalDateTime deletedAt;
 }

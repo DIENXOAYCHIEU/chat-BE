@@ -21,6 +21,10 @@ public class RegisterRequest {
     @Size(min = 8, max = 20, message = "Mật khẩu từ 8 đến 20 ký tự")
     private String password;
 
+    @NotBlank(message = "Họ và tên không được để trống")
+    @Size(min = 2, max = 100, message = "Họ và tên từ 2 đến 100 ký tự")
+    private String name;
+
     @NotBlank(message = "Email không được để trống")
     @Email(message = "Hãy cung cấp địa chỉ email hợp lệ")
     private String email;

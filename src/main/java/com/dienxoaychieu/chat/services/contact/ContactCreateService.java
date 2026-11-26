@@ -35,7 +35,7 @@ public class ContactCreateService implements ICreate<ContactResponse, ContactCre
 
         String nickname = (request.getNickname() != null && !request.getNickname().isBlank())
             ? request.getNickname().trim()
-            : targetUser.getUsername();
+            : targetUser.getName();
 
         Optional<Contact> existingOpt = contactRepository.findAnyContact(owner.getId(), targetUser.getId());
 

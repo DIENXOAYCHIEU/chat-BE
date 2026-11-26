@@ -62,6 +62,13 @@ public class UserQueryService implements IQueryUser {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với SĐT: " + phone));
     }
 
+
+    @Override
+    public User findByName(String name) {
+        return userRepository.findByName(name)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với tên: " + name));
+    }
+
     @Override
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

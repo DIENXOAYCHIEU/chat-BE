@@ -28,13 +28,13 @@ public class UserCreateService implements ICreate<User, RegisterRequest> {
 
         String hashedPassword = passwordEncoder.encode(request.getPassword());
 
-        User user = new User(
-                request.getUsername(),
-                request.getEmail(),
-                request.getPhone(),
-                hashedPassword,
-                RoleEnum.USER
-        );
+        User user = User.builder()
+                .username(request.getUsername())
+                .email(request.getEmail())
+                .phone(request.getPhone())
+                .name(request.getName())
+                .password(hashedPassword)
+                .build();
 
         return userRepository.save(user);
     }

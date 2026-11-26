@@ -12,6 +12,7 @@ public interface IQueryUser {
     User findByEmail(String email);
     User findByUsername(String username);
     User findByPhone(String phone);
+    User findByName(String name);
     User getCurrentUser();
     List<User> findAllByIds(Collection<Long> ids);
 }
