@@ -1,4 +1,4 @@
-package com.dienxoaychieu.chat.controllers;
+package com.dienxoaychieu.chat.controllers.v1;
 
 import com.dienxoaychieu.chat.dtos.api.SuccessResponse;
 import com.dienxoaychieu.chat.dtos.message.MessageCreateRequest;
@@ -16,7 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/messages")
+@RequestMapping("/api/v1/messages")
 @RequiredArgsConstructor
 public class MessageController {
 

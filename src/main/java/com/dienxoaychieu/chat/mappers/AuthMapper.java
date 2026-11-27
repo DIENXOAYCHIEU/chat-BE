@@ -4,21 +4,16 @@ import com.dienxoaychieu.chat.dtos.auth.LoginResponse;
 import com.dienxoaychieu.chat.dtos.user.UserDto;
 import com.dienxoaychieu.chat.entities.User;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
 public class AuthMapper {
 
-    private final ModelMapper modelMapper;
+    private final UserMapper userMapper;
 
     public LoginResponse toLoginResponse(String accessToken, User user) {
-        UserDto userDto = toUserDto(user);
+        UserDto userDto = userMapper.toUserDto(user);
         return new LoginResponse(accessToken, userDto);
-    }
-
-    public UserDto toUserDto(User user) {
-        return modelMapper.map(user, UserDto.class);
     }
 }

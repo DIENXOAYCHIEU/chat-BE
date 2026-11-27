@@ -34,8 +34,11 @@ public class MessageMapper {
 
         User sender = message.getSender();
         if (sender != null) {
+            String displayName = (sender.getName() != null && !sender.getName().isBlank())
+                    ? sender.getName()
+                    : sender.getUsername();
             response.setSenderId(sender.getId());
-            response.setSenderName(sender.getUsername());
+            response.setSenderName(displayName);
             response.setSenderAvatar(sender.getAvatar());
         } else {
             response.setSenderName("Hệ thống");

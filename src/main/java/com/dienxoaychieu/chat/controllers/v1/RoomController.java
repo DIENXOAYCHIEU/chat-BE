@@ -1,5 +1,6 @@
-package com.dienxoaychieu.chat.controllers;
+package com.dienxoaychieu.chat.controllers.v1;
 
+import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.dtos.api.SuccessResponse;
 import com.dienxoaychieu.chat.dtos.room.*;
 import com.dienxoaychieu.chat.interfaces.ICreate;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/rooms")
+@RequestMapping("/api/v1/rooms")
 @RequiredArgsConstructor
 public class RoomController {
 
@@ -50,6 +51,26 @@ public class RoomController {
     ) {
         Pageable pageable = PageRequest.of(page, size);
         Page<RoomResponse> rooms = roomQueryService.getMyRooms(pageable);
+        return ResponseEntity.ok(SuccessResponse.success("Lấy danh sách phòng thành công", rooms));
+    }
+
+    @GetMapping("/private")
+    public ResponseEntity<SuccessResponse<Page<RoomResponse>>> getMyRoomsPrivate(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<RoomResponse> rooms = roomQueryService.getMyRooms(pageable, RoomTypeEnum.PRIVATE);
+        return ResponseEntity.ok(SuccessResponse.success("Lấy danh sách phòng thành công", rooms));
+    }
+
+    @GetMapping("/group")
+    public ResponseEntity<SuccessResponse<Page<RoomResponse>>> getMyRoomsGroup(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<RoomResponse> rooms = roomQueryService.getMyRooms(pageable, RoomTypeEnum.GROUP);
         return ResponseEntity.ok(SuccessResponse.success("Lấy danh sách phòng thành công", rooms));
     }
 

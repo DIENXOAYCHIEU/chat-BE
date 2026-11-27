@@ -16,7 +16,10 @@ public class UserDto {
     private String email;
     private String phone;
     private String avatar;
+    private String bgUrl;
     private String name;
+    private String bio;
+    private LocalDateTime lastActiveAt;
     private RoleEnum role;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.interfaces;
 
+import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.dtos.room.RoomMemberResponse;
 import com.dienxoaychieu.chat.dtos.room.RoomResponse;
 import com.dienxoaychieu.chat.entities.Room;
@@ -20,6 +21,8 @@ public interface IQueryRoom {
     RoomResponse getRoomById(Long roomId);
 
     Page<RoomResponse> getMyRooms(Pageable pageable);
+
+    Page<RoomResponse> getMyRooms(Pageable pageable, RoomTypeEnum type);
 
     Page<RoomResponse> searchMyRooms(String keyword, Pageable pageable);
 

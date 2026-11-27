@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.services.room;
 
+import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.dtos.message.MessageResponse;
 import com.dienxoaychieu.chat.dtos.room.RoomMemberResponse;
 import com.dienxoaychieu.chat.dtos.room.RoomResponse;
@@ -96,6 +97,13 @@ public class RoomQueryService implements IQueryRoom {
     public Page<RoomResponse> getMyRooms(Pageable pageable) {
         User currentUser = userQueryService.getCurrentUser();
         Page<Room> roomPage = roomRepository.findRoomsByUserId(currentUser.getId(), pageable);
+        return buildRoomResponsePage(roomPage, currentUser.getId());
+    }
+
+    @Override
+    public Page<RoomResponse> getMyRooms(Pageable pageable, RoomTypeEnum type) {
+        User currentUser = userQueryService.getCurrentUser();
+        Page<Room> roomPage = roomRepository.findRoomsByUserId(currentUser.getId(), type ,pageable);
         return buildRoomResponsePage(roomPage, currentUser.getId());
     }
 

@@ -11,6 +11,7 @@ import com.dienxoaychieu.chat.interfaces.IAuth;
 import com.dienxoaychieu.chat.interfaces.ICreate;
 import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.mappers.AuthMapper;
+import com.dienxoaychieu.chat.mappers.UserMapper;
 import com.dienxoaychieu.chat.repositories.UserRepository;
 import com.dienxoaychieu.chat.security.JwtService;
 import java.time.LocalDateTime;
@@ -32,6 +33,7 @@ public class AuthService implements IAuth {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final AuthMapper authMapper;
+    private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -84,7 +86,7 @@ public class AuthService implements IAuth {
     @Override
     public UserDto me(String username) {
         User user = userQueryService.findByUsername(username);
-        return authMapper.toUserDto(user);
+        return userMapper.toUserDto(user);
     }
 
     private AuthResult issueTokensAndSave(User user) {

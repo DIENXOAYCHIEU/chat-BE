@@ -1,0 +1,37 @@
+package com.dienxoaychieu.chat.services.user;
+
+import com.dienxoaychieu.chat.dtos.user.UserDto;
+import com.dienxoaychieu.chat.dtos.user.UserSearchRequest;
+import com.dienxoaychieu.chat.entities.User;
+import com.dienxoaychieu.chat.interfaces.IQueryUser;
+import com.dienxoaychieu.chat.interfaces.ISearch;
+import com.dienxoaychieu.chat.mappers.UserMapper;
+import com.dienxoaychieu.chat.repositories.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service("userSearchService")
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class UserSearchService implements ISearch<Page<UserDto>, UserSearchRequest> {
+
+    private final UserRepository userRepository;
+    private final IQueryUser userQueryService;
+    private final UserMapper userMapper;
+
+    @Override
+    public Page<UserDto> search(UserSearchRequest request) {
+        String keyword = (request.keyword() != null) ? request.keyword().trim() : "";
+        User currentUser = userQueryService.getCurrentUser();
+
+        Page<User> userPage = userRepository.searchUsersExcludeSelf(
+            keyword,
+            currentUser.getId(),
+            request.pageable()
+        );
+
+        return userPage.map(userMapper::toUserDto);
+    }
+}

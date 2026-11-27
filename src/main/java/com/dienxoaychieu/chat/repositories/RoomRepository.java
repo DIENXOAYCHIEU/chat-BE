@@ -37,6 +37,20 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     """)
     Page<Room> findRoomsByUserId(@Param("userId") Long userId, Pageable pageable);
 
+    @Query("""
+        SELECT r 
+        FROM Room r 
+        JOIN r.roomDetails rd 
+        WHERE rd.user.id = :userId 
+          AND r.type = :type 
+        ORDER BY r.updatedAt DESC
+        """)
+    Page<Room> findRoomsByUserId(
+        @Param("userId") Long userId, 
+        @Param("type") RoomTypeEnum type, 
+        Pageable pageable
+    );
+
     @Query(
         value = """
             SELECT DISTINCT r FROM Room r

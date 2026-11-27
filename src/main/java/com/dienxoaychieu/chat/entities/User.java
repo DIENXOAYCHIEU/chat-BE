@@ -44,8 +44,18 @@ public class User {
   @Column(name = "avatar", length = 255)
   private String avatar;
 
+  @Column(name = "bg_url", length = 255)
+  private String bgUrl;
+
   @Column(name = "name", nullable = false, length = 100)
   private String name;
+
+  @Column(name = "bio", length = 500)
+  private String bio;
+
+  @Builder.Default
+  @Column(name = "last_active_at")
+  private LocalDateTime lastActiveAt = LocalDateTime.now();
 
   @Builder.Default
   @Enumerated(EnumType.STRING)
