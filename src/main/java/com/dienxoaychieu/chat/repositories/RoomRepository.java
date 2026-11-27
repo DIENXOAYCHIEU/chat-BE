@@ -37,13 +37,29 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     """)
     Page<Room> findRoomsByUserId(@Param("userId") Long userId, Pageable pageable);
 
-    @Query("""
-        SELECT DISTINCT r FROM Room r
-        JOIN r.roomDetails rd
-        WHERE rd.user.id = :userId
-          AND LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-        ORDER BY r.updatedAt DESC
-    """)
+    @Query(
+        value = """
+            SELECT DISTINCT r FROM Room r
+            JOIN r.roomDetails rd
+            JOIN r.roomDetails rdSearch
+            WHERE rd.user.id = :userId
+              AND (
+                  LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                  OR LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              )
+            ORDER BY r.updatedAt DESC
+        """,
+        countQuery = """
+            SELECT COUNT(DISTINCT r.id) FROM Room r
+            JOIN r.roomDetails rd
+            JOIN r.roomDetails rdSearch
+            WHERE rd.user.id = :userId
+              AND (
+                  LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                  OR LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+              )
+        """
+    )
     Page<Room> searchUserRoomsByName(
             @Param("userId") Long userId,
             @Param("keyword") String keyword,

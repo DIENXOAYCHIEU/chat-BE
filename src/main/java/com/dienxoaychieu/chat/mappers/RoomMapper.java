@@ -78,7 +78,7 @@ public class RoomMapper {
                         .ifPresent(otherMember -> {
                             String displayName = (otherMember.getNickname() != null && !otherMember.getNickname().isBlank())
                                     ? otherMember.getNickname()
-                                    : otherMember.getUser().getUsername();
+                                    : otherMember.getUser().getName();
                             response.setName(displayName);
                             response.setAvatarUrl(otherMember.getUser().getAvatar());
                         });

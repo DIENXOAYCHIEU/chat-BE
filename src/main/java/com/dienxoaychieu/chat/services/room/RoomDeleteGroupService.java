@@ -20,9 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service("roomDeleteService")
+@Service("roomDeleteGroupService")
 @RequiredArgsConstructor
-public class RoomDeleteService implements IDelete<RoomResponse, Long> {
+public class RoomDeleteGroupService implements IDelete<RoomResponse, Long> {
 
     private final RoomRepository roomRepository;
     private final RoomDetailRepository roomDetailRepository;

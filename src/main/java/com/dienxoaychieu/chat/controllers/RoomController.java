@@ -33,7 +33,7 @@ public class RoomController {
     private final IUpdate<RoomMemberResponse, RoomUpdateRoleRequest> roomUpdateRoleService;
     private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
 
-    private final IDelete<RoomResponse, Long> roomDeleteService;
+    private final IDelete<RoomResponse, Long> roomDeleteGroupService;
 
     @PostMapping
     public ResponseEntity<SuccessResponse<RoomResponse>> createRoom(@Valid @RequestBody RoomCreateRequest request) {
@@ -115,11 +115,10 @@ public class RoomController {
     }
 
     @DeleteMapping("/{roomId}")
-    public ResponseEntity<SuccessResponse<RoomResponse>> deleteRoom(@PathVariable Long roomId) {
-        RoomResponse deletedRoom = roomDeleteService.delete(roomId);
+    public ResponseEntity<SuccessResponse<RoomResponse>> deleteRoomGroup(@PathVariable Long roomId) {
+        RoomResponse deletedRoom = roomDeleteGroupService.delete(roomId);
         return ResponseEntity.ok(SuccessResponse.success("Giải tán nhóm thành công", deletedRoom));
     }
-
 
     @PatchMapping("/read")
     public ResponseEntity<SuccessResponse<RoomMemberResponse>> updateLastReadMessage(
