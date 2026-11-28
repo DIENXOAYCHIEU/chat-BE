@@ -9,6 +9,8 @@ import com.dienxoaychieu.chat.interfaces.IUpdate;
 import com.dienxoaychieu.chat.interfaces.IDelete;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -103,16 +105,30 @@ public class RoomController {
         return ResponseEntity.ok(SuccessResponse.success("Cập nhật tên phòng thành công", updatedRoom));
     }
 
-    @PatchMapping("/background")
-    public ResponseEntity<SuccessResponse<RoomResponse>> updateRoomBackground(@Valid @RequestBody RoomUpdateBgRequest request) {
-        RoomResponse updatedRoom = roomUpdateBgService.update(request);
-        return ResponseEntity.ok(SuccessResponse.success("Cập nhật ảnh nền phòng thành công", updatedRoom));
+    @PatchMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<SuccessResponse<RoomResponse>> updateRoomAvatar(
+            @RequestParam("roomId") Long roomId,
+            @RequestParam("avatar") MultipartFile file
+    ) {
+        RoomUpdateAvtRequest request = RoomUpdateAvtRequest.builder()
+                .roomId(roomId)
+                .file(file)
+                .build();
+        RoomResponse result = roomUpdateAvtService.update(request);
+        return ResponseEntity.ok(SuccessResponse.success("Cập nhật ảnh đại diện thành công", result));
     }
 
-    @PatchMapping("/avatar")
-    public ResponseEntity<SuccessResponse<RoomResponse>> updateRoomAvatar(@Valid @RequestBody RoomUpdateAvtRequest request) {
-        RoomResponse updatedRoom = roomUpdateAvtService.update(request);
-        return ResponseEntity.ok(SuccessResponse.success("Cập nhật ảnh đại diện phòng thành công", updatedRoom));
+    @PatchMapping(value = "/background", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<SuccessResponse<RoomResponse>> updateRoomBackground(
+            @RequestParam("roomId") Long roomId,
+            @RequestParam("background") MultipartFile file
+    ) {
+        RoomUpdateBgRequest request = RoomUpdateBgRequest.builder()
+                .roomId(roomId)
+                .file(file)
+                .build();
+        RoomResponse result = roomUpdateBgService.update(request);
+        return ResponseEntity.ok(SuccessResponse.success("Cập nhật ảnh bìa thành công", result));
     }
 
     @PatchMapping("/mute")

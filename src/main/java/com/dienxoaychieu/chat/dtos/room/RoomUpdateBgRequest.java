@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.dtos.room;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -14,6 +14,6 @@ public class RoomUpdateBgRequest {
     @NotNull(message = "ID phòng không được để trống")
     private Long roomId;
 
-    @NotBlank(message = "Đường dẫn ảnh nền không được để trống")
-    private String bgUrl;
+    @NotNull(message = "Ảnh nền không được để trống")
+    private MultipartFile file;
 }

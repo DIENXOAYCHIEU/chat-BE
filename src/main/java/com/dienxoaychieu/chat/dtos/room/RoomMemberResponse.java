@@ -16,6 +16,7 @@ public class RoomMemberResponse {
     private String username;
     private String avatar;
     private String nickname;
+    private String name;
     private MemberRoleEnum role;
     private Boolean isMuted;
     private LocalDateTime mutedUntil;
