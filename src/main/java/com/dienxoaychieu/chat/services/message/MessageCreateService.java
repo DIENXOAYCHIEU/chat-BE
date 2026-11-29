@@ -20,6 +20,10 @@ import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.interfaces.IUpdate;
 import com.dienxoaychieu.chat.mappers.MessageMapper;
 import com.dienxoaychieu.chat.repositories.MessageRepository;
+import com.dienxoaychieu.chat.repositories.RoomDetailRepository;
+import com.dienxoaychieu.chat.services.message.helper.MessageRealtimeHelper;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationMessageHelper;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +38,9 @@ public class MessageCreateService implements ICreate<MessageResponse, MessageCre
     private final IQueryMessage messageQueryService;
     private final MessageMapper messageMapper;
     private final IFileStorage fileStorage;
+    private final RoomDetailRepository roomDetailRepository;
+    private final NotificationMessageHelper notificationMessageHelper;
+    private final MessageRealtimeHelper messageRealtimeHelper;
 
     private final IUpdate<RoomResponse, RoomUpdateLastMsgRequest> roomUpdateLastMsgService;
     private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
@@ -85,6 +92,33 @@ public class MessageCreateService implements ICreate<MessageResponse, MessageCre
                 .lastReadMessageId(savedMessage.getId())
                 .build());
 
-        return messageMapper.toMessageResponse(savedMessage);
+        List<User> roomMembers = roomDetailRepository.findAllByRoomIdWithUser(room.getId()).stream()
+                .map(RoomDetail::getUser)
+                .toList();
+        notificationMessageHelper.notifyNewMessage(
+                currentUser,
+                room.getId(),
+                room.getName(),
+                notificationPreview(savedMessage),
+                roomMembers
+        );
+
+        MessageResponse response = messageMapper.toMessageResponse(savedMessage);
+        messageRealtimeHelper.sendNewMessage(room.getId(), response);
+        return response;
+    }
+
+    private String notificationPreview(Message message) {
+        if (message.getContent() != null && !message.getContent().isBlank()) {
+            return message.getContent();
+        }
+
+        return switch (message.getType()) {
+            case IMAGE -> "Đã gửi hình ảnh";
+            case VIDEO -> "Đã gửi video";
+            case AUDIO -> "Đã gửi âm thanh";
+            case SYSTEM -> "Thông báo hệ thống";
+            case TEXT, FILE -> "Đã gửi tệp đính kèm";
+        };
     }
 }

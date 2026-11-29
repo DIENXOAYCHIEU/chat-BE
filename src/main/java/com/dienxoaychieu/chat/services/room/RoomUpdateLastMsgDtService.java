@@ -11,6 +11,7 @@ import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.interfaces.IUpdate;
 import com.dienxoaychieu.chat.mappers.RoomMapper;
 import com.dienxoaychieu.chat.repositories.RoomDetailRepository;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationMessageHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ public class RoomUpdateLastMsgDtService implements IUpdate<RoomMemberResponse, R
     private final IQueryRoom roomQueryService;
     private final IQueryUser userQueryService;
     private final RoomMapper roomMapper;
+    private final NotificationMessageHelper notificationMessageHelper;
 
     @Override
     @Transactional
@@ -45,6 +47,7 @@ public class RoomUpdateLastMsgDtService implements IUpdate<RoomMemberResponse, R
         if (updatedRows > 0) {
             memberDetail.setLastReadMessageId(request.getLastReadMessageId());
         }
+        notificationMessageHelper.markRoomMessagesAsRead(currentUser, request.getRoomId());
 
         return roomMapper.toRoomMemberResponse(memberDetail);
     }

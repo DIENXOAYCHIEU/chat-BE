@@ -8,6 +8,7 @@ import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.interfaces.IUpdate;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.repositories.NotificationRepository;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationRealtimeHelper;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ public class NotificationMarkAllReadService implements IUpdate<Void, Void> {
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;
     private final IQueryUser userQueryService;
+    private final NotificationRealtimeHelper realtimeHelper;
 
     @Override
     @Transactional
@@ -48,6 +50,7 @@ public class NotificationMarkAllReadService implements IUpdate<Void, Void> {
             recipientRepository.saveAll(newReadStates);
         }
 
+        realtimeHelper.sendReadAll(currentUser.getUsername());
         return null;
     }
 }

@@ -9,6 +9,8 @@ import com.dienxoaychieu.chat.interfaces.IUpdate;
 import com.dienxoaychieu.chat.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.services.notification.helper.NotificationStateHelper;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationRealtimeHelper;
+import com.dienxoaychieu.chat.websocket.WebSocketEvents;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,7 @@ public class NotificationMarkReadService implements IUpdate<NotificationResponse
     private final IQueryUser userQueryService;
     private final NotificationMapper notificationMapper;
     private final NotificationStateHelper stateHelper;
+    private final NotificationRealtimeHelper realtimeHelper;
 
     @Override
     @Transactional
@@ -36,6 +39,8 @@ public class NotificationMarkReadService implements IUpdate<NotificationResponse
             state = recipientRepository.save(state);
         }
 
-        return notificationMapper.toNotificationResponse(notification, state);
+        NotificationResponse response = notificationMapper.toNotificationResponse(notification, state);
+        realtimeHelper.sendToUser(currentUser.getUsername(), WebSocketEvents.NOTIFICATION_READ, response);
+        return response;
     }
 }

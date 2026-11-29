@@ -13,6 +13,7 @@ import com.dienxoaychieu.chat.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.services.notification.helper.NotificationContactHelper;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationRealtimeHelper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ public class NotificationFriendCreateService implements ICreate<NotificationResp
     private final IQueryUser userQueryService;
     private final NotificationMapper notificationMapper;
     private final NotificationContactHelper contactHelper;
+    private final NotificationRealtimeHelper realtimeHelper;
 
     @Override
     @Transactional
@@ -54,6 +56,8 @@ public class NotificationFriendCreateService implements ICreate<NotificationResp
 
         NotificationRecipient savedRecipient = recipientRepository.save(recipientRecord);
 
-        return notificationMapper.toNotificationResponse(savedNotification, savedRecipient);
+        NotificationResponse response = notificationMapper.toNotificationResponse(savedNotification, savedRecipient);
+        realtimeHelper.sendToUser(targetUser.getUsername(), response);
+        return response;
     }
 }

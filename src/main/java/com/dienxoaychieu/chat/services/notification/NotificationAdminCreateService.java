@@ -16,6 +16,7 @@ import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.repositories.NotificationRepository;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationRealtimeHelper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,7 @@ public class NotificationAdminCreateService implements ICreate<NotificationRespo
     private final NotificationRecipientRepository recipientRepository;
     private final IQueryUser userQueryService;
     private final NotificationMapper notificationMapper;
+    private final NotificationRealtimeHelper realtimeHelper;
 
     @Override
     @Transactional
@@ -55,8 +57,9 @@ public class NotificationAdminCreateService implements ICreate<NotificationRespo
 
         Notification savedNotification = notificationRepository.save(notification);
 
+        List<User> recipients = List.of();
         if (request.getTargetType() == NotificationTargetEnum.SPECIFIC) {
-            List<User> recipients = userQueryService.findAllByIds(request.getRecipientIds());
+            recipients = userQueryService.findAllByIds(request.getRecipientIds());
             List<NotificationRecipient> recipientRecords = recipients.stream()
                     .map(user -> NotificationRecipient.builder()
                             .notification(savedNotification)
@@ -66,6 +69,15 @@ public class NotificationAdminCreateService implements ICreate<NotificationRespo
             recipientRepository.saveAll(recipientRecords);
         }
 
-        return notificationMapper.toNotificationResponse(savedNotification);
+        NotificationResponse response = notificationMapper.toNotificationResponse(savedNotification);
+        if (request.getTargetType() == NotificationTargetEnum.ALL) {
+            realtimeHelper.sendToAll(response);
+        } else {
+            realtimeHelper.sendToUsers(
+                    recipients.stream().map(User::getUsername).toList(),
+                    response
+            );
+        }
+        return response;
     }
 }

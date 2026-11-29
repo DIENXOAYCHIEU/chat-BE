@@ -5,8 +5,11 @@ import com.dienxoaychieu.chat.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.entities.User;
 import com.dienxoaychieu.chat.interfaces.IDelete;
 import com.dienxoaychieu.chat.interfaces.IQueryUser;
+import com.dienxoaychieu.chat.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationRealtimeHelper;
 import com.dienxoaychieu.chat.services.notification.helper.NotificationStateHelper;
+import com.dienxoaychieu.chat.websocket.WebSocketEvents;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,8 @@ public class NotificationDeleteService implements IDelete<Void, Long> {
     private final NotificationRecipientRepository recipientRepository;
     private final IQueryUser userQueryService;
     private final NotificationStateHelper stateHelper;
+    private final NotificationMapper notificationMapper;
+    private final NotificationRealtimeHelper realtimeHelper;
 
     @Override
     @Transactional
@@ -33,6 +38,11 @@ public class NotificationDeleteService implements IDelete<Void, Long> {
             state.setReadAt(LocalDateTime.now());
         }
         recipientRepository.save(state);
+        realtimeHelper.sendToUser(
+                currentUser.getUsername(),
+                WebSocketEvents.NOTIFICATION_DELETED,
+                notificationMapper.toNotificationResponse(notification, state)
+        );
         return null;
     }
 }

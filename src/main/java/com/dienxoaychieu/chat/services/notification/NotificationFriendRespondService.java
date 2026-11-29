@@ -15,7 +15,9 @@ import com.dienxoaychieu.chat.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.services.notification.helper.NotificationContactHelper;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationRealtimeHelper;
 import com.dienxoaychieu.chat.services.notification.helper.NotificationStateHelper;
+import com.dienxoaychieu.chat.websocket.WebSocketEvents;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,7 @@ public class NotificationFriendRespondService implements IUpdate<NotificationRes
     private final NotificationMapper notificationMapper;
     private final NotificationStateHelper stateHelper;
     private final NotificationContactHelper contactHelper;
+    private final NotificationRealtimeHelper realtimeHelper;
 
     @Override
     @Transactional
@@ -63,10 +66,19 @@ public class NotificationFriendRespondService implements IUpdate<NotificationRes
         notificationRepository.save(notification);
         recipientRepository.save(recipientRecord);
 
+        NotificationResponse response = notificationMapper.toNotificationResponse(notification, recipientRecord);
+        if (notification.getSender() != null) {
+            realtimeHelper.sendToUser(
+                    notification.getSender().getUsername(),
+                    WebSocketEvents.NOTIFICATION_UPDATED,
+                    response
+            );
+        }
+
         if (request.getStatus() == NotificationStatusEnum.ACCEPTED && notification.getSender() != null) {
             contactHelper.establishMutualFriendship(currentUser, notification.getSender());
         }
 
-        return notificationMapper.toNotificationResponse(notification, recipientRecord);
+        return response;
     }
 }

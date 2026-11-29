@@ -16,6 +16,22 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
 
     Optional<NotificationRecipient> findByNotificationIdAndRecipientId(Long notificationId, Long recipientId);
 
+    @Query("""
+        SELECT nr FROM NotificationRecipient nr
+        JOIN FETCH nr.notification
+        JOIN FETCH nr.recipient
+        WHERE nr.recipient.id IN :recipientIds
+          AND nr.isRead = false
+          AND nr.isDeleted = false
+          AND nr.notification.type = :type
+          AND nr.notification.roomId = :roomId
+    """)
+    List<NotificationRecipient> findUnreadMessageStatesByRoom(
+        @Param("roomId") Long roomId,
+        @Param("type") NotificationTypeEnum type,
+        @Param("recipientIds") Collection<Long> recipientIds
+    );
+
     // Đánh dấu tất cả thông báo cá nhân đã có record là đã đọc
     @Modifying
     @Query("""

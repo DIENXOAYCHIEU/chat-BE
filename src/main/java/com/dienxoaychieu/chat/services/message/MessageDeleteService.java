@@ -12,6 +12,7 @@ import com.dienxoaychieu.chat.interfaces.IQueryRoom;
 import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.mappers.MessageMapper;
 import com.dienxoaychieu.chat.repositories.MessageRepository;
+import com.dienxoaychieu.chat.services.message.helper.MessageRealtimeHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ public class MessageDeleteService implements IDelete<MessageResponse, Long> {
     private final IQueryRoom roomQueryService;
     private final IQueryUser userQueryService;
     private final MessageMapper messageMapper;
+    private final MessageRealtimeHelper messageRealtimeHelper;
 
     @Override
     @Transactional
@@ -47,6 +49,8 @@ public class MessageDeleteService implements IDelete<MessageResponse, Long> {
         message.setIsDeleted(true);
         Message deletedMessage = messageRepository.save(message);
 
-        return messageMapper.toMessageResponse(deletedMessage);
+        MessageResponse response = messageMapper.toMessageResponse(deletedMessage);
+        messageRealtimeHelper.sendDeletedMessage(message.getRoom().getId(), response);
+        return response;
     }
 }

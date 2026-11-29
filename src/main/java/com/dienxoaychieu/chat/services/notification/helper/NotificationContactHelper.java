@@ -13,6 +13,7 @@ import com.dienxoaychieu.chat.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.repositories.ContactRepository;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.repositories.NotificationRepository;
+import com.dienxoaychieu.chat.mappers.NotificationMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -23,6 +24,8 @@ public class NotificationContactHelper {
     private final ContactRepository contactRepository;
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;
+    private final NotificationMapper notificationMapper;
+    private final NotificationRealtimeHelper realtimeHelper;
 
     public void validateFriendRequestEligibility(Long senderId, Long targetUserId) {
         if (senderId.equals(targetUserId)) {
@@ -95,6 +98,10 @@ public class NotificationContactHelper {
                 .recipient(originalSender)
                 .build();
 
-        recipientRepository.save(recipient);
+        NotificationRecipient savedRecipient = recipientRepository.save(recipient);
+        realtimeHelper.sendToUser(
+                originalSender.getUsername(),
+                notificationMapper.toNotificationResponse(saved, savedRecipient)
+        );
     }
 }
