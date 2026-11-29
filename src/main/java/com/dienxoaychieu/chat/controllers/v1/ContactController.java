@@ -65,7 +65,17 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success("Lấy danh sách bạn bè thành công", friends));
     }
 
-    // 4. Lấy danh sách người đã bị chặn
+    // 4. Lấy danh sách bạn bè yêu thích
+    @GetMapping("/friends/favorites")
+    public ResponseEntity<SuccessResponse<Page<ContactResponse>>> getFavoriteFriends(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ContactResponse> favoriteFriends = contactQueryService.getFavoriteFriends(pageable);
+        return ResponseEntity.ok(SuccessResponse.success("Lấy danh sách bạn bè yêu thích thành công", favoriteFriends));
+    }
+
+    // 5. Lấy danh sách người đã bị chặn
     @GetMapping("/blocked")
     public ResponseEntity<SuccessResponse<Page<ContactResponse>>> getBlockedContacts(
             @RequestParam(defaultValue = "0") int page,
@@ -75,7 +85,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success("Lấy danh sách đã chặn thành công", blocked));
     }
 
-    // 5. Tìm kiếm trong danh bạ theo nickname, username hoặc SĐT
+    // 6. Tìm kiếm trong danh bạ theo nickname, username hoặc SĐT
     @GetMapping("/search")
     public ResponseEntity<SuccessResponse<Page<ContactResponse>>> searchContacts(
             @RequestParam(required = false) String keyword,
@@ -86,7 +96,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success("Tìm kiếm danh bạ thành công", results));
     }
 
-    // 6. Xem chi tiết một liên hệ theo targetUserId
+    // 7. Xem chi tiết một liên hệ theo targetUserId
     @GetMapping("/{targetUserId}")
     public ResponseEntity<SuccessResponse<ContactResponse>> getContactDetail(
             @PathVariable Long targetUserId) {
@@ -94,7 +104,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success(contact));
     }
 
-    // 7. Cập nhật trạng thái chặn / bỏ chặn
+    // 8. Cập nhật trạng thái chặn / bỏ chặn
     @PatchMapping("/block")
     public ResponseEntity<SuccessResponse<ContactResponse>> updateBlockedStatus(
             @Valid @RequestBody ContactBlockRequest request) {
@@ -105,7 +115,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success(msg, response));
     }
 
-    // 8. Cập nhật trạng thái bạn bè
+    // 9. Cập nhật trạng thái bạn bè
     @PatchMapping("/friend")
     public ResponseEntity<SuccessResponse<ContactResponse>> updateFriendStatus(
             @Valid @RequestBody ContactFriendRequest request) {
@@ -116,7 +126,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success(msg, response));
     }
 
-    // 9. Cập nhật trạng thái ghim yêu thích
+    // 10. Cập nhật trạng thái ghim yêu thích
     @PatchMapping("/favorite")
     public ResponseEntity<SuccessResponse<ContactResponse>> updateFavoriteStatus(
             @Valid @RequestBody ContactFavoriteRequest request) {
@@ -127,7 +137,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success(msg, response));
     }
 
-    // 10. Xóa mềm một liên hệ khỏi danh bạ
+    // 11. Xóa mềm một liên hệ khỏi danh bạ
     @DeleteMapping("/{targetUserId}")
     public ResponseEntity<SuccessResponse<Void>> deleteContact(
             @PathVariable Long targetUserId) {
@@ -135,7 +145,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.ok("Xóa liên hệ thành công"));
     }
 
-    // 11. Khôi phục một liên hệ đã xóa mềm
+    // 12. Khôi phục một liên hệ đã xóa mềm
     @PatchMapping("/{targetUserId}/restore")
     public ResponseEntity<SuccessResponse<ContactResponse>> restoreContact(
             @PathVariable Long targetUserId) {

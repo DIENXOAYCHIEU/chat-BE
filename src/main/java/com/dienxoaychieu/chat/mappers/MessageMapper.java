@@ -16,8 +16,9 @@ public class MessageMapper {
     private final ModelMapper modelMapper;
 
     public Message toMessageEntity(MessageCreateRequest request) {
-        Message message = modelMapper.map(request, Message.class);
-        message.setId(null);
+        Message message = new Message();
+        message.setType(request.getType());
+        message.setContent(request.getContent());
         return message;
     }
 

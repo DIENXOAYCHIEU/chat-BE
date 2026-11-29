@@ -3,6 +3,7 @@ package com.dienxoaychieu.chat.dtos.message;
 import com.dienxoaychieu.chat.common.enums.MessageTypeEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -18,6 +19,6 @@ public class MessageCreateRequest {
     private MessageTypeEnum type = MessageTypeEnum.TEXT;
 
     private String content;
-    private String fileUrl;
+    private MultipartFile fileUrl;
     private Long replyToId;
 }

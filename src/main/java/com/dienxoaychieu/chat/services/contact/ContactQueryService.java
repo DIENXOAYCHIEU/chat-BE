@@ -31,6 +31,13 @@ public class ContactQueryService implements IQueryContact {
     }
 
     @Override
+    public Page<ContactResponse> getFavoriteFriends(Pageable pageable) {
+        User currentUser = userQueryService.getCurrentUser();
+        Page<Contact> favoriteFriends = contactRepository.findFavoriteFriends(currentUser.getId(), pageable);
+        return contactMapper.toContactResponsePage(favoriteFriends);
+    }
+
+    @Override
     public Page<ContactResponse> getFriends(Pageable pageable) {
         User currentUser = userQueryService.getCurrentUser();
         Page<Contact> friends = contactRepository.findFriends(currentUser.getId(), pageable);

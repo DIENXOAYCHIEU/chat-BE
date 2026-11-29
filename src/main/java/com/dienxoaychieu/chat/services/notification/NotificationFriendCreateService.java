@@ -1,0 +1,59 @@
+package com.dienxoaychieu.chat.services.notification;
+
+import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.dtos.notification.NotificationResponse;
+import com.dienxoaychieu.chat.entities.Notification;
+import com.dienxoaychieu.chat.entities.NotificationRecipient;
+import com.dienxoaychieu.chat.entities.User;
+import com.dienxoaychieu.chat.interfaces.ICreate;
+import com.dienxoaychieu.chat.interfaces.IQueryUser;
+import com.dienxoaychieu.chat.mappers.NotificationMapper;
+import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.repositories.NotificationRepository;
+import com.dienxoaychieu.chat.services.notification.helper.NotificationContactHelper;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service("notificationFriendCreateService")
+@RequiredArgsConstructor
+public class NotificationFriendCreateService implements ICreate<NotificationResponse, Long> {
+
+    private final NotificationRepository notificationRepository;
+    private final NotificationRecipientRepository recipientRepository;
+    private final IQueryUser userQueryService;
+    private final NotificationMapper notificationMapper;
+    private final NotificationContactHelper contactHelper;
+
+    @Override
+    @Transactional
+    public NotificationResponse create(Long targetUserId) {
+        User currentUser = userQueryService.getCurrentUser();
+        User targetUser = userQueryService.findAllByIds(List.of(targetUserId)).get(0);
+
+        contactHelper.validateFriendRequestEligibility(currentUser.getId(), targetUserId);
+
+        Notification notification = Notification.builder()
+                .sender(currentUser)
+                .targetType(NotificationTargetEnum.SPECIFIC)
+                .type(NotificationTypeEnum.FRIEND_REQUEST)
+                .status(NotificationStatusEnum.PENDING)
+                .title("Lời mời kết bạn")
+                .content(currentUser.getName() + " đã gửi cho bạn lời mời kết bạn.")
+                .build();
+
+        Notification savedNotification = notificationRepository.save(notification);
+
+        NotificationRecipient recipientRecord = NotificationRecipient.builder()
+                .notification(savedNotification)
+                .recipient(targetUser)
+                .build();
+
+        NotificationRecipient savedRecipient = recipientRepository.save(recipientRecord);
+
+        return notificationMapper.toNotificationResponse(savedNotification, savedRecipient);
+    }
+}

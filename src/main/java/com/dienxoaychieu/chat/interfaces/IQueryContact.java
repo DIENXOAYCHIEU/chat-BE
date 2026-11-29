@@ -9,6 +9,8 @@ public interface IQueryContact {
 
     Page<ContactResponse> getAllContacts(Pageable pageable);
 
+    Page<ContactResponse> getFavoriteFriends(Pageable pageable);
+
     Page<ContactResponse> getFriends(Pageable pageable);
 
     Page<ContactResponse> getBlockedContacts(Pageable pageable);

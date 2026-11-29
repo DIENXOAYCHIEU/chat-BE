@@ -12,22 +12,46 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ContactRepository extends JpaRepository<Contact, Long> {
 
-    // Lấy toàn bộ danh bạ của user (ghim yêu thích lên đầu)
+    // Lấy toàn bộ danh bạ của user (sắp xếp tăng dần theo nickname)
     @Query(
         value = """
             SELECT c FROM Contact c
             JOIN FETCH c.contactUser
-            WHERE c.owner.id = :ownerId
-              AND c.deletedAt IS NULL
-            ORDER BY c.isFavorite DESC, c.nickname ASC
+            WHERE c.owner.id = :ownerId AND c.deletedAt IS NULL
+            ORDER BY c.nickname ASC
         """,
         countQuery = """
             SELECT COUNT(c) FROM Contact c
-            WHERE c.owner.id = :ownerId
-              AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId AND c.deletedAt IS NULL
         """
     )
     Page<Contact> findAllByOwner(
+        @Param("ownerId") Long ownerId,
+        Pageable pageable
+    );
+
+    // Lấy danh sách bạn bè yêu thích (không bị chặn, sắp xếp tăng dần theo nickname)
+    @Query(
+        value = """
+            SELECT c FROM Contact c
+            JOIN FETCH c.contactUser
+            WHERE c.owner.id = :ownerId 
+              AND c.isFriend = true 
+              AND c.isFavorite = true 
+              AND c.isBlocked = false 
+              AND c.deletedAt IS NULL
+            ORDER BY c.nickname ASC
+        """,
+        countQuery = """
+            SELECT COUNT(c) FROM Contact c
+            WHERE c.owner.id = :ownerId 
+              AND c.isFriend = true 
+              AND c.isFavorite = true 
+              AND c.isBlocked = false 
+              AND c.deletedAt IS NULL
+        """
+    )
+    Page<Contact> findFavoriteFriends(
         @Param("ownerId") Long ownerId,
         Pageable pageable
     );
@@ -37,18 +61,12 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
         value = """
             SELECT c FROM Contact c
             JOIN FETCH c.contactUser
-            WHERE c.owner.id = :ownerId
-              AND c.isFriend = true
-              AND c.isBlocked = false
-              AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId AND c.isFriend = true AND c.isBlocked = false AND c.deletedAt IS NULL
             ORDER BY c.nickname ASC
         """,
         countQuery = """
             SELECT COUNT(c) FROM Contact c
-            WHERE c.owner.id = :ownerId
-              AND c.isFriend = true
-              AND c.isBlocked = false
-              AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId AND c.isFriend = true AND c.isBlocked = false AND c.deletedAt IS NULL
         """
     )
     Page<Contact> findFriends(
@@ -61,16 +79,12 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
         value = """
             SELECT c FROM Contact c
             JOIN FETCH c.contactUser
-            WHERE c.owner.id = :ownerId
-              AND c.isBlocked = true
-              AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId AND c.isBlocked = true AND c.deletedAt IS NULL
             ORDER BY c.updatedAt DESC
         """,
         countQuery = """
             SELECT COUNT(c) FROM Contact c
-            WHERE c.owner.id = :ownerId
-              AND c.isBlocked = true
-              AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId AND c.isBlocked = true AND c.deletedAt IS NULL
         """
     )
     Page<Contact> findBlocked(
@@ -82,9 +96,7 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
     @Query("""
         SELECT c FROM Contact c
         JOIN FETCH c.contactUser
-        WHERE c.owner.id = :ownerId
-          AND c.contactUser.id = :targetId
-          AND c.deletedAt IS NULL
+        WHERE c.owner.id = :ownerId AND c.contactUser.id = :targetId AND c.deletedAt IS NULL
     """)
     Optional<Contact> findContact(
         @Param("ownerId") Long ownerId,
@@ -94,8 +106,7 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
     // Tìm 1 liên hệ bất kể đã xóa mềm hay chưa (dùng để khôi phục khi kết bạn lại)
     @Query("""
         SELECT c FROM Contact c
-        WHERE c.owner.id = :ownerId
-          AND c.contactUser.id = :targetId
+        WHERE c.owner.id = :ownerId AND c.contactUser.id = :targetId
     """)
     Optional<Contact> findAnyContact(
         @Param("ownerId") Long ownerId,
@@ -107,8 +118,7 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
         value = """
             SELECT c FROM Contact c
             JOIN FETCH c.contactUser u
-            WHERE c.owner.id = :ownerId
-              AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId AND c.deletedAt IS NULL
               AND (
                   LOWER(c.nickname) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
@@ -119,8 +129,7 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
         countQuery = """
             SELECT COUNT(c) FROM Contact c
             JOIN c.contactUser u
-            WHERE c.owner.id = :ownerId
-              AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId AND c.deletedAt IS NULL
               AND (
                   LOWER(c.nickname) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))

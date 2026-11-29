@@ -4,6 +4,7 @@ public enum MessageTypeEnum {
     TEXT("Văn bản"),
     IMAGE("Hình ảnh"),
     VIDEO("Video"),
+    AUDIO("Âm thanh"),
     FILE("Tệp đính kèm"),
     SYSTEM("Thông báo hệ thống"),
     ;

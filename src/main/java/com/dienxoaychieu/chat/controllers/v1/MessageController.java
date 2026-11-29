@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,13 +25,23 @@ public class MessageController {
     private final IQueryMessage messageQueryService;
     private final IDelete<MessageResponse, Long> messageDeleteService;
 
-    @PostMapping
-    public ResponseEntity<SuccessResponse<MessageResponse>> sendMessage(
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<SuccessResponse<MessageResponse>> sendMultipartMessage(
+            @Valid @ModelAttribute MessageCreateRequest request
+    ) {
+        return createMessageResponse(request);
+    }
+
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<SuccessResponse<MessageResponse>> sendTextMessage(
             @Valid @RequestBody MessageCreateRequest request
     ) {
+        return createMessageResponse(request);
+    }
+
+    private ResponseEntity<SuccessResponse<MessageResponse>> createMessageResponse(MessageCreateRequest request) {
         MessageResponse response = messageCreateService.create(request);
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .body(SuccessResponse.created("Gửi tin nhắn thành công", response));
     }
 

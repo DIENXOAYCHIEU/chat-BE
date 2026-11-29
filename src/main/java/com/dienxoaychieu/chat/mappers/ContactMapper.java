@@ -19,6 +19,7 @@ public class ContactMapper {
 
         User target = contact.getContactUser();
         if (target != null) {
+            response.setLastActiveAt(target.getLastActiveAt());
             response.setContactUserId(target.getId());
             response.setUsername(target.getUsername());
             response.setPhone(target.getPhone());

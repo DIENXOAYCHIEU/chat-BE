@@ -12,7 +12,12 @@ import com.dienxoaychieu.chat.entities.Room;
 import com.dienxoaychieu.chat.entities.RoomDetail;
 import com.dienxoaychieu.chat.entities.User;
 import com.dienxoaychieu.chat.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.interfaces.*;
+import com.dienxoaychieu.chat.interfaces.ICreate;
+import com.dienxoaychieu.chat.interfaces.IFileStorage;
+import com.dienxoaychieu.chat.interfaces.IQueryMessage;
+import com.dienxoaychieu.chat.interfaces.IQueryRoom;
+import com.dienxoaychieu.chat.interfaces.IQueryUser;
+import com.dienxoaychieu.chat.interfaces.IUpdate;
 import com.dienxoaychieu.chat.mappers.MessageMapper;
 import com.dienxoaychieu.chat.repositories.MessageRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +33,7 @@ public class MessageCreateService implements ICreate<MessageResponse, MessageCre
     private final IQueryUser userQueryService;
     private final IQueryMessage messageQueryService;
     private final MessageMapper messageMapper;
+    private final IFileStorage fileStorage;
 
     private final IUpdate<RoomResponse, RoomUpdateLastMsgRequest> roomUpdateLastMsgService;
     private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
@@ -44,7 +50,7 @@ public class MessageCreateService implements ICreate<MessageResponse, MessageCre
         }
 
         if ((request.getContent() == null || request.getContent().trim().isEmpty())
-                && (request.getFileUrl() == null || request.getFileUrl().trim().isEmpty())) {
+                && (request.getFileUrl() == null || request.getFileUrl().isEmpty())) {
             throw new BadRequestException("Tin nhắn phải có nội dung văn bản hoặc tệp đính kèm.");
         }
 
@@ -61,6 +67,9 @@ public class MessageCreateService implements ICreate<MessageResponse, MessageCre
         message.setSender(currentUser);
         message.setType(request.getType() != null ? request.getType() : MessageTypeEnum.TEXT);
         message.setContent(request.getContent() != null ? request.getContent().trim() : null);
+        if (request.getFileUrl() != null && !request.getFileUrl().isEmpty()) {
+            message.setFileUrl(fileStorage.uploadFile(request.getFileUrl(), "messages"));
+        }
         message.setReplyTo(replyToMessage);
 
         Message savedMessage = messageRepository.save(message);

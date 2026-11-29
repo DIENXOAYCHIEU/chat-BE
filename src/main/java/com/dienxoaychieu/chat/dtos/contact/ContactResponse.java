@@ -17,6 +17,7 @@ public class ContactResponse {
     private String username;
     private String nickname;
     private String phone;
+    private LocalDateTime lastActiveAt;
     private String avatar;
     private boolean isFriend;
     private boolean isFavorite;
