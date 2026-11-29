@@ -1,30 +1,30 @@
-# WebSocket realtime events
+# Các sự kiện WebSocket thời gian thực (Realtime Events)
 
-REST remains the write API. A successful database transaction publishes a realtime event only after commit; clients use WebSocket subscriptions to receive updates.
+REST vẫn là API chính dùng để ghi dữ liệu. Một giao dịch (transaction) cơ sở dữ liệu thành công sẽ chỉ phát sự kiện thời gian thực sau khi đã commit; phía client sử dụng các kênh đăng ký (subscription) WebSocket để nhận cập nhật.
 
-## Connection
+## Kết nối (Connection)
 
-- WebSocket endpoint: `/ws`
-- SockJS fallback: `/ws`
-- STOMP `CONNECT` header: `Authorization: Bearer <access-token>`
-- The simple broker sends a heartbeat every 15 seconds.
+- **WebSocket endpoint:** `/ws`
+- **SockJS fallback:** `/ws`
+- **Header STOMP `CONNECT`:** `Authorization: Bearer <access-token>`
+- Simple broker gửi tín hiệu nhịp tim (heartbeat) mỗi 15 giây.
 
-The refresh token is not accepted for WebSocket authentication. A connection without a valid access token is rejected.
+Refresh token không được chấp nhận để xác thực WebSocket. Mọi kết nối không có access token hợp lệ sẽ bị từ chối.
 
-## Subscriptions
+## Các kênh đăng ký (Subscriptions)
 
-| Destination | Events |
+| Kênh đích (Destination) | Các sự kiện (Events) |
 | --- | --- |
-| `/user/queue/notifications` | Notifications and read/delete state for the signed-in user |
-| `/topic/notifications.global` | Admin notifications addressed to all users |
-| `/topic/rooms.{roomId}` | New and recalled messages in a room; the user must be a room member |
-| `/topic/presence` | Online/offline transitions |
+| `/user/queue/notifications` | Thông báo và trạng thái đã đọc/đã xóa của người dùng đang đăng nhập |
+| `/topic/notifications.global` | Thông báo từ quản trị viên gửi tới toàn bộ người dùng |
+| `/topic/rooms.{roomId}` | Tin nhắn mới, tin nhắn thu hồi và trạng thái đang nhập tin nhắn trong phòng; người dùng bắt buộc phải là thành viên của phòng |
+| `/topic/presence` | Trạng thái chuyển đổi trực tuyến / ngoại tuyến (online / offline) |
 
-Subscribing to any other destination is rejected. Client STOMP `SEND` frames are also rejected; use REST endpoints to write data.
+Mọi yêu cầu đăng ký (SUBSCRIBE) vào các kênh đích khác đều bị từ chối. Các gói tin STOMP `SEND` từ client chỉ được phép gửi tới đích `/app/rooms/{roomId}/typing` để báo trạng thái gõ phím; mọi thao tác ghi dữ liệu khác từ client qua STOMP `SEND` đều bị từ chối và phải thực hiện thông qua REST API.
 
-## Payload format
+## Định dạng dữ liệu (Payload format)
 
-Every event uses the same envelope:
+Mọi sự kiện đều sử dụng chung một cấu trúc vỏ bọc (envelope):
 
 ```json
 {
@@ -34,13 +34,32 @@ Every event uses the same envelope:
 }
 ```
 
-Message events use `NEW_MESSAGE` and `MESSAGE_DELETED`, with a `MessageResponse` in `data`. Notification events use `NEW_NOTIFICATION`, `NOTIFICATION_UPDATED`, `NOTIFICATION_READ`, `NOTIFICATION_DELETED`, `NOTIFICATIONS_READ_ALL`, and `ROOM_MESSAGE_NOTIFICATIONS_READ`. Presence uses `USER_ONLINE` and `USER_OFFLINE`.
+### Chi tiết các nhóm sự kiện
 
-## Writing data
+- **Sự kiện tin nhắn:** Sử dụng `NEW_MESSAGE` và `MESSAGE_DELETED`, với đối tượng `MessageResponse` nằm trong `data`.
+- **Sự kiện đang nhập tin nhắn (Typing):** Sử dụng `TYPING_START` và `TYPING_STOP`, với đối tượng `TypingEventPayload` nằm trong `data`:
+  ```json
+  {
+    "event": "TYPING_START",
+    "data": {
+      "roomId": 10,
+      "username": "nguyenvana",
+      "name": "Nguyễn Văn A"
+    },
+    "timestamp": "2026-11-29T12:00:00"
+  }
+  ```
+- **Sự kiện thông báo:** Sử dụng `NEW_NOTIFICATION`, `NOTIFICATION_UPDATED`, `NOTIFICATION_READ`, `NOTIFICATION_DELETED`, `NOTIFICATIONS_READ_ALL`, và `ROOM_MESSAGE_NOTIFICATIONS_READ`.
+- **Sự kiện trạng thái hoạt động (Presence):** Sử dụng `USER_ONLINE` và `USER_OFFLINE`.
 
-- Create text messages through `POST /api/v1/messages` with JSON or multipart form data.
-- Upload message media through `POST /api/v1/messages` as `multipart/form-data`; upload the file in the `fileUrl` field.
-- Create friend requests and admin notifications through their existing `/api/v1/notifications/...` REST endpoints.
-- Marking a room's last-read message also marks that room's aggregated message notification as read and emits a realtime state event.
+## Gửi tín hiệu & Ghi dữ liệu
 
-The in-memory simple broker is suitable for a single application instance. Multi-instance deployments need a shared broker relay so all instances can deliver events to connected clients.
+- **Gửi tín hiệu đang nhập tin nhắn:** Client gửi STOMP `SEND` tới `/app/rooms/{roomId}/typing` với payload `{"typing": true}` khi bắt đầu nhập và `{"typing": false}` khi dừng nhập.
+- **Tạo tin nhắn văn bản:** Gọi `POST /api/v1/messages` với dữ liệu JSON hoặc `multipart/form-data`.
+- **Tải lên tệp đính kèm / media:** Gọi `POST /api/v1/messages` dưới dạng `multipart/form-data`; tải tệp lên thông qua trường `fileUrl`.
+- **Tạo lời mời kết bạn và thông báo quản trị:** Sử dụng các REST endpoint hiện có tại `/api/v1/notifications/...`.
+- **Đánh dấu đã đọc tin nhắn:** Việc đánh dấu tin nhắn đọc sau cùng của một phòng cũng sẽ tự động đánh dấu đã đọc cho thông báo tin nhắn tổng hợp của phòng đó và phát ra một sự kiện cập nhật trạng thái thời gian thực.
+
+## Lưu ý triển khai
+
+In-memory simple broker phù hợp cho hệ thống chạy đơn lẻ (single instance). Nếu triển khai đa máy chủ (multi-instance), hệ thống cần sử dụng shared broker relay (như RabbitMQ hoặc ActiveMQ) để tất cả các instance có thể phân phối sự kiện đồng bộ tới các client đang kết nối.

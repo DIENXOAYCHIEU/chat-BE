@@ -14,6 +14,7 @@ public class RoomMemberResponse {
 
     private Long userId;
     private String username;
+    private String phone;
     private String avatar;
     private String nickname;
     private String name;

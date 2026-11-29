@@ -35,6 +35,7 @@ public class RoomMapper {
         User member = detail.getUser();
         if (member != null) {
             response.setName(member.getName());
+            response.setPhone(member.getPhone());
             response.setUserId(member.getId());
             response.setUsername(member.getUsername());
             response.setAvatar(member.getAvatar());

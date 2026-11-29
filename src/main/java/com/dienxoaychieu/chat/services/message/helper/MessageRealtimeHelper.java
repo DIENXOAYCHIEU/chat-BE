@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.services.message.helper;
 
 import com.dienxoaychieu.chat.dtos.message.MessageResponse;
+import com.dienxoaychieu.chat.dtos.message.TypingEventPayload;
 import com.dienxoaychieu.chat.websocket.WebSocketDestinations;
 import com.dienxoaychieu.chat.websocket.WebSocketEventPublisher;
 import com.dienxoaychieu.chat.websocket.WebSocketEvents;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class MessageRealtimeHelper {
-
     private final WebSocketEventPublisher eventPublisher;
 
     public void sendNewMessage(Long roomId, MessageResponse message) {
@@ -22,10 +22,15 @@ public class MessageRealtimeHelper {
         send(roomId, WebSocketEvents.MESSAGE_DELETED, message);
     }
 
-    private void send(Long roomId, String event, MessageResponse message) {
+    public void sendTypingStatus(Long roomId, boolean isTyping, TypingEventPayload payload) {
+        String event = isTyping ? WebSocketEvents.TYPING_START : WebSocketEvents.TYPING_STOP;
+        send(roomId, event, payload);
+    }
+
+    private <T> void send(Long roomId, String event, T data) {
         eventPublisher.broadcast(
                 WebSocketDestinations.roomMessages(roomId),
-                WebSocketPayload.of(event, message)
+                WebSocketPayload.of(event, data)
         );
     }
 }

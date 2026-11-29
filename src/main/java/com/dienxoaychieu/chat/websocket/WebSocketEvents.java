@@ -2,6 +2,8 @@ package com.dienxoaychieu.chat.websocket;
 
 public final class WebSocketEvents {
 
+    public static final String TYPING_START = "TYPING_START";
+    public static final String TYPING_STOP = "TYPING_STOP";
     public static final String NEW_MESSAGE = "NEW_MESSAGE";
     public static final String MESSAGE_DELETED = "MESSAGE_DELETED";
     public static final String NEW_NOTIFICATION = "NEW_NOTIFICATION";
