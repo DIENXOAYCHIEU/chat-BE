@@ -1,7 +1,6 @@
 package com.dienxoaychieu.chat.services.room.helper;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.dtos.room.RoomUpdateMemberRequest;
 import com.dienxoaychieu.chat.entities.Room;
 import com.dienxoaychieu.chat.entities.RoomDetail;
 import com.dienxoaychieu.chat.entities.User;
@@ -21,41 +20,62 @@ public class RoomMemberManagementHelper {
 
     private final RoomDetailRepository roomDetailRepository;
     private final IQueryUser userQueryService;
+    private final RoomNotificationHelper roomNotificationHelper;
 
-    public List<RoomDetail> updateMembers(
+    // 1. Gửi lời mời vào nhóm (chưa lưu vào RoomDetail, đợi đối phương đồng ý)
+    public List<RoomDetail> inviteMembers(Room room, User currentUser, List<Long> addMemberIds) {
+        Set<Long> inviteIds = toIdSet(addMemberIds);
+        if (inviteIds.isEmpty()) {
+            throw new BadRequestException("Danh sách thành viên cần mời không được trống.");
+        }
+
+        List<RoomDetail> currentDetails = roomDetailRepository.findAllByRoomIdWithUser(room.getId());
+        Set<Long> existingUserIds = currentDetails.stream()
+                .map(detail -> detail.getUser().getId())
+                .collect(Collectors.toSet());
+
+        Set<Long> newInviteIds = inviteIds.stream()
+                .filter(userId -> !existingUserIds.contains(userId))
+                .collect(Collectors.toSet());
+
+        if (newInviteIds.isEmpty()) {
+            throw new BadRequestException("Tất cả người dùng được chọn đã là thành viên của nhóm.");
+        }
+
+        List<User> invitedUsers = userQueryService.findAllByIds(newInviteIds);
+        roomNotificationHelper.sendGroupInvites(room, currentUser, invitedUsers);
+
+        return currentDetails;
+    }
+
+    // 2. Xóa thành viên khỏi nhóm hoặc tự rời nhóm
+    public List<RoomDetail> removeMembers(
             Room room,
             User currentUser,
             RoomDetail currentMember,
-            RoomUpdateMemberRequest request
+            List<Long> removeMemberIds
     ) {
-        Set<Long> addIds = toIdSet(request.getAddMemberIds());
-        Set<Long> removeIds = toIdSet(request.getRemoveMemberIds());
-        validateChangesPresent(addIds, removeIds);
+        Set<Long> removeIds = toIdSet(removeMemberIds);
+        if (removeIds.isEmpty()) {
+            throw new BadRequestException("Danh sách thành viên cần xóa không được trống.");
+        }
 
-        removeMembers(room.getId(), currentUser.getId(), currentMember.getRole(), removeIds);
-        addMembers(room, addIds);
+        validateCanRemoveOthers(removeIds, currentUser.getId(), currentMember.getRole());
+        validateAdminCanLeave(room.getId(), currentUser.getId(), currentMember.getRole(), removeIds);
+
+        List<User> removedUsers = roomDetailRepository.findAllByRoomIdWithUser(room.getId()).stream()
+                .map(RoomDetail::getUser)
+                .filter(user -> removeIds.contains(user.getId()) && !user.getId().equals(currentUser.getId()))
+                .toList();
+
+        removeIds.forEach(userId -> roomDetailRepository.deleteByRoomIdAndUserId(room.getId(), userId));
+        roomNotificationHelper.notifyMembersRemoved(room, currentUser, removedUsers);
 
         return roomDetailRepository.findAllByRoomIdWithUser(room.getId());
     }
 
     private Set<Long> toIdSet(List<Long> ids) {
         return ids == null ? new HashSet<>() : new HashSet<>(ids);
-    }
-
-    private void validateChangesPresent(Set<Long> addIds, Set<Long> removeIds) {
-        if (addIds.isEmpty() && removeIds.isEmpty()) {
-            throw new BadRequestException("Danh sách thêm hoặc xóa thành viên không được đồng thời trống.");
-        }
-    }
-
-    private void removeMembers(Long roomId, Long currentUserId, MemberRoleEnum currentRole, Set<Long> removeIds) {
-        if (removeIds.isEmpty()) {
-            return;
-        }
-
-        validateCanRemoveOthers(removeIds, currentUserId, currentRole);
-        validateAdminCanLeave(roomId, currentUserId, currentRole, removeIds);
-        removeIds.forEach(userId -> roomDetailRepository.deleteByRoomIdAndUserId(roomId, userId));
     }
 
     private void validateCanRemoveOthers(Set<Long> removeIds, Long currentUserId, MemberRoleEnum currentRole) {
@@ -84,32 +104,23 @@ public class RoomMemberManagementHelper {
         }
     }
 
-    private void addMembers(Room room, Set<Long> addIds) {
-        if (addIds.isEmpty()) {
-            return;
+    // 3. Thêm thành viên vào nhóm sau khi đồng ý lời mời & gửi thông báo cho người mời
+    public void acceptGroupInvite(Room room, User currentUser, User inviter) {
+        boolean alreadyMember = roomDetailRepository.findAllByRoomIdWithUser(room.getId()).stream()
+                .anyMatch(detail -> detail.getUser().getId().equals(currentUser.getId()));
+
+        if (!alreadyMember) {
+            RoomDetail newMember = RoomDetail.builder()
+                    .room(room)
+                    .user(currentUser)
+                    .role(MemberRoleEnum.MEMBER)
+                    .build();
+            roomDetailRepository.save(newMember);
         }
 
-        Set<Long> existingUserIds = roomDetailRepository.findAllByRoomIdWithUser(room.getId()).stream()
-                .map(detail -> detail.getUser().getId())
-                .collect(Collectors.toSet());
-        Set<Long> newMemberIds = addIds.stream()
-                .filter(userId -> !existingUserIds.contains(userId))
-                .collect(Collectors.toSet());
-        if (newMemberIds.isEmpty()) {
-            return;
+        if (inviter != null && !inviter.getId().equals(currentUser.getId())) {
+            roomNotificationHelper.notifyGroupInviteAccepted(room, currentUser, inviter);
         }
-
-        List<RoomDetail> newDetails = userQueryService.findAllByIds(newMemberIds).stream()
-                .map(user -> buildMemberDetail(room, user))
-                .toList();
-        roomDetailRepository.saveAll(newDetails);
     }
 
-    private RoomDetail buildMemberDetail(Room room, User user) {
-        return RoomDetail.builder()
-                .room(room)
-                .user(user)
-                .role(MemberRoleEnum.MEMBER)
-                .build();
-    }
 }

@@ -4,21 +4,19 @@ import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.dtos.api.SuccessResponse;
 import com.dienxoaychieu.chat.dtos.room.*;
 import com.dienxoaychieu.chat.interfaces.ICreate;
+import com.dienxoaychieu.chat.interfaces.IDelete;
 import com.dienxoaychieu.chat.interfaces.IQueryRoom;
 import com.dienxoaychieu.chat.interfaces.IUpdate;
-import com.dienxoaychieu.chat.interfaces.IDelete;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.MediaType;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/rooms")
@@ -32,8 +30,6 @@ public class RoomController {
     private final IUpdate<RoomResponse, RoomUpdateBgRequest> roomUpdateBgService;
     private final IUpdate<RoomResponse, RoomUpdateAvtRequest> roomUpdateAvtService;
     private final IUpdate<RoomMemberResponse, RoomUpdateIsMutedRequest> roomUpdateIsMutedService;
-    private final IUpdate<RoomResponse, RoomUpdateMemberRequest> roomUpdateMemberService;
-    private final IUpdate<RoomMemberResponse, RoomUpdateRoleRequest> roomUpdateRoleService;
     private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
 
     private final IDelete<RoomResponse, Long> roomDeleteGroupService;
@@ -93,12 +89,6 @@ public class RoomController {
         return ResponseEntity.ok(SuccessResponse.success("Lấy thông tin phòng thành công", room));
     }
 
-    @GetMapping("/{roomId}/members")
-    public ResponseEntity<SuccessResponse<List<RoomMemberResponse>>> getRoomMembers(@PathVariable Long roomId) {
-        List<RoomMemberResponse> members = roomQueryService.getRoomMembers(roomId);
-        return ResponseEntity.ok(SuccessResponse.success("Lấy danh sách thành viên thành công", members));
-    }
-
     @PatchMapping("/name")
     public ResponseEntity<SuccessResponse<RoomResponse>> updateRoomName(@Valid @RequestBody RoomUpdateNameRequest request) {
         RoomResponse updatedRoom = roomUpdateNameService.update(request);
@@ -135,20 +125,6 @@ public class RoomController {
     public ResponseEntity<SuccessResponse<RoomMemberResponse>> updateRoomMuteStatus(@Valid @RequestBody RoomUpdateIsMutedRequest request) {
         RoomMemberResponse updatedMember = roomUpdateIsMutedService.update(request);
         return ResponseEntity.ok(SuccessResponse.success("Cập nhật trạng thái thông báo thành công", updatedMember));
-    }
-
-    @PatchMapping("/members")
-    public ResponseEntity<SuccessResponse<RoomResponse>> updateRoomMembers(@Valid @RequestBody RoomUpdateMemberRequest request) {
-        RoomResponse updatedRoom = roomUpdateMemberService.update(request);
-        return ResponseEntity.ok(SuccessResponse.success("Cập nhật thành viên phòng thành công", updatedRoom));
-    }
-
-    @PatchMapping("/role")
-    public ResponseEntity<SuccessResponse<RoomMemberResponse>> updateMemberRole(
-            @Valid @RequestBody RoomUpdateRoleRequest request
-    ) {
-        RoomMemberResponse updatedMember = roomUpdateRoleService.update(request);
-        return ResponseEntity.ok(SuccessResponse.success("Cập nhật vai trò thành viên thành công", updatedMember));
     }
 
     @DeleteMapping("/{roomId}")

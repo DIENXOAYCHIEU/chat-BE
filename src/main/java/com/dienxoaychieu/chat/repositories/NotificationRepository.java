@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -139,4 +140,32 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         @Param("userCreatedAt") LocalDateTime userCreatedAt,
         @Param("allTarget") NotificationTargetEnum allTarget
     );
+
+    // 7: Lấy danh sách thông báo lọc theo NotificationTypeEnum
+    @Modifying
+    @Query("DELETE FROM Notification n WHERE n.id = :id")
+    void hardDeleteById(@Param("id") Long id);
+
+    @Query("""
+        SELECT n FROM Notification n
+        LEFT JOIN NotificationRecipient nr
+            ON nr.notification.id = n.id AND nr.recipient.id = :userId
+        WHERE n.type = :type
+          AND n.createdAt >= :userCreatedAt
+          AND (nr.isDeleted IS NULL OR nr.isDeleted = false)
+          AND (
+              (n.targetType = :specificTarget AND nr.recipient.id = :userId)
+              OR n.targetType = :allTarget
+          )
+        ORDER BY n.createdAt DESC
+    """)
+    Page<Notification> findByTypeForUser(
+            @Param("userId") Long userId,
+            @Param("userCreatedAt") LocalDateTime userCreatedAt,
+            @Param("type") NotificationTypeEnum type,
+            @Param("specificTarget") NotificationTargetEnum specificTarget,
+            @Param("allTarget") NotificationTargetEnum allTarget,
+            Pageable pageable
+    );
+
 }

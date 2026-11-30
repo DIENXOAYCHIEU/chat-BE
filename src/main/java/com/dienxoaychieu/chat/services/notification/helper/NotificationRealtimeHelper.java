@@ -61,4 +61,8 @@ public class NotificationRealtimeHelper {
                 WebSocketPayload.of(WebSocketEvents.ROOM_MESSAGE_NOTIFICATIONS_READ, roomId)
         );
     }
+
+    public void sendNotificationDeleted(String username, NotificationResponse notification) {
+        sendToUser(username, WebSocketEvents.NOTIFICATION_DELETED, notification);
+    }
 }

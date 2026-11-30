@@ -1,15 +1,16 @@
 package com.dienxoaychieu.chat.repositories;
 
+import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum; // Đã bổ sung import
 import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.entities.NotificationRecipient;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import java.util.Collection;
-import java.util.List;
 
 @Repository
 public interface NotificationRecipientRepository extends JpaRepository<NotificationRecipient, Long> {
@@ -69,5 +70,41 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
         @Param("userId") Long userId,
         @Param("notificationIds") Collection<Long> notificationIds
     );
+
+    // Tìm bản ghi lời mời kết bạn đang chờ (dùng để thu hồi/xử lý)
+    @Query("""
+        SELECT nr FROM NotificationRecipient nr
+        JOIN FETCH nr.notification n
+        WHERE n.sender.id = :senderId
+          AND nr.recipient.id = :recipientId
+          AND n.type = :type
+          AND n.status = :status
+          AND nr.isDeleted = false
+    """)
+    Optional<NotificationRecipient> findPendingFriendRequest(
+        @Param("senderId") Long senderId,
+        @Param("recipientId") Long recipientId,
+        @Param("type") NotificationTypeEnum type,
+        @Param("status") NotificationStatusEnum status
+    );
+
+    // BỔ SUNG MỚI: Lấy danh sách ID người nhận mà senderId đã gửi lời mời và đang PENDING
+    @Query("""
+        SELECT nr.recipient.id FROM NotificationRecipient nr
+        JOIN nr.notification n
+        WHERE n.sender.id = :senderId
+          AND n.type = :type
+          AND n.status = :status
+          AND nr.isDeleted = false
+    """)
+    List<Long> findPendingRecipientIdsBySenderId(
+        @Param("senderId") Long senderId,
+        @Param("type") NotificationTypeEnum type,
+        @Param("status") NotificationStatusEnum status
+    );
+
+    @Modifying
+    @Query("DELETE FROM NotificationRecipient nr WHERE nr.id = :id")
+    void hardDeleteById(@Param("id") Long id);
 
 }
