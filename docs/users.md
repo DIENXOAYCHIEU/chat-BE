@@ -12,4 +12,4 @@ Controller này cung cấp tìm kiếm người dùng và cập nhật hồ sơ 
 | `PATCH` | `/avatar` | Tải ảnh đại diện mới lên. |
 | `PATCH` | `/background` | Tải ảnh bìa mới lên. |
 
-Các endpoint cần access token. Cập nhật ảnh dùng `multipart/form-data`, lần lượt với trường file `avatar` hoặc `background`.
+Các endpoint cần access token. `/profile` và `/password` nhận JSON; cập nhật ảnh dùng `multipart/form-data`, lần lượt với trường file `avatar` hoặc `background`.

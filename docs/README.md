@@ -6,6 +6,7 @@ Mỗi controller có một tài liệu riêng, tóm tắt mục đích và các 
 - [Người dùng](users.md)
 - [Danh bạ](contacts.md)
 - [Phòng trò chuyện](rooms.md)
+- [Thành viên phòng](room-members.md)
 - [Tin nhắn](messages.md)
 - [Thông báo](notifications.md)
 - [Sự kiện WebSocket](websocket.md)
