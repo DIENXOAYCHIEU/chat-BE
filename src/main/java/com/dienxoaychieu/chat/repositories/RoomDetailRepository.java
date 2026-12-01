@@ -55,4 +55,7 @@ public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
             @Param("userId") Long userId,
             @Param("lastReadMessageId") Long lastReadMessageId
     );
+
+    long countByUserId(Long userId);
+
 }

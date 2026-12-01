@@ -50,4 +50,11 @@ public class Room {
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<RoomDetail> roomDetails = new ArrayList<>();
+
+    @Builder.Default
+    @Column(name = "is_locked", nullable = false)
+    private boolean isLocked = false;
+
+    @Column(name = "lock_reason", length = 500)
+    private String lockReason;
 }

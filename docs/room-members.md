@@ -1,19 +1,71 @@
-# RoomMemberController
+# RoomMemberController (`/api/v1/rooms`)
 
-Base path: `/api/v1/rooms`
+## 1. Lấy danh sách thành viên phòng
+- **Endpoint:** `GET /api/v1/rooms/{roomId}/members`
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Lấy danh sách thành viên thành công",
+  "data": [
+    { "userId": 1, "username": "nguyenvana", "name": "Nguyễn Văn A", "role": "ADMIN" }
+  ]
+}
+```
 
-Controller này quản lý thành viên và phân quyền trong phòng trò chuyện.
+## 2. Mời thêm thành viên / Xóa thành viên khỏi nhóm
+- **Endpoints:**
+  - `PATCH /api/v1/rooms/members/add`
+  - `PATCH /api/v1/rooms/members/remove`
+- **Request:**
+```json
+{
+  "roomId": 10,
+  "memberIds": [4, 5]
+}
+```
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Đã gửi lời mời tham gia nhóm",
+  "data": { "id": 10, "name": "Nhóm Dự Án" }
+}
+```
 
-| Method | Endpoint | Chức năng |
-| --- | --- | --- |
-| `GET` | `/{roomId}/members` | Lấy danh sách thành viên của phòng. |
-| `PATCH` | `/members/add` | Gửi lời mời tham gia nhóm tới danh sách người dùng (`addMemberIds`). |
-| `PATCH` | `/members/remove` | Xóa thành viên khỏi nhóm hoặc tự rời nhóm (`removeMemberIds`). |
-| `PATCH` | `/members/respond` | Phản hồi lời mời vào nhóm (`ACCEPTED` hoặc `REJECTED`). |
-| `PATCH` | `/role` | Đổi vai trò thành viên (`ADMIN` / `MEMBER`). |
+## 3. Phản hồi lời mời vào nhóm
+- **Endpoint:** `PATCH /api/v1/rooms/members/respond`
+- **Request:**
+```json
+{
+  "notificationId": 25,
+  "status": "ACCEPTED"
+}
+```
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Phản hồi lời mời vào nhóm thành công",
+  "data": { "id": 25, "status": "ACCEPTED" }
+}
+```
 
-Các endpoint cần access token và nhận JSON nếu có request body.
-
-- `PATCH /members/add` tạo thông báo `GROUP_INVITE` ở trạng thái `PENDING` và gửi qua WebSocket cho người được mời; thành viên chỉ được thêm vào phòng sau khi chấp nhận qua `PATCH /members/respond`.
-- `PATCH /members/remove` yêu cầu quyền `ADMIN` nếu xóa thành viên khác; thành viên tự rời nhóm vẫn cần đảm bảo nhóm còn ít nhất một `ADMIN` nếu còn thành viên khác.
-- `PATCH /role` chỉ áp dụng cho phòng nhóm và yêu cầu quyền `ADMIN`.
+## 4. Phân quyền thành viên trong nhóm
+- **Endpoint:** `PATCH /api/v1/rooms/role`
+- **Request:**
+```json
+{
+  "roomId": 10,
+  "targetUserId": 2,
+  "role": "MODERATOR"
+}
+```
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Cập nhật vai trò thành viên thành công",
+  "data": { "userId": 2, "role": "MODERATOR" }
+}
+```

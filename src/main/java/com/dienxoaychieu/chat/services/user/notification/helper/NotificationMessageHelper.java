@@ -1,0 +1,133 @@
+package com.dienxoaychieu.chat.services.user.notification.helper;
+
+import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.dtos.notification.NotificationResponse;
+import com.dienxoaychieu.chat.entities.Notification;
+import com.dienxoaychieu.chat.entities.NotificationRecipient;
+import com.dienxoaychieu.chat.entities.User;
+import com.dienxoaychieu.chat.mappers.user.NotificationMapper;
+import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.repositories.NotificationRepository;
+import com.dienxoaychieu.chat.websocket.WebSocketEvents;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Component
+@RequiredArgsConstructor
+public class NotificationMessageHelper {
+
+    private static final int MAX_NOTIFICATION_CONTENT_LENGTH = 500;
+
+    private final NotificationRepository notificationRepository;
+    private final NotificationRecipientRepository recipientRepository;
+    private final NotificationMapper notificationMapper;
+    private final NotificationRealtimeHelper realtimeHelper;
+
+    @Transactional
+    public void notifyNewMessage(
+            User sender,
+            Long roomId,
+            String roomName,
+            String previewContent,
+            List<User> roomMembers
+    ) {
+        List<User> recipients = roomMembers.stream()
+                .filter(user -> !user.getId().equals(sender.getId()))
+                .toList();
+        if (recipients.isEmpty()) {
+            return;
+        }
+
+        String title = roomName != null && !roomName.isBlank() ? roomName : sender.getName();
+        String content = truncate(sender.getName() + ": " + previewContent);
+        Map<Long, NotificationRecipient> unreadByRecipient = recipientRepository
+                .findUnreadMessageStatesByRoom(
+                        roomId,
+                        NotificationTypeEnum.NEW_MESSAGE,
+                        recipients.stream().map(User::getId).toList()
+                )
+                .stream()
+                .collect(Collectors.toMap(
+                        state -> state.getRecipient().getId(),
+                        Function.identity(),
+                        (first, ignored) -> first
+                ));
+
+        List<NotificationRecipient> updatedStates = new ArrayList<>();
+        List<Notification> existingNotifications = new ArrayList<>();
+        List<User> newNotificationRecipients = new ArrayList<>();
+        List<Notification> newNotifications = new ArrayList<>();
+
+        for (User recipient : recipients) {
+            NotificationRecipient existingState = unreadByRecipient.get(recipient.getId());
+            if (existingState != null) {
+                Notification existingNotification = existingState.getNotification();
+                existingNotification.setSender(sender);
+                existingNotification.setTitle(title);
+                existingNotification.setContent(content);
+                existingNotifications.add(existingNotification);
+                updatedStates.add(existingState);
+                continue;
+            }
+
+            newNotifications.add(Notification.builder()
+                    .sender(sender)
+                    .targetType(NotificationTargetEnum.SPECIFIC)
+                    .type(NotificationTypeEnum.NEW_MESSAGE)
+                    .status(NotificationStatusEnum.NONE)
+                    .title(title)
+                    .content(content)
+                    .roomId(roomId)
+                    .build());
+            newNotificationRecipients.add(recipient);
+        }
+
+        notificationRepository.saveAll(existingNotifications);
+        List<Notification> savedNotifications = notificationRepository.saveAll(newNotifications);
+        List<NotificationRecipient> newStates = new ArrayList<>();
+        for (int index = 0; index < savedNotifications.size(); index++) {
+            newStates.add(NotificationRecipient.builder()
+                    .notification(savedNotifications.get(index))
+                    .recipient(newNotificationRecipients.get(index))
+                    .build());
+        }
+        List<NotificationRecipient> savedNewStates = recipientRepository.saveAll(newStates);
+
+        updatedStates.forEach(state -> sendNotification(state, WebSocketEvents.NOTIFICATION_UPDATED));
+        savedNewStates.forEach(state -> sendNotification(state, WebSocketEvents.NEW_NOTIFICATION));
+    }
+
+    @Transactional
+    public void markRoomMessagesAsRead(User user, Long roomId) {
+        int updatedRows = recipientRepository.markRoomMessageNotificationsAsRead(
+                user.getId(),
+                NotificationTypeEnum.NEW_MESSAGE,
+                roomId
+        );
+        if (updatedRows > 0) {
+            realtimeHelper.sendRoomMessagesRead(user.getUsername(), roomId);
+        }
+    }
+
+    private void sendNotification(NotificationRecipient state, String event) {
+        NotificationResponse response = notificationMapper.toNotificationResponse(
+                state.getNotification(),
+                state
+        );
+        realtimeHelper.sendToUser(state.getRecipient().getUsername(), event, response);
+    }
+
+    private String truncate(String content) {
+        return content.length() <= MAX_NOTIFICATION_CONTENT_LENGTH
+                ? content
+                : content.substring(0, MAX_NOTIFICATION_CONTENT_LENGTH);
+    }
+}

@@ -1,24 +1,78 @@
-# RoomController
+# RoomController (`/api/v1/rooms`)
 
-Base path: `/api/v1/rooms`
+## 1. Tạo phòng trò chuyện (1-1 hoặc Nhóm)
+- **Endpoint:** `POST /api/v1/rooms`
+- **Request:**
+```json
+{
+  "name": "Nhóm Dự Án",
+  "type": "GROUP",
+  "memberIds": [2, 3]
+}
+```
+- **Response (`201 Created`):**
+```json
+{
+  "status": 201,
+  "message": "Tạo phòng trò chuyện thành công",
+  "data": {
+    "id": 10,
+    "name": "Nhóm Dự Án",
+    "type": "GROUP",
+    "unreadCount": 0,
+    "members": [
+      { "userId": 1, "username": "nguyenvana", "role": "ADMIN" },
+      { "userId": 2, "username": "tranvanb", "role": "MEMBER" }
+    ]
+  }
+}
+```
 
-Controller này tạo và truy vấn phòng, quản lý trạng thái khóa nhắn tin, trạng thái đã đọc, thông tin hiển thị và giải tán phòng nhóm.
+## 2. Lấy danh sách phòng & Tìm kiếm phòng
+- **Endpoints:**
+  - `GET /api/v1/rooms?page=0&size=20`
+  - `GET /api/v1/rooms/private?page=0&size=20`
+  - `GET /api/v1/rooms/group?page=0&size=20`
+  - `GET /api/v1/rooms/search?keyword=Dự Án&page=0&size=20`
+  - `GET /api/v1/rooms/{roomId}`
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Lấy danh sách phòng thành công",
+  "data": {
+    "content": [
+      { "id": 10, "name": "Nhóm Dự Án", "type": "GROUP", "unreadCount": 3 }
+    ],
+    "totalElements": 1
+  }
+}
+```
 
-| Method | Endpoint | Chức năng |
-| --- | --- | --- |
-| `POST` | `/` | Tạo phòng riêng hoặc phòng nhóm. |
-| `GET` | `/?page=0&size=20` | Lấy các phòng của người dùng hiện tại. |
-| `GET` | `/private?page=0&size=20` | Lấy phòng riêng có phân trang. |
-| `GET` | `/group?page=0&size=20` | Lấy phòng nhóm có phân trang. |
-| `GET` | `/search?keyword=...&page=0&size=20` | Tìm phòng của người dùng. |
-| `GET` | `/{roomId}` | Xem chi tiết phòng. |
-| `PATCH` | `/name` | Đổi tên phòng. |
-| `PATCH` | `/avatar` | Tải ảnh đại diện phòng lên. |
-| `PATCH` | `/background` | Tải ảnh nền phòng lên. |
-| `PATCH` | `/mute` | Cập nhật trạng thái khóa nhắn tin của thành viên trong nhóm. |
-| `DELETE` | `/{roomId}` | Giải tán phòng nhóm. |
-| `PATCH` | `/read` | Cập nhật tin nhắn cuối cùng đã đọc. |
+## 3. Cập nhật tên / ảnh đại diện / ảnh bìa phòng
+- **Endpoints:**
+  - `PATCH /api/v1/rooms/name` -> `{"roomId": 10, "name": "Tên Mới"}`
+  - `PATCH /api/v1/rooms/avatar` (`multipart/form-data`: `roomId`, `avatar`)
+  - `PATCH /api/v1/rooms/background` (`multipart/form-data`: `roomId`, `background`)
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Cập nhật tên phòng thành công",
+  "data": { "id": 10, "name": "Tên Mới" }
+}
+```
 
-Các endpoint cần access token. Ảnh đại diện và ảnh nền dùng `multipart/form-data` (kèm tham số `roomId` và file `avatar` hoặc `background`); các thao tác còn lại gửi JSON nếu có request body. Giải tán nhóm và khóa nhắn tin thành viên kiểm tra quyền `ADMIN` trong service.
-
-Việc xem danh sách thành viên, mời/xóa thành viên, phản hồi lời mời vào nhóm và đổi vai trò được xử lý tại [RoomMemberController](room-members.md).
+## 4. Tắt thông báo / Đánh dấu đã đọc / Giải tán nhóm
+- **Endpoints:**
+  - `PATCH /api/v1/rooms/mute` -> `{"roomId": 10, "isMuted": true, "mutedUntil": "2026-12-02T10:00:00"}`
+  - `PATCH /api/v1/rooms/read` -> `{"roomId": 10, "lastReadMessageId": 150}`
+  - `DELETE /api/v1/rooms/{roomId}`
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Cập nhật trạng thái đã đọc thành công",
+  "data": { "userId": 1, "lastReadMessageId": 150 }
+}
+```

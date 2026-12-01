@@ -4,7 +4,7 @@ import com.dienxoaychieu.chat.dtos.message.TypingEventPayload;
 import com.dienxoaychieu.chat.dtos.message.TypingRequest;
 import com.dienxoaychieu.chat.entities.User;
 import com.dienxoaychieu.chat.interfaces.IQueryUser;
-import com.dienxoaychieu.chat.services.message.helper.MessageRealtimeHelper;
+import com.dienxoaychieu.chat.services.user.message.helper.MessageRealtimeHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;

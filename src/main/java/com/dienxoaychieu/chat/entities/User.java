@@ -78,4 +78,14 @@ public class User {
 
   @Column(name = "deleted_at")
   private LocalDateTime deletedAt;
+
+  @Builder.Default
+  @Column(name = "is_locked", nullable = false)
+  private boolean isLocked = false;
+
+  @Column(name = "locked_until")
+  private LocalDateTime lockedUntil;
+
+  @Column(name = "lock_reason", length = 500)
+  private String lockReason;
 }

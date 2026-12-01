@@ -1,20 +1,52 @@
-# NotificationController
+# NotificationController (`/api/v1/notifications`)
 
-Base path: `/api/v1/notifications`
+## 1. Gửi / Thu hồi lời mời kết bạn
+- **Endpoints:**
+  - `POST /api/v1/notifications/friend-requests/{targetUserId}` (Gửi lời mời)
+  - `DELETE /api/v1/notifications/friend-requests/{targetUserId}` (Thu hồi lời mời)
+- **Response (`201 Created`):**
+```json
+{
+  "status": 201,
+  "message": "Đã gửi lời mời kết bạn",
+  "data": { "id": 30, "type": "FRIEND_REQUEST", "status": "PENDING" }
+}
+```
 
-Controller này quản lý thông báo hệ thống, lời mời kết bạn và trạng thái đã đọc của thông báo.
+## 2. Phản hồi lời mời kết bạn
+- **Endpoint:** `PATCH /api/v1/notifications/friend-requests/respond`
+- **Request:**
+```json
+{
+  "notificationId": 30,
+  "status": "ACCEPTED"
+}
+```
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Phản hồi lời mời kết bạn thành công",
+  "data": { "id": 30, "status": "ACCEPTED" }
+}
+```
 
-| Method | Endpoint | Chức năng |
-| --- | --- | --- |
-| `POST` | `/admin` | Admin/Dev gửi thông báo cho người nhận cụ thể (`SPECIFIC`) hoặc toàn hệ thống (`ALL`). |
-| `POST` | `/friend-requests/{targetUserId}` | Gửi lời mời kết bạn. |
-| `DELETE` | `/friend-requests/{targetUserId}` | Thu hồi lời mời kết bạn đã gửi. |
-| `PATCH` | `/friend-requests/respond` | Chấp nhận hoặc từ chối lời mời kết bạn (`ACCEPTED` / `REJECTED`). |
-| `GET` | `/?type=...&page=0&size=20` | Lấy danh sách thông báo của người dùng hiện tại, có phân trang và hỗ trợ lọc theo `type`. |
-| `GET` | `/friend-requests/sent-ids` | Lấy danh sách ID người dùng đã gửi lời mời kết bạn và đang chờ phản hồi. |
-| `GET` | `/unread-count` | Đếm số thông báo chưa đọc. |
-| `PATCH` | `/{notificationId}/read` | Đánh dấu một thông báo là đã đọc. |
-| `PATCH` | `/read-all` | Đánh dấu tất cả thông báo là đã đọc. |
-| `DELETE` | `/{notificationId}` | Xóa thông báo khỏi danh sách của người dùng hiện tại. |
+## 3. Lấy danh sách thông báo / Lời mời đã gửi / Số chưa đọc
+- **Endpoints:**
+  - `GET /api/v1/notifications?type=SYSTEM&page=0&size=20`
+  - `GET /api/v1/notifications/friend-requests/sent-ids` -> `data: [2, 5, 8]`
+  - `GET /api/v1/notifications/unread-count` -> `data: {"unreadCount": 4}`
 
-Các endpoint cần access token. Tham số `type` của `GET /` là tùy chọn, nhận giá trị `NotificationTypeEnum` (`FRIEND_REQUEST`, `FRIEND_ACCEPTED`, `GROUP_INVITE`, `NEW_MESSAGE`, `MENTION`, `ADMIN_ANNOUNCEMENT`, `SYSTEM`). Các thao tác tạo và phản hồi nhận JSON khi có request body. Thông báo mới và các thay đổi trạng thái được phát qua WebSocket sau khi transaction commit.
+## 4. Đánh dấu đã đọc / Xóa thông báo
+- **Endpoints:**
+  - `PATCH /api/v1/notifications/{notificationId}/read`
+  - `PATCH /api/v1/notifications/read-all`
+  - `DELETE /api/v1/notifications/{notificationId}`
+- **Response (`200 OK`):**
+```json
+{
+  "status": 200,
+  "message": "Đã đánh dấu tất cả thông báo là đã đọc",
+  "data": null
+}
+```

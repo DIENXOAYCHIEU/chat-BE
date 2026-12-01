@@ -107,4 +107,12 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
     @Query("DELETE FROM NotificationRecipient nr WHERE nr.id = :id")
     void hardDeleteById(@Param("id") Long id);
 
+    // Trong NotificationRecipientRepository.java (đếm tổng người nhận & số người đã đọc của 1 thông báo)
+    long countByNotificationId(Long notificationId);
+
+    long countByNotificationIdAndIsReadTrue(Long notificationId);
+
+    @Modifying
+    @Query("DELETE FROM NotificationRecipient nr WHERE nr.notification.id = :notificationId")
+    void deleteAllByNotificationId(@Param("notificationId") Long notificationId);
 }

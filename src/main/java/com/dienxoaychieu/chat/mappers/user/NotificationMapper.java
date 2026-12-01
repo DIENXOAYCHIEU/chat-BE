@@ -1,0 +1,58 @@
+package com.dienxoaychieu.chat.mappers.user;
+
+import com.dienxoaychieu.chat.dtos.notification.NotificationResponse;
+import com.dienxoaychieu.chat.entities.Notification;
+import com.dienxoaychieu.chat.entities.NotificationRecipient;
+import com.dienxoaychieu.chat.entities.User;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class NotificationMapper {
+
+    private final ModelMapper modelMapper;
+
+    // Dùng khi đã có bản ghi NotificationRecipient (thông báo cá nhân SPECIFIC hoặc thông báo ALL đã từng tương tác)
+    public NotificationResponse toNotificationResponse(Notification notification, NotificationRecipient recipientState) {
+        NotificationResponse response = mapBaseNotification(notification);
+
+        if (recipientState != null) {
+            response.setIsRead(recipientState.isRead());
+            response.setReadAt(recipientState.getReadAt());
+        } else {
+            response.setIsRead(false);
+            response.setReadAt(null);
+        }
+
+        return response;
+    }
+
+    // Overload mặc định khi chưa có bản ghi trạng thái đọc (ví dụ: thông báo ALL mới của Admin)
+    public NotificationResponse toNotificationResponse(Notification notification) {
+        return toNotificationResponse(notification, null);
+    }
+
+    public Page<NotificationResponse> toNotificationResponsePage(Page<Notification> notificationPage) {
+        return notificationPage.map(this::toNotificationResponse);
+    }
+
+    private NotificationResponse mapBaseNotification(Notification notification) {
+        NotificationResponse response = modelMapper.map(notification, NotificationResponse.class);
+
+        User sender = notification.getSender();
+        if (sender != null) {
+            response.setSenderId(sender.getId());
+            response.setSenderName(sender.getName());
+            response.setSenderAvatar(sender.getAvatar());
+        } else {
+            response.setSenderId(null);
+            response.setSenderName("Hệ thống");
+            response.setSenderAvatar(null);
+        }
+
+        return response;
+    }
+}

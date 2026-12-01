@@ -1,6 +1,9 @@
 package com.dienxoaychieu.chat.repositories;
 
 import com.dienxoaychieu.chat.entities.Message;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,9 +11,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
-import java.util.Collection;
-import java.util.List;
 
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
@@ -85,12 +85,37 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     """)
     List<Message> findAllByIdsWithDetails(@Param("messageIds") Collection<Long> messageIds);
 
-	@Modifying(flushAutomatically = true)
-	@Query("UPDATE Message m SET m.replyTo = null WHERE m.room.id = :roomId")
-	void clearReplyToByRoomId(@Param("roomId") Long roomId);
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE Message m SET m.replyTo = null WHERE m.room.id = :roomId")
+    void clearReplyToByRoomId(@Param("roomId") Long roomId);
 
-	@Modifying(clearAutomatically = true, flushAutomatically = true)
-	@Query("DELETE FROM Message m WHERE m.room.id = :roomId")
-	void deleteAllByRoomId(@Param("roomId") Long roomId);
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM Message m WHERE m.room.id = :roomId")
+    void deleteAllByRoomId(@Param("roomId") Long roomId);
 
+    long countBySenderId(Long senderId);
+
+    long countByCreatedAtAfter(LocalDateTime startOfDay);
+
+    @Query(
+        value = "SELECT DATE(created_at) AS statDate, COUNT(*) AS total FROM messages WHERE created_at BETWEEN :start AND :end GROUP BY DATE(created_at)",
+        nativeQuery = true
+    )
+    List<Object[]> countNewMessagesGroupedByDate(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end
+    );
+
+    @Query("""
+        SELECT m FROM Message m
+        LEFT JOIN FETCH m.sender
+        WHERE m.room.id = :roomId
+          AND m.id BETWEEN :fromId AND :toId
+        ORDER BY m.id ASC
+    """)
+    List<Message> findContextMessages(
+            @Param("roomId") Long roomId,
+            @Param("fromId") Long fromId,
+            @Param("toId") Long toId
+    );
 }

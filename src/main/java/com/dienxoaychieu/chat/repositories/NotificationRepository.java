@@ -168,4 +168,14 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             Pageable pageable
     );
 
+    @Query("""
+        SELECT n FROM Notification n
+        LEFT JOIN FETCH n.sender
+        WHERE n.type = com.dienxoaychieu.chat.common.enums.NotificationTypeEnum.SYSTEM
+          AND (:keyword IS NULL OR :keyword = ''
+               OR LOWER(n.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+               OR LOWER(n.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
+        ORDER BY n.createdAt DESC
+    """)
+    Page<Notification> findAdminBroadcasts(@Param("keyword") String keyword, Pageable pageable);
 }

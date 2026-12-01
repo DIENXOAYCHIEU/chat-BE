@@ -48,12 +48,12 @@ public class SecurityConfig {
                     "/api/v1/auth/password/reset",
                     "/ws",
                     "/ws/**",
-
-                    // Swagger UI
                     "/v3/api-docs/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html"
                 ).permitAll()
+                // Chỉ ADMIN hoặc DEV mới được truy cập cụm API quản trị
+                .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "DEV")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
