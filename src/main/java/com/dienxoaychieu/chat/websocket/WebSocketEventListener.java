@@ -25,14 +25,24 @@ public class WebSocketEventListener {
             return;
         }
 
+        if (event.usernames() == null || event.usernames().isEmpty()) {
+            return;
+        }
+
+        String targetInfo = event.usernames().size() == 1
+                ? "/user/" + event.usernames().iterator().next() + event.destination()
+                : event.destination() + " (users: " + event.usernames().size() + ")";
+        logPayload(targetInfo, event.payload());
+
         for (String username : event.usernames()) {
-            String destination = "/user/" + username + event.destination();
-            logPayload(destination, event.payload());
             messagingTemplate.convertAndSendToUser(username, event.destination(), event.payload());
         }
     }
 
     private void logPayload(String destination, Object payload) {
+        if (!log.isInfoEnabled()) {
+            return;
+        }
         try {
             String prettyJson = objectMapper
                     .writerWithDefaultPrettyPrinter()
@@ -42,5 +52,4 @@ public class WebSocketEventListener {
             log.info("WS Send -> [{}]: {}", destination, payload, exception);
         }
     }
-
 }

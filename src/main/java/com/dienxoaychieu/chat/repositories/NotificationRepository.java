@@ -8,9 +8,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -18,12 +19,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
-    // 1. Lấy toàn bộ thông báo hiển thị cho 1 user (gộp cả thông báo riêng SPECIFIC + thông báo toàn hệ thống ALL)
-    // Chỉ lấy thông báo ALL được tạo sau thời điểm user tạo tài khoản (:userCreatedAt)
+    // 1. Lấy toàn bộ thông báo hiển thị cho 1 user (SPECIFIC + ALL sau thời điểm tạo tài khoản)
+    @EntityGraph(attributePaths = {"sender"})
     @Query(
         value = """
             SELECT n FROM Notification n
-            LEFT JOIN FETCH n.sender
             LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
             WHERE (
                 (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isDeleted = false)
@@ -51,10 +51,10 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     );
 
     // 2. Lấy danh sách lời mời kết bạn đang chờ xác nhận của user
+    @EntityGraph(attributePaths = {"sender"})
     @Query(
         value = """
             SELECT n FROM Notification n
-            JOIN FETCH n.sender
             JOIN NotificationRecipient nr ON nr.notification.id = n.id
             WHERE nr.recipient.id = :userId
               AND nr.isDeleted = false
@@ -110,14 +110,14 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         @Param("roomId") Long roomId
     );
 
-    // 5. Đếm tổng số thông báo chưa đọc của user (cả SPECIFIC lẫn ALL)
+    // 5. Đếm tổng số thông báo chưa đọc của user (Bao quát cả trường hợp ALL đã có record nr nhưng isRead = false)
     @Query("""
         SELECT COUNT(n) FROM Notification n
         LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
         WHERE (
             (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isRead = false AND nr.isDeleted = false)
             OR
-            (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND nr.id IS NULL)
+            (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND (nr.id IS NULL OR (nr.isRead = false AND nr.isDeleted = false)))
         )
     """)
     long countUnreadForUser(
@@ -141,41 +141,63 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         @Param("allTarget") NotificationTargetEnum allTarget
     );
 
-    // 7: Lấy danh sách thông báo lọc theo NotificationTypeEnum
+    // 7. Xóa cứng thông báo theo ID
     @Modifying
     @Query("DELETE FROM Notification n WHERE n.id = :id")
     void hardDeleteById(@Param("id") Long id);
 
-    @Query("""
-        SELECT n FROM Notification n
-        LEFT JOIN NotificationRecipient nr
-            ON nr.notification.id = n.id AND nr.recipient.id = :userId
-        WHERE n.type = :type
-          AND n.createdAt >= :userCreatedAt
-          AND (nr.isDeleted IS NULL OR nr.isDeleted = false)
-          AND (
-              (n.targetType = :specificTarget AND nr.recipient.id = :userId)
-              OR n.targetType = :allTarget
-          )
-        ORDER BY n.createdAt DESC
-    """)
+    // 8. Lấy danh sách thông báo lọc theo NotificationTypeEnum
+    @EntityGraph(attributePaths = {"sender"})
+    @Query(
+        value = """
+            SELECT n FROM Notification n
+            LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
+            WHERE n.type = :type
+              AND (
+                  (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isDeleted = false)
+                  OR
+                  (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND (nr.id IS NULL OR nr.isDeleted = false))
+              )
+            ORDER BY n.updatedAt DESC
+        """,
+        countQuery = """
+            SELECT COUNT(n) FROM Notification n
+            LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
+            WHERE n.type = :type
+              AND (
+                  (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isDeleted = false)
+                  OR
+                  (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND (nr.id IS NULL OR nr.isDeleted = false))
+              )
+        """
+    )
     Page<Notification> findByTypeForUser(
-            @Param("userId") Long userId,
-            @Param("userCreatedAt") LocalDateTime userCreatedAt,
-            @Param("type") NotificationTypeEnum type,
-            @Param("specificTarget") NotificationTargetEnum specificTarget,
-            @Param("allTarget") NotificationTargetEnum allTarget,
-            Pageable pageable
+        @Param("userId") Long userId,
+        @Param("userCreatedAt") LocalDateTime userCreatedAt,
+        @Param("type") NotificationTypeEnum type,
+        @Param("specificTarget") NotificationTargetEnum specificTarget,
+        @Param("allTarget") NotificationTargetEnum allTarget,
+        Pageable pageable
     );
 
-    @Query("""
-        SELECT n FROM Notification n
-        LEFT JOIN FETCH n.sender
-        WHERE n.type = com.dienxoaychieu.chat.common.enums.NotificationTypeEnum.SYSTEM
-          AND (:keyword IS NULL OR :keyword = ''
-               OR LOWER(n.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
-               OR LOWER(n.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
-        ORDER BY n.createdAt DESC
-    """)
+    // 9. Lấy danh sách thông báo hệ thống do Admin phát hành
+    @EntityGraph(attributePaths = {"sender"})
+    @Query(
+        value = """
+            SELECT n FROM Notification n
+            WHERE n.type = com.dienxoaychieu.chat.common.enums.NotificationTypeEnum.SYSTEM
+              AND (:keyword IS NULL OR :keyword = ''
+                   OR LOWER(n.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(n.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            ORDER BY n.createdAt DESC
+        """,
+        countQuery = """
+            SELECT COUNT(n) FROM Notification n
+            WHERE n.type = com.dienxoaychieu.chat.common.enums.NotificationTypeEnum.SYSTEM
+              AND (:keyword IS NULL OR :keyword = ''
+                   OR LOWER(n.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(n.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
+        """
+    )
     Page<Notification> findAdminBroadcasts(@Param("keyword") String keyword, Pageable pageable);
 }

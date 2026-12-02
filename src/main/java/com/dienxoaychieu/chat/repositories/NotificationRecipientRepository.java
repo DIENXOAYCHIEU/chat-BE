@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.repositories;
 
-import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum; // Đã bổ sung import
+import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.entities.NotificationRecipient;
 import java.util.Collection;
@@ -33,12 +33,14 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
         @Param("recipientIds") Collection<Long> recipientIds
     );
 
-    // Đánh dấu tất cả thông báo cá nhân đã có record là đã đọc
+    // Đánh dấu tất cả thông báo cá nhân chưa xóa mềm đã có record là đã đọc
     @Modifying
     @Query("""
         UPDATE NotificationRecipient nr
         SET nr.isRead = true, nr.readAt = CURRENT_TIMESTAMP
-        WHERE nr.recipient.id = :userId AND nr.isRead = false
+        WHERE nr.recipient.id = :userId
+          AND nr.isRead = false
+          AND nr.isDeleted = false
     """)
     int markAllExistingAsRead(@Param("userId") Long userId);
 
@@ -88,7 +90,7 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
         @Param("status") NotificationStatusEnum status
     );
 
-    // BỔ SUNG MỚI: Lấy danh sách ID người nhận mà senderId đã gửi lời mời và đang PENDING
+    // Lấy danh sách ID người nhận mà senderId đã gửi lời mời và đang PENDING
     @Query("""
         SELECT nr.recipient.id FROM NotificationRecipient nr
         JOIN nr.notification n
@@ -107,10 +109,23 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
     @Query("DELETE FROM NotificationRecipient nr WHERE nr.id = :id")
     void hardDeleteById(@Param("id") Long id);
 
-    // Trong NotificationRecipientRepository.java (đếm tổng người nhận & số người đã đọc của 1 thông báo)
-    long countByNotificationId(Long notificationId);
+    // Thống kê tổng người nhận & số người đã đọc theo lô notificationIds (tránh N+1 query cho Admin)
+    @Query("""
+        SELECT nr.notification.id, COUNT(nr.id), SUM(CASE WHEN nr.isRead = true THEN 1 ELSE 0 END)
+        FROM NotificationRecipient nr
+        WHERE nr.notification.id IN :notificationIds
+        GROUP BY nr.notification.id
+    """)
+    List<Object[]> getStatsByNotificationIds(@Param("notificationIds") List<Long> notificationIds);
 
-    long countByNotificationIdAndIsReadTrue(Long notificationId);
+    // Lấy danh sách username của người nhận để gửi sự kiện thu hồi realtime
+    @Query("SELECT nr.recipient.username FROM NotificationRecipient nr WHERE nr.notification.id = :notificationId")
+    List<String> findRecipientUsernamesByNotificationId(@Param("notificationId") Long notificationId);
+
+    // Xóa hàng loạt bản ghi người nhận theo notificationId
+    @Modifying
+    @Query("DELETE FROM NotificationRecipient nr WHERE nr.notification.id = :notificationId")
+    void deleteBulkByNotificationId(@Param("notificationId") Long notificationId);
 
     @Modifying
     @Query("DELETE FROM NotificationRecipient nr WHERE nr.notification.id = :notificationId")

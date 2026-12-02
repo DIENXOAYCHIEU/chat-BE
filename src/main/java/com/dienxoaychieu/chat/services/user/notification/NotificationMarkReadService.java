@@ -8,8 +8,8 @@ import com.dienxoaychieu.chat.interfaces.IQueryUser;
 import com.dienxoaychieu.chat.interfaces.IUpdate;
 import com.dienxoaychieu.chat.mappers.user.NotificationMapper;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
-import com.dienxoaychieu.chat.services.user.notification.helper.NotificationStateHelper;
 import com.dienxoaychieu.chat.services.user.notification.helper.NotificationRealtimeHelper;
+import com.dienxoaychieu.chat.services.user.notification.helper.NotificationStateHelper;
 import com.dienxoaychieu.chat.websocket.WebSocketEvents;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
@@ -33,14 +33,18 @@ public class NotificationMarkReadService implements IUpdate<NotificationResponse
         Notification notification = stateHelper.findNotificationOrThrow(notificationId);
         NotificationRecipient state = stateHelper.getOrCreateRecipientState(notification, currentUser);
 
+        boolean statusChanged = false;
         if (!state.isRead()) {
             state.setRead(true);
             state.setReadAt(LocalDateTime.now());
             state = recipientRepository.save(state);
+            statusChanged = true;
         }
 
         NotificationResponse response = notificationMapper.toNotificationResponse(notification, state);
-        realtimeHelper.sendToUser(currentUser.getUsername(), WebSocketEvents.NOTIFICATION_READ, response);
+        if (statusChanged) {
+            realtimeHelper.sendToUser(currentUser.getUsername(), WebSocketEvents.NOTIFICATION_READ, response);
+        }
         return response;
     }
 }

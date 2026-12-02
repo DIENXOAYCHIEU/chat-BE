@@ -29,8 +29,10 @@ public class NotificationMarkAllReadService implements IUpdate<Void, Void> {
     public Void update(Void request) {
         User currentUser = userQueryService.getCurrentUser();
 
-        recipientRepository.markAllExistingAsRead(currentUser.getId());
+        // 1. Đánh dấu đã đọc toàn bộ bản ghi đã tồn tại (bao gồm cả SPECIFIC và ALL đã có record chưa đọc)
+        int updatedExisting = recipientRepository.markAllExistingAsRead(currentUser.getId());
 
+        // 2. Lấy các thông báo ALL chưa từng có record trong notification_recipients của user
         List<Notification> unreadGlobals = notificationRepository.findUnreadGlobalNotificationsForUser(
                 currentUser.getId(),
                 currentUser.getCreatedAt(),
@@ -50,7 +52,11 @@ public class NotificationMarkAllReadService implements IUpdate<Void, Void> {
             recipientRepository.saveAll(newReadStates);
         }
 
-        realtimeHelper.sendReadAll(currentUser.getUsername());
+        // 3. Chỉ bắn sự kiện WebSocket nếu thực sự có thông báo chuyển sang đã đọc
+        if (updatedExisting > 0 || !unreadGlobals.isEmpty()) {
+            realtimeHelper.sendReadAll(currentUser.getUsername());
+        }
+
         return null;
     }
 }

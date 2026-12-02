@@ -8,6 +8,9 @@ import com.dienxoaychieu.chat.mappers.admin.AdminNotificationMapper;
 import com.dienxoaychieu.chat.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.repositories.UserRepository;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,19 +29,41 @@ public class AdminNotificationQueryService implements IQueryAdminNotification {
 
     @Override
     public Page<AdminNotificationBroadcastResponse> getSentBroadcasts(String keyword, Pageable pageable) {
-        long totalActiveUsers = userRepository.count();
         Page<Notification> page = notificationRepository.findAdminBroadcasts(keyword, pageable);
+        if (page.isEmpty()) {
+            return Page.empty(pageable);
+        }
+
+        List<Long> notificationIds = page.getContent().stream()
+                .map(Notification::getId)
+                .toList();
+
+        Map<Long, NotificationStats> statsMap = recipientRepository.getStatsByNotificationIds(notificationIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        row -> ((Number) row[0]).longValue(),
+                        row -> new NotificationStats(
+                                ((Number) row[1]).longValue(),
+                                row[2] != null ? ((Number) row[2]).longValue() : 0L
+                        )
+                ));
 
         return page.map(notification -> {
-            long totalRecipients = recipientRepository.countByNotificationId(notification.getId());
-            long readCount = recipientRepository.countByNotificationIdAndIsReadTrue(notification.getId());
-            NotificationTargetEnum scope = (totalRecipients >= totalActiveUsers && totalActiveUsers > 0)
-                    ? NotificationTargetEnum.ALL
-                    : NotificationTargetEnum.SPECIFIC;
+            NotificationStats stats = statsMap.getOrDefault(notification.getId(), new NotificationStats(0L, 0L));
+            NotificationTargetEnum scope = notification.getTargetType();
+
+            long totalRecipients = (scope == NotificationTargetEnum.ALL)
+                    ? userRepository.countActiveUsersAt(notification.getCreatedAt())
+                    : stats.totalRecipients();
 
             return adminNotificationMapper.toBroadcastResponse(
-                    notification, scope, totalRecipients, readCount
+                    notification,
+                    scope,
+                    totalRecipients,
+                    stats.readCount()
             );
         });
     }
+
+    private record NotificationStats(long totalRecipients, long readCount) {}
 }

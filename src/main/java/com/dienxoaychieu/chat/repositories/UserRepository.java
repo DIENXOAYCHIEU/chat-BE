@@ -123,4 +123,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
+
+    // 7. Đếm số user đang hoạt động tại thời điểm gửi thông báo (phục vụ thống kê Broadcast)
+    @Query("""
+        SELECT COUNT(u)
+        FROM User u
+        WHERE u.createdAt <= :createdAt
+          AND (u.deletedAt IS NULL OR u.deletedAt > :createdAt)
+    """)
+    long countActiveUsersAt(@Param("createdAt") LocalDateTime createdAt);
 }
