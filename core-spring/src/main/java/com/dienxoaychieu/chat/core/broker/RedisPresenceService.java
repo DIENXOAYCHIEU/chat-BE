@@ -5,12 +5,16 @@ import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
+import com.dienxoaychieu.chat.core.realtime.PresenceUpdate;
+import com.dienxoaychieu.chat.core.realtime.RealtimeDestinations;
+import com.dienxoaychieu.chat.core.realtime.RealtimeEventPublisher;
+import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.RealtimePayload;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.connection.Message;
@@ -22,19 +26,15 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
-@ConditionalOnProperty(prefix = "app.realtime", name = "go-broker-enabled", havingValue = "true")
 @RequiredArgsConstructor
 @Slf4j
 public class RedisPresenceService implements MessageListener {
-
-    public static final String ONLINE_USERS_KEY = "presence:online";
-    public static final String LAST_SEEN_KEY_PREFIX = "presence:last_seen:";
-    public static final String ROOM_MEMBERS_KEY_PREFIX = "room:members:";
 
     private final StringRedisTemplate stringRedisTemplate;
     private final UserRepository userRepository;
     private final RoomRepository roomRepository;
     private final RoomDetailRepository roomDetailRepository;
+    private final RealtimeEventPublisher realtimeEventPublisher;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -59,30 +59,56 @@ public class RedisPresenceService implements MessageListener {
     }
 
     public void markOnline(String username) {
-        stringRedisTemplate.opsForSet().add(ONLINE_USERS_KEY, username);
-        stringRedisTemplate.opsForValue().set(LAST_SEEN_KEY_PREFIX + username, LocalDateTime.now().toString());
+        LocalDateTime now = LocalDateTime.now();
+        boolean wasOffline = !isOnline(username);
+
+        stringRedisTemplate.opsForSet().add(BrokerConstants.ONLINE_USERS_KEY, username);
+        stringRedisTemplate.opsForValue().set(BrokerConstants.LAST_SEEN_KEY_PREFIX + username, now.toString());
+
+        if (wasOffline) {
+            userRepository.findByUsername(username).ifPresent(user ->
+                    realtimeEventPublisher.broadcast(
+                            RealtimeDestinations.PRESENCE,
+                            RealtimePayload.of(
+                                    RealtimeEvents.USER_ONLINE,
+                                    new PresenceUpdate(user.getId(), username, true, now)
+                            )
+                    )
+            );
+        }
     }
 
     @Transactional
     public void markOffline(String username) {
         LocalDateTime now = LocalDateTime.now();
-        stringRedisTemplate.opsForSet().remove(ONLINE_USERS_KEY, username);
-        stringRedisTemplate.opsForValue().set(LAST_SEEN_KEY_PREFIX + username, now.toString());
+        stringRedisTemplate.opsForSet().remove(BrokerConstants.ONLINE_USERS_KEY, username);
+        stringRedisTemplate.opsForValue().set(BrokerConstants.LAST_SEEN_KEY_PREFIX + username, now.toString());
 
         userRepository.findByUsername(username).ifPresent(user -> {
             user.setLastActiveAt(now);
             userRepository.save(user);
+            realtimeEventPublisher.broadcast(
+                    RealtimeDestinations.PRESENCE,
+                    RealtimePayload.of(
+                            RealtimeEvents.USER_OFFLINE,
+                            new PresenceUpdate(user.getId(), username, false, now)
+                    )
+            );
         });
     }
 
     public void touchPresence(String username) {
         if (username != null && !username.isBlank()) {
-            markOnline(username);
+            stringRedisTemplate.opsForSet().add(BrokerConstants.ONLINE_USERS_KEY, username);
+            stringRedisTemplate.opsForValue().set(
+                    BrokerConstants.LAST_SEEN_KEY_PREFIX + username,
+                    LocalDateTime.now().toString()
+            );
         }
     }
 
     public boolean isOnline(String username) {
-        Boolean member = stringRedisTemplate.opsForSet().isMember(ONLINE_USERS_KEY, username);
+        Boolean member = stringRedisTemplate.opsForSet().isMember(BrokerConstants.ONLINE_USERS_KEY, username);
         return Boolean.TRUE.equals(member);
     }
 
@@ -91,7 +117,7 @@ public class RedisPresenceService implements MessageListener {
             return;
         }
         List<RoomDetail> details = roomDetailRepository.findAllByRoomIdWithUser(roomId);
-        String key = ROOM_MEMBERS_KEY_PREFIX + roomId;
+        String key = BrokerConstants.ROOM_MEMBERS_KEY_PREFIX + roomId;
         stringRedisTemplate.delete(key);
         if (!details.isEmpty()) {
             String[] usernames = details.stream()

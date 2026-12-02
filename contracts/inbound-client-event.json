@@ -1,39 +1,37 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dienxoaychieu.com/contracts/inbound-client-event.json",
-  "title": "InboundClientEvent",
-  "description": "Hợp đồng JSON cho sự kiện từ Client -> Go Gateway -> Redis Stream (chat:inbound) -> Spring Boot",
+  "title": "InboundEnvelope",
+  "description": "Hợp đồng JSON thống nhất từ Client -> Go Gateway -> Redis Stream (chat:inbound) -> Spring Boot",
   "type": "object",
-  "required": ["eventId", "type", "username", "timestamp"],
+  "required": ["username", "payload"],
   "properties": {
-    "eventId": {
-      "type": "string",
-      "description": "UUID định danh duy nhất cho mỗi sự kiện để phục vụ idempotency và tracing"
-    },
-    "type": {
-      "type": "string",
-      "enum": ["MESSAGE", "TYPING", "READ_RECEIPT", "PING"],
-      "description": "Loại gói tin WebSocket từ client"
-    },
-    "userId": {
-      "type": ["integer", "null"],
-      "description": "ID người dùng nếu đã ánh xạ; có thể null nếu Spring tra cứu theo username"
-    },
     "username": {
       "type": "string",
       "description": "Username đã được Go Gateway xác thực từ JWT subject (sub)"
     },
     "roomId": {
       "type": ["integer", "null"],
-      "description": "ID phòng chat liên quan đến sự kiện"
+      "description": "ID phòng chat liên quan đến sự kiện (null nếu là PING)"
     },
     "payload": {
       "type": "object",
-      "description": "Nội dung gói tin (MESSAGE: {type, content, replyToId}; TYPING: {typing}; READ_RECEIPT: {lastReadMessageId})"
-    },
-    "timestamp": {
-      "type": "string",
-      "format": "date-time"
+      "required": ["event", "timestamp"],
+      "properties": {
+        "event": {
+          "type": "string",
+          "enum": ["MESSAGE", "TYPING_START", "TYPING_STOP", "READ_RECEIPT", "PING"],
+          "description": "Tên sự kiện khớp với BrokerConstants.java"
+        },
+        "data": {
+          "type": ["object", "null"],
+          "description": "Dữ liệu chi tiết của từng sự kiện"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     }
   }
 }

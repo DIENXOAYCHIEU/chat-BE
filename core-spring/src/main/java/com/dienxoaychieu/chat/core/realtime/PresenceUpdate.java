@@ -1,4 +1,4 @@
-package com.dienxoaychieu.chat.core.websocket;
+package com.dienxoaychieu.chat.core.realtime;
 
 import java.time.LocalDateTime;
 

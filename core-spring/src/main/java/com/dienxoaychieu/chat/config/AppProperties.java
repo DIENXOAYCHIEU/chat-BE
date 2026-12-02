@@ -14,13 +14,11 @@ public class AppProperties {
     /** Tự động map từ app.allowed-origins trong application.properties */
     private List<String> allowedOrigins = List.of("http://localhost:5173");
 
-    /** Cấu hình feature flags và kênh Redis giữa Spring Boot và Go Gateway */
+    /** Cấu hình kênh Redis giữa Spring Boot và Go Realtime Gateway */
     private Realtime realtime = new Realtime();
 
     @Data
     public static class Realtime {
-        private boolean springWsEnabled = true;
-        private boolean goBrokerEnabled = false;
         private Channels channels = new Channels();
     }
 

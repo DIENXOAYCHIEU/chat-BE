@@ -17,7 +17,7 @@ import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationContactHelper;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationRealtimeHelper;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationStateHelper;
-import com.dienxoaychieu.chat.core.websocket.WebSocketEvents;
+import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -70,7 +70,7 @@ public class NotificationFriendRespondService implements IUpdate<NotificationRes
         if (notification.getSender() != null) {
             realtimeHelper.sendToUser(
                     notification.getSender().getUsername(),
-                    WebSocketEvents.NOTIFICATION_UPDATED,
+                    RealtimeEvents.NOTIFICATION_UPDATED,
                     response
             );
         }

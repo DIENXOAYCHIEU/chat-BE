@@ -1,6 +1,6 @@
-package com.dienxoaychieu.chat.core.websocket;
+package com.dienxoaychieu.chat.core.realtime;
 
-public final class WebSocketEvents {
+public final class RealtimeEvents {
 
     public static final String TYPING_START = "TYPING_START";
     public static final String TYPING_STOP = "TYPING_STOP";
@@ -15,6 +15,6 @@ public final class WebSocketEvents {
     public static final String USER_ONLINE = "USER_ONLINE";
     public static final String USER_OFFLINE = "USER_OFFLINE";
 
-    private WebSocketEvents() {
+    private RealtimeEvents() {
     }
 }

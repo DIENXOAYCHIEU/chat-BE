@@ -10,7 +10,7 @@ import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
-import com.dienxoaychieu.chat.core.websocket.WebSocketEvents;
+import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -101,8 +101,8 @@ public class NotificationMessageHelper {
         }
         List<NotificationRecipient> savedNewStates = recipientRepository.saveAll(newStates);
 
-        updatedStates.forEach(state -> sendNotification(state, WebSocketEvents.NOTIFICATION_UPDATED));
-        savedNewStates.forEach(state -> sendNotification(state, WebSocketEvents.NEW_NOTIFICATION));
+        updatedStates.forEach(state -> sendNotification(state, RealtimeEvents.NOTIFICATION_UPDATED));
+        savedNewStates.forEach(state -> sendNotification(state, RealtimeEvents.NEW_NOTIFICATION));
     }
 
     @Transactional

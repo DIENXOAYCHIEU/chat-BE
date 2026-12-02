@@ -1,24 +1,21 @@
-# syntax=docker/dockerfile:1
-
 FROM golang:1.23-alpine AS builder
 WORKDIR /app
 
-RUN apk add --no-cache ca-certificates git
+# Cài chứng chỉ SSL gốc (cần thiết nếu sau này gọi HTTPS/TLS)
+RUN apk add --no-cache ca-certificates tzdata
 
-COPY go.mod ./
+COPY go.mod go.sum ./
+RUN go mod download
+
 COPY . .
-RUN go mod tidy && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o /realtime-gateway ./cmd/server
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/realtime-gateway ./cmd/server
 
 FROM alpine:3.20
 WORKDIR /app
 
-RUN apk add --no-cache ca-certificates && adduser -D -H appuser
-COPY --from=builder /realtime-gateway /app/realtime-gateway
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
+COPY --from=builder /app/realtime-gateway /app/realtime-gateway
 
-# Giá trị mặc định đặc thù khi chạy trong Docker (các biến còn lại dùng default trong config.go hoặc .env)
-ENV TZ=Asia/Ho_Chi_Minh \
-    REDIS_ADDR=redis:6379
-
-USER appuser
 EXPOSE 8081
 ENTRYPOINT ["/app/realtime-gateway"]

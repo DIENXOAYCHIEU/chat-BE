@@ -1,14 +1,14 @@
-package com.dienxoaychieu.chat.core.websocket;
+package com.dienxoaychieu.chat.core.realtime;
 
 import java.util.List;
 
-public record WebSocketPushEvent(
+public record RealtimePushEvent(
         String destination,
         List<String> usernames,
         boolean broadcast,
-        WebSocketPayload<?> payload
+        RealtimePayload<?> payload
 ) {
-    public WebSocketPushEvent {
+    public RealtimePushEvent {
         usernames = usernames == null ? List.of() : List.copyOf(usernames);
     }
 }

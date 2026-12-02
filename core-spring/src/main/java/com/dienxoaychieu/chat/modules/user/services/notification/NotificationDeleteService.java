@@ -9,7 +9,7 @@ import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationRealtimeHelper;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationStateHelper;
-import com.dienxoaychieu.chat.core.websocket.WebSocketEvents;
+import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -40,7 +40,7 @@ public class NotificationDeleteService implements IDelete<Void, Long> {
         recipientRepository.save(state);
         realtimeHelper.sendToUser(
                 currentUser.getUsername(),
-                WebSocketEvents.NOTIFICATION_DELETED,
+                RealtimeEvents.NOTIFICATION_DELETED,
                 notificationMapper.toNotificationResponse(notification, state)
         );
         return null;

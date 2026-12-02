@@ -11,7 +11,7 @@ import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationRealtimeHelper;
-import com.dienxoaychieu.chat.core.websocket.WebSocketEvents;
+import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -48,7 +48,7 @@ public class NotificationFriendCancelService implements IDelete<Void, Long> {
         notificationRepository.hardDeleteById(notification.getId());
 
         // 3. Thông báo real-time để người nhận gỡ lời mời khỏi giao diện
-        realtimeHelper.sendToUser(targetUser.getUsername(), WebSocketEvents.NOTIFICATION_DELETED, response);
+        realtimeHelper.sendToUser(targetUser.getUsername(), RealtimeEvents.NOTIFICATION_DELETED, response);
 
         return null;
     }

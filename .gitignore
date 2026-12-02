@@ -1,24 +1,26 @@
 # ==========================================
-# 1. BIẾN MÔI TRƯỜNG & BẢO MẬT
+# 1. BIẾN MÔI TRƯỜNG & CHỨNG CHỈ BẢO MẬT
 # ==========================================
 .env
 .env.*
 !.env.example
-**/application.properties
-!**/example.application.properties
 *.pem
 *.key
 *.crt
 
+
 # ==========================================
-# 2. JAVA / SPRING BOOT / MAVEN (core-spring/)
+# 3. JAVA / SPRING BOOT (backend/core-spring/)
 # ==========================================
-core-spring/target/
+backend/core-spring/target/
 **/target/
 !.mvn/wrapper/maven-wrapper.jar
 .mvn/timing.properties
 .mvn/jvm.config
-core-spring/HELP.md
+
+# Gradle (dự phòng)
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
 
 # File biên dịch & log Java
 *.class
@@ -29,16 +31,16 @@ hs_err_pid*
 replay_pid*
 
 # Thư mục lưu file upload cục bộ khi dev
-core-spring/uploads/
+backend/core-spring/uploads/
 uploads/
 
 # ==========================================
-# 3. GOLANG (realtime-go/)
+# 4. GOLANG (backend/realtime-go/)
 # ==========================================
-realtime-go/bin/
-realtime-go/server
-realtime-go/realtime-gateway
-realtime-go/vendor/
+# File thực thi biên dịch ra từ Go
+backend/realtime-go/bin/
+backend/realtime-go/server
+backend/realtime-go/realtime-gateway
 *.exe
 *.exe~
 *.dll
@@ -50,22 +52,27 @@ realtime-go/vendor/
 *.out
 coverage.txt
 
+# Thư mục vendor (nếu dùng go mod vendor)
+backend/realtime-go/vendor/
+
 # ==========================================
-# 4. TESTING & COVERAGE
+# 5. TESTING & COVERAGE (CHUNG)
 # ==========================================
 coverage/
 **/coverage/
+.nyc_output/
+playwright-report/
 test-results/
 
 # ==========================================
-# 5. DOCKER & LOGS HỆ THỐNG
+# 6. DOCKER & LOGS HỆ THỐNG
 # ==========================================
 *.log
 logs/
 docker-compose.override.yml
 
 # ==========================================
-# 6. IDE & TRÌNH SOẠN THẢO
+# 7. IDE & TRÌNH SOẠN THẢO
 # ==========================================
 # IntelliJ IDEA
 .idea/
@@ -82,18 +89,14 @@ out/
 !.vscode/extensions.json
 *.code-workspace
 
-# Eclipse / NetBeans / STS
-.apt_generated
+# Eclipse / NetBeans
 .classpath
-.factorypath
 .project
 .settings/
-.springBeans
-.sts4-cache
 nbproject/
 
 # ==========================================
-# 7. HỆ ĐIỀU HÀNH (WINDOWS / MACOS / LINUX)
+# 8. HỆ ĐIỀU HÀNH (WINDOWS / MACOS / LINUX)
 # ==========================================
 # macOS
 .DS_Store
