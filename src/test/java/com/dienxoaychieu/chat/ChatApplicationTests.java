@@ -1,4 +1,4 @@
-package com.dienxoaychieu.history;
+package com.dienxoaychieu.chat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

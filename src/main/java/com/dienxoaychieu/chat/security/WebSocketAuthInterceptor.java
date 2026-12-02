@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.security;
 
-import com.dienxoaychieu.chat.entities.User;
-import com.dienxoaychieu.chat.repositories.RoomDetailRepository;
-import com.dienxoaychieu.chat.repositories.UserRepository;
-import com.dienxoaychieu.chat.websocket.WebSocketDestinations;
+import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
+import com.dienxoaychieu.chat.core.repositories.UserRepository;
+import com.dienxoaychieu.chat.core.websocket.WebSocketDestinations;
 import java.security.Principal;
 import java.util.List;
 import java.util.regex.Matcher;

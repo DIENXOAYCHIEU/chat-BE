@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.security;
 
 import com.dienxoaychieu.chat.common.enums.RoleEnum;
-import com.dienxoaychieu.chat.entities.User;
+import com.dienxoaychieu.chat.core.entities.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

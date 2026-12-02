@@ -1,0 +1,138 @@
+package com.dienxoaychieu.chat.modules.admin.mappers;
+
+import com.dienxoaychieu.chat.common.constants.AppConstants;
+import com.dienxoaychieu.chat.core.entities.BannedWord;
+import com.dienxoaychieu.chat.core.entities.Message;
+import com.dienxoaychieu.chat.core.entities.ModerationAlert;
+import com.dienxoaychieu.chat.core.entities.Room;
+import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.modules.admin.dtos.moderation.AdminModerationMessageResponse;
+import com.dienxoaychieu.chat.modules.admin.dtos.moderation.BannedWordCreateRequest;
+import com.dienxoaychieu.chat.modules.admin.dtos.moderation.BannedWordResponse;
+import com.dienxoaychieu.chat.modules.admin.dtos.moderation.ModerationAlertDetailResponse;
+import com.dienxoaychieu.chat.modules.admin.dtos.moderation.ModerationAlertResponse;
+import java.util.Collections;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class AdminModerationMapper {
+
+    private final ModelMapper modelMapper;
+
+    public ModerationAlertResponse toAlertResponse(ModerationAlert alert) {
+        if (alert == null) {
+            return null;
+        }
+        ModerationAlertResponse response = modelMapper.map(alert, ModerationAlertResponse.class);
+
+        User offender = alert.getOffender();
+        if (offender != null) {
+            response.setOffenderUserId(offender.getId());
+            response.setOffenderUsername(offender.getUsername());
+        }
+
+        Room room = alert.getRoom();
+        if (room != null) {
+            response.setRoomId(room.getId());
+            response.setRoomName(room.getName());
+        }
+
+        User reviewer = alert.getReviewedByAdmin();
+        if (reviewer != null) {
+            response.setReviewedByAdminId(reviewer.getId());
+        }
+
+        return response;
+    }
+
+    public AdminModerationMessageResponse toModerationMessageResponse(Message message) {
+        if (message == null) {
+            return null;
+        }
+
+        AdminModerationMessageResponse response = modelMapper.map(message, AdminModerationMessageResponse.class);
+        if (message.getRoom() != null) {
+            response.setRoomId(message.getRoom().getId());
+        }
+
+        User sender = message.getSender();
+        if (sender != null) {
+            String displayName = (sender.getName() != null && !sender.getName().isBlank())
+                    ? sender.getName()
+                    : sender.getUsername();
+            response.setSenderId(sender.getId());
+            response.setSenderName(displayName);
+            response.setSenderAvatar(sender.getAvatar());
+        } else {
+            response.setSenderName(AppConstants.SYSTEM_SENDER_NAME);
+        }
+
+        Message replyTo = message.getReplyTo();
+        if (replyTo != null) {
+            response.setReplyToId(replyTo.getId());
+            response.setReplyToContent(
+                    Boolean.TRUE.equals(replyTo.getIsDeleted())
+                            ? "Tin nhắn đã bị thu hồi"
+                            : replyTo.getContent()
+            );
+        }
+
+        if (Boolean.TRUE.equals(message.getIsDeleted())) {
+            response.setContent("Tin nhắn đã bị thu hồi");
+            response.setFileUrl(null);
+        }
+
+        return response;
+    }
+
+    public ModerationAlertDetailResponse toAlertDetailResponse(
+            ModerationAlert alert,
+            long offenderPriorViolations,
+            List<AdminModerationMessageResponse> surroundingMessages
+    ) {
+        if (alert == null) {
+            return null;
+        }
+        return ModerationAlertDetailResponse.builder()
+                .alert(toAlertResponse(alert))
+                .offenderPriorViolations(offenderPriorViolations)
+                .adminNote(alert.getAdminNote())
+                .surroundingMessages(
+                        surroundingMessages != null ? surroundingMessages : Collections.emptyList()
+                )
+                .build();
+    }
+
+    public Page<ModerationAlertResponse> toAlertResponsePage(Page<ModerationAlert> alertPage) {
+        return alertPage.map(this::toAlertResponse);
+    }
+
+    public BannedWord toBannedWordEntity(BannedWordCreateRequest request, User creator) {
+        BannedWord entity = new BannedWord();
+        entity.setKeyword(request.getKeyword().trim().toLowerCase());
+        entity.setCategory(request.getCategory());
+        entity.setAutoBlock(request.isAutoBlock());
+        entity.setCreatedBy(creator);
+        return entity;
+    }
+
+    public BannedWordResponse toBannedWordResponse(BannedWord bannedWord) {
+        if (bannedWord == null) {
+            return null;
+        }
+        BannedWordResponse response = modelMapper.map(bannedWord, BannedWordResponse.class);
+        if (bannedWord.getCreatedBy() != null) {
+            response.setCreatedByUsername(bannedWord.getCreatedBy().getUsername());
+        }
+        return response;
+    }
+
+    public Page<BannedWordResponse> toBannedWordResponsePage(Page<BannedWord> wordPage) {
+        return wordPage.map(this::toBannedWordResponse);
+    }
+}

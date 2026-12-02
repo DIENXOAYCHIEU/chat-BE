@@ -1,0 +1,21 @@
+package com.dienxoaychieu.chat.modules.user.mappers;
+
+import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
+import com.dienxoaychieu.chat.core.entities.User;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class UserMapper {
+
+    private final ModelMapper modelMapper;
+
+    public UserDto toUserDto(User user) {
+        if (user == null) {
+            return null;
+        }
+        return modelMapper.map(user, UserDto.class);
+    }
+}

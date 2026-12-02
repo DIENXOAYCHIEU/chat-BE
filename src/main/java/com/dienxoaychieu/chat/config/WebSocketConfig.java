@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.config;
 
 import com.dienxoaychieu.chat.security.WebSocketAuthInterceptor;
-import com.dienxoaychieu.chat.websocket.WebSocketDestinations;
+import com.dienxoaychieu.chat.core.websocket.WebSocketDestinations;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -1,0 +1,89 @@
+package com.dienxoaychieu.chat.core.entities;
+
+import com.dienxoaychieu.chat.common.enums.ModerationActionEnum;
+import com.dienxoaychieu.chat.common.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.common.enums.ModerationTargetTypeEnum;
+import com.dienxoaychieu.chat.common.enums.ViolationCategoryEnum;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.UpdateTimestamp;
+
+@Entity
+@Table(name = "moderation_alerts")
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@SQLDelete(sql = "UPDATE moderation_alerts SET deleted_at = NOW() WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
+public class ModerationAlert {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+
+    @Column(name = "target_type", nullable = false, length = 30)
+    private ModerationTargetTypeEnum targetType;
+
+    @Column(name = "target_id", nullable = false)
+    private Long targetId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "offender_user_id", nullable = false)
+    private User offender;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "room_id")
+    private Room room;
+
+    @Column(name = "category", nullable = false, length = 50)
+    private ViolationCategoryEnum category;
+
+    @Column(name = "ai_confidence_score")
+    private Double aiConfidenceScore;
+
+    @Column(name = "ai_summary", length = 1000)
+    private String aiSummary;
+
+    @Column(name = "flagged_content", columnDefinition = "TEXT")
+    private String flaggedContent;
+
+    @Builder.Default
+    @Column(name = "status", nullable = false, length = 30)
+    private ModerationStatusEnum status = ModerationStatusEnum.PENDING;
+
+    @Builder.Default
+    @Column(name = "action_taken", nullable = false, length = 30)
+    private ModerationActionEnum actionTaken = ModerationActionEnum.NONE;
+
+    @Column(name = "admin_note", length = 500)
+    private String adminNote;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reviewed_by_admin_id")
+    private User reviewedByAdmin;
+
+    @Column(name = "reviewed_at")
+    private LocalDateTime reviewedAt;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+}

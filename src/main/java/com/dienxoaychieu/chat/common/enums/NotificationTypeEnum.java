@@ -1,6 +1,5 @@
 package com.dienxoaychieu.chat.common.enums;
 
-import com.dienxoaychieu.chat.exceptions.BadRequestException;
 import java.util.Arrays;
 
 public enum NotificationTypeEnum {
@@ -23,7 +22,7 @@ public enum NotificationTypeEnum {
                 .filter(e -> e.name().equalsIgnoreCase(value.trim())
                         || e.description.equalsIgnoreCase(value.trim()))
                 .findFirst()
-                .orElseThrow(() -> new BadRequestException("Loại thông báo không hợp lệ: " + value));
+                .orElseThrow(() -> new IllegalArgumentException("Loại thông báo không hợp lệ: " + value));
     }
 
     @Override
