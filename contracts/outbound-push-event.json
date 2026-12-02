@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dienxoaychieu.com/contracts/outbound-push-event.json",
+  "title": "OutboundPushEvent",
+  "description": "Hợp đồng JSON cho sự kiện đẩy từ Spring Boot -> Redis Pub/Sub (chat:outbound) -> Go Gateway -> Client",
+  "type": "object",
+  "required": ["destination", "usernames", "broadcast", "payload"],
+  "properties": {
+    "destination": {
+      "type": "string",
+      "description": "Kênh đích WebSocket/STOMP: /topic/rooms.{roomId}, /queue/notifications, /topic/notifications.global, /topic/presence",
+      "examples": ["/topic/rooms.10", "/queue/notifications", "/topic/notifications.global", "/topic/presence"]
+    },
+    "usernames": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Danh sách username nhận (dùng khi broadcast = false)"
+    },
+    "broadcast": {
+      "type": "boolean",
+      "description": "True nếu phát tới toàn bộ client hoặc tất cả thành viên đang subscribe destination"
+    },
+    "payload": {
+      "type": "object",
+      "required": ["event", "data", "timestamp"],
+      "properties": {
+        "event": {
+          "type": "string",
+          "enum": [
+            "TYPING_START",
+            "TYPING_STOP",
+            "NEW_MESSAGE",
+            "MESSAGE_DELETED",
+            "NEW_NOTIFICATION",
+            "NOTIFICATION_UPDATED",
+            "NOTIFICATION_READ",
+            "NOTIFICATION_DELETED",
+            "NOTIFICATIONS_READ_ALL",
+            "ROOM_MESSAGE_NOTIFICATIONS_READ",
+            "USER_ONLINE",
+            "USER_OFFLINE"
+          ]
+        },
+        "data": {
+          "description": "Dữ liệu chi tiết tùy theo loại sự kiện (MessageResponse, TypingEventPayload, NotificationResponse, PresenceUpdate, ...)"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

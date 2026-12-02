@@ -1,35 +1,113 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# ==========================================
+# 1. BIẾN MÔI TRƯỜNG & BẢO MẬT
+# ==========================================
+.env
+.env.*
+!.env.example
+**/application.properties
+!**/example.application.properties
+*.pem
+*.key
+*.crt
 
-src/main/resources/application.properties
+# ==========================================
+# 2. JAVA / SPRING BOOT / MAVEN (core-spring/)
+# ==========================================
+core-spring/target/
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+.mvn/jvm.config
+core-spring/HELP.md
 
-### STS ###
+# File biên dịch & log Java
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# Thư mục lưu file upload cục bộ khi dev
+core-spring/uploads/
+uploads/
+
+# ==========================================
+# 3. GOLANG (realtime-go/)
+# ==========================================
+realtime-go/bin/
+realtime-go/server
+realtime-go/realtime-gateway
+realtime-go/vendor/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# File test & coverage của Go
+*.test
+*.out
+coverage.txt
+
+# ==========================================
+# 4. TESTING & COVERAGE
+# ==========================================
+coverage/
+**/coverage/
+test-results/
+
+# ==========================================
+# 5. DOCKER & LOGS HỆ THỐNG
+# ==========================================
+*.log
+logs/
+docker-compose.override.yml
+
+# ==========================================
+# 6. IDE & TRÌNH SOẠN THẢO
+# ==========================================
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Eclipse / NetBeans / STS
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
+nbproject/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
+# ==========================================
+# 7. HỆ ĐIỀU HÀNH (WINDOWS / MACOS / LINUX)
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
-### VS Code ###
-.vscode/
+# Linux
+*~
+.directory

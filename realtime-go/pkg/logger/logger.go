@@ -1,0 +1,26 @@
+package logger
+
+import (
+	"log/slog"
+	"os"
+	"strings"
+)
+
+func New(levelStr string) *slog.Logger {
+	var level slog.Level
+	switch strings.ToUpper(strings.TrimSpace(levelStr)) {
+	case "DEBUG":
+		level = slog.LevelDebug
+	case "WARN":
+		level = slog.LevelWarn
+	case "ERROR":
+		level = slog.LevelError
+	default:
+		level = slog.LevelInfo
+	}
+
+	handler := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		Level: level,
+	})
+	return slog.New(handler)
+}

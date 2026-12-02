@@ -1,0 +1,116 @@
+package broker
+
+import (
+	"context"
+	"encoding/json"
+	"log/slog"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/dienxoaychieu/chat/realtime-gateway/internal/domain"
+	"github.com/dienxoaychieu/chat/realtime-gateway/internal/ws"
+	"github.com/redis/go-redis/v9"
+)
+
+const roomDestinationPrefix = "/topic/rooms."
+
+type OutboundSubscriber struct {
+	redis      *redis.Client
+	channel    string
+	hub        *ws.Hub
+	roomReader domain.RoomMembershipReader
+	log        *slog.Logger
+}
+
+func NewOutboundSubscriber(
+	redis *redis.Client,
+	channel string,
+	hub *ws.Hub,
+	roomReader domain.RoomMembershipReader,
+	log *slog.Logger,
+) *OutboundSubscriber {
+	return &OutboundSubscriber{
+		redis:      redis,
+		channel:    channel,
+		hub:        hub,
+		roomReader: roomReader,
+		log:        log,
+	}
+}
+
+func (s *OutboundSubscriber) Start(ctx context.Context) {
+	for {
+		if ctx.Err() != nil {
+			return
+		}
+		if err := s.consumeLoop(ctx); err != nil && ctx.Err() == nil {
+			s.log.Warn("outbound subscriber disconnected, reconnecting...", "channel", s.channel, "error", err)
+			select {
+			case <-time.After(2 * time.Second):
+			case <-ctx.Done():
+				return
+			}
+		}
+	}
+}
+
+func (s *OutboundSubscriber) consumeLoop(ctx context.Context) error {
+	pubsub := s.redis.Subscribe(ctx, s.channel)
+	defer func() { _ = pubsub.Close() }()
+
+	if _, err := pubsub.Receive(ctx); err != nil {
+		return err
+	}
+	s.log.Info("subscribed to redis outbound channel", "channel", s.channel)
+
+	ch := pubsub.Channel()
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case msg, ok := <-ch:
+			if !ok {
+				return context.Canceled
+			}
+			s.handleMessage(ctx, msg.Payload)
+		}
+	}
+}
+
+func (s *OutboundSubscriber) handleMessage(ctx context.Context, raw string) {
+	var event domain.OutboundPushEvent
+	if err := json.Unmarshal([]byte(raw), &event); err != nil {
+		s.log.Warn("failed to unmarshal outbound push event", "error", err)
+		return
+	}
+
+	payloadBytes, err := json.Marshal(event.Payload)
+	if err != nil {
+		s.log.Warn("failed to marshal outbound payload", "error", err)
+		return
+	}
+
+	if !event.Broadcast {
+		if len(event.Usernames) > 0 {
+			s.hub.SendToUsers(event.Usernames, payloadBytes)
+		}
+		return
+	}
+
+	if strings.HasPrefix(event.Destination, roomDestinationPrefix) {
+		rawRoomID := strings.TrimPrefix(event.Destination, roomDestinationPrefix)
+		roomID, err := strconv.ParseInt(rawRoomID, 10, 64)
+		if err == nil {
+			members, memErr := s.roomReader.GetRoomMembers(ctx, roomID)
+			if memErr == nil && len(members) > 0 {
+				s.hub.SendToUsers(members, payloadBytes)
+				return
+			}
+			s.hub.BroadcastToRoom(roomID, payloadBytes)
+			return
+		}
+	}
+
+	s.hub.BroadcastAll(payloadBytes)
+}
