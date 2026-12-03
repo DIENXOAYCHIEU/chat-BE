@@ -1,9 +1,8 @@
 package com.dienxoaychieu.chat.modules.user.dtos.room;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
-import lombok.*;
-
 import java.time.LocalDateTime;
+import lombok.*;
 
 @Getter
 @Setter
@@ -14,7 +13,7 @@ public class RoomMemberResponse {
 
     private Long userId;
     private String username;
-    private String phone;
+    private String email;
     private String avatar;
     private String nickname;
     private String name;

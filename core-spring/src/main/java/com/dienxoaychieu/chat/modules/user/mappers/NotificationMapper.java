@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.user.mappers;
 
-import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -17,6 +17,10 @@ public class NotificationMapper {
 
     // Dùng khi đã có bản ghi NotificationRecipient (thông báo cá nhân SPECIFIC hoặc thông báo ALL đã từng tương tác)
     public NotificationResponse toNotificationResponse(Notification notification, NotificationRecipient recipientState) {
+        if (notification == null) {
+            return null;
+        }
+
         NotificationResponse response = mapBaseNotification(notification);
 
         if (recipientState != null) {
@@ -35,10 +39,12 @@ public class NotificationMapper {
         return toNotificationResponse(notification, null);
     }
 
+    // Chuyển đổi danh sách phân trang Page<Notification> sang Page<NotificationResponse>
     public Page<NotificationResponse> toNotificationResponsePage(Page<Notification> notificationPage) {
         return notificationPage.map(this::toNotificationResponse);
     }
 
+    // Ánh xạ các thông tin cơ bản của thông báo và thông tin người gửi (mặc định "Hệ thống" nếu sender null)
     private NotificationResponse mapBaseNotification(Notification notification) {
         NotificationResponse response = modelMapper.map(notification, NotificationResponse.class);
 

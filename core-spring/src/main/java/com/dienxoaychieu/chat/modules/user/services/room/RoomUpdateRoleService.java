@@ -2,17 +2,18 @@ package com.dienxoaychieu.chat.modules.user.services.room;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
 import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomMemberResponse;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomUpdateRoleRequest;
+import com.dienxoaychieu.chat.common.interfaces.IUpdate;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
-import com.dienxoaychieu.chat.modules.user.interfaces.IQueryRoom;
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
-import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.user.dtos.room.RoomMemberResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.RoomUpdateRoleRequest;
+import com.dienxoaychieu.chat.modules.user.interfaces.IQueryRoom;
+import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,13 +24,14 @@ public class RoomUpdateRoleService implements IUpdate<RoomMemberResponse, RoomUp
 
     private final RoomDetailRepository roomDetailRepository;
     private final IQueryRoom roomQueryService;
-    private final IBaseUserService userQueryService;
+    private final IBaseUserService baseUserService;
     private final RoomMapper roomMapper;
 
+    // Cập nhật vai trò thành viên trong nhóm chat (tự động gỡ khóa nhắn tin nếu thăng cấp lên ADMIN)
     @Override
     @Transactional
     public RoomMemberResponse update(RoomUpdateRoleRequest request) {
-        User currentUser = userQueryService.getCurrentUser();
+        User currentUser = baseUserService.getCurrentUser();
         Room room = roomQueryService.findEntityById(request.getRoomId());
 
         if (room.getType() != RoomTypeEnum.GROUP) {
@@ -38,7 +40,7 @@ public class RoomUpdateRoleService implements IUpdate<RoomMemberResponse, RoomUp
 
         RoomDetail currentMember = roomQueryService.findMemberDetail(room.getId(), currentUser.getId());
         if (currentMember.getRole() != MemberRoleEnum.ADMIN) {
-            throw new BadRequestException("Chỉ quản trị viên (ADMIN) mới có quyền thay đổi vai trò thành viên.");
+            throw new ForbiddenException("Chỉ quản trị viên (ADMIN) mới có quyền thay đổi vai trò thành viên.");
         }
 
         RoomDetail targetMember = roomQueryService.findMemberDetail(room.getId(), request.getTargetUserId());
@@ -56,7 +58,7 @@ public class RoomUpdateRoleService implements IUpdate<RoomMemberResponse, RoomUp
 
         targetMember.setRole(request.getRole());
         if (request.getRole() == MemberRoleEnum.ADMIN) {
-            targetMember.setIsMuted(false);
+            targetMember.setMuted(false);
             targetMember.setMutedUntil(null);
         }
 

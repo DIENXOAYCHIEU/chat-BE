@@ -1,15 +1,15 @@
 package com.dienxoaychieu.chat.modules.user.services.notification.helper;
 
 import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
+import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
+import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -27,11 +27,13 @@ public class NotificationStateHelper {
     private final NotificationRecipientRepository recipientRepository;
     private final NotificationMapper notificationMapper;
 
+    // Tìm thông báo theo ID (ném lỗi 404 nếu không tồn tại hoặc đã xóa mềm)
     public Notification findNotificationOrThrow(Long notificationId) {
         return notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông báo"));
     }
 
+    // Lấy bản ghi trạng thái của user với thông báo (tự khởi tạo nếu là thông báo toàn cục ALL chưa từng tương tác)
     public NotificationRecipient getOrCreateRecipientState(Notification notification, User currentUser) {
         return recipientRepository
                 .findByNotificationIdAndRecipientId(notification.getId(), currentUser.getId())
@@ -46,6 +48,7 @@ public class NotificationStateHelper {
                 });
     }
 
+    // Ánh xạ danh sách phân trang Notification kèm trạng thái đọc (isRead, readAt) của user theo lô để tránh N+1 query
     public Page<NotificationResponse> mapPageWithRecipientStates(Page<Notification> page, Long userId) {
         List<Long> notificationIds = page.getContent().stream()
                 .map(Notification::getId)
@@ -56,7 +59,8 @@ public class NotificationStateHelper {
                 : recipientRepository.findAllByUserIdAndNotificationIds(userId, notificationIds).stream()
                         .collect(Collectors.toMap(
                                 nr -> nr.getNotification().getId(),
-                                Function.identity()
+                                Function.identity(),
+                                (existing, replacement) -> existing
                         ));
 
         return page.map(notification ->

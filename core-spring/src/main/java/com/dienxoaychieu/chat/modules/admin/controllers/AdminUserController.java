@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.admin.controllers;
 
-import com.dienxoaychieu.chat.common.enums.RoleEnum;
-import com.dienxoaychieu.chat.modules.admin.dtos.user.*;
 import com.dienxoaychieu.chat.common.dtos.SuccessResponse;
+import com.dienxoaychieu.chat.common.enums.RoleEnum;
 import com.dienxoaychieu.chat.common.interfaces.IDelete;
 import com.dienxoaychieu.chat.common.interfaces.IRestore;
 import com.dienxoaychieu.chat.common.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.admin.dtos.user.*;
 import com.dienxoaychieu.chat.modules.admin.interfaces.IQueryAdminUser;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,11 +30,12 @@ public class AdminUserController {
     private final IDelete<Void, Long> adminDeleteUserService;
     private final IRestore<AdminUserResponse, Long> adminRestoreUserService;
 
-    // 1. Lấy danh sách & lọc người dùng (theo keyword, role, trạng thái khóa/xóa)
+    // 1. Lấy danh sách & lọc người dùng (theo keyword, role, trạng thái xác thực, khóa, xóa)
     @GetMapping
     public ResponseEntity<SuccessResponse<Page<AdminUserResponse>>> getUsers(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) RoleEnum role,
+            @RequestParam(required = false) Boolean isVerified,
             @RequestParam(required = false) Boolean isLocked,
             @RequestParam(required = false) Boolean isDeleted,
             @RequestParam(defaultValue = "0") int page,
@@ -43,7 +44,7 @@ public class AdminUserController {
             @RequestParam(defaultValue = "DESC") Sort.Direction direction
     ) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
-        AdminUserFilterRequest filter = new AdminUserFilterRequest(keyword, role, isLocked, isDeleted);
+        AdminUserFilterRequest filter = new AdminUserFilterRequest(keyword, role, isVerified, isLocked, isDeleted);
         Page<AdminUserResponse> users = adminUserQueryService.getUsers(filter, pageable);
         return ResponseEntity.ok(SuccessResponse.success("Lấy danh sách người dùng thành công", users));
     }

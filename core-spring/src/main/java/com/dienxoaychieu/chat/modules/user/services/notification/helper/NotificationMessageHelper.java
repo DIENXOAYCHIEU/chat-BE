@@ -3,14 +3,14 @@ package com.dienxoaychieu.chat.modules.user.services.notification.helper;
 import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
-import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
+import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
+import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +31,7 @@ public class NotificationMessageHelper {
     private final NotificationMapper notificationMapper;
     private final NotificationRealtimeHelper realtimeHelper;
 
+    // Tạo mới hoặc gộp thông báo tin nhắn chưa đọc theo phòng chat và đẩy realtime tới các thành viên
     @Transactional
     public void notifyNewMessage(
             User sender,
@@ -47,7 +48,9 @@ public class NotificationMessageHelper {
         }
 
         String title = roomName != null && !roomName.isBlank() ? roomName : sender.getName();
-        String content = truncate(sender.getName() + ": " + previewContent);
+        String safePreview = previewContent != null ? previewContent : "";
+        String content = truncate(sender.getName() + ": " + safePreview);
+
         Map<Long, NotificationRecipient> unreadByRecipient = recipientRepository
                 .findUnreadMessageStatesByRoom(
                         roomId,
@@ -92,6 +95,7 @@ public class NotificationMessageHelper {
 
         notificationRepository.saveAll(existingNotifications);
         List<Notification> savedNotifications = notificationRepository.saveAll(newNotifications);
+
         List<NotificationRecipient> newStates = new ArrayList<>();
         for (int index = 0; index < savedNotifications.size(); index++) {
             newStates.add(NotificationRecipient.builder()
@@ -105,6 +109,7 @@ public class NotificationMessageHelper {
         savedNewStates.forEach(state -> sendNotification(state, RealtimeEvents.NEW_NOTIFICATION));
     }
 
+    // Tự động đánh dấu đã đọc toàn bộ thông báo tin nhắn của một phòng khi user mở phòng chat
     @Transactional
     public void markRoomMessagesAsRead(User user, Long roomId) {
         int updatedRows = recipientRepository.markRoomMessageNotificationsAsRead(
@@ -117,6 +122,7 @@ public class NotificationMessageHelper {
         }
     }
 
+    // Chuyển đổi DTO và đẩy sự kiện thông báo realtime tới người nhận
     private void sendNotification(NotificationRecipient state, String event) {
         NotificationResponse response = notificationMapper.toNotificationResponse(
                 state.getNotification(),
@@ -125,6 +131,7 @@ public class NotificationMessageHelper {
         realtimeHelper.sendToUser(state.getRecipient().getUsername(), event, response);
     }
 
+    // Cắt ngắn nội dung xem trước tin nhắn nếu vượt quá giới hạn ký tự
     private String truncate(String content) {
         return content.length() <= MAX_NOTIFICATION_CONTENT_LENGTH
                 ? content

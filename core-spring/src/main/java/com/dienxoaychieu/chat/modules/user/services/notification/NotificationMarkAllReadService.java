@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.user.services.notification;
 
 import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.common.interfaces.IUpdate;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationRealtimeHelper;
@@ -21,13 +21,14 @@ public class NotificationMarkAllReadService implements IUpdate<Void, Void> {
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;
-    private final IBaseUserService userQueryService;
+    private final IBaseUserService baseUserService;
     private final NotificationRealtimeHelper realtimeHelper;
 
+    // Đánh dấu tất cả thông báo (cá nhân & toàn cục) của người dùng hiện tại là đã đọc
     @Override
     @Transactional
     public Void update(Void request) {
-        User currentUser = userQueryService.getCurrentUser();
+        User currentUser = baseUserService.getCurrentUser();
 
         // 1. Đánh dấu đã đọc toàn bộ bản ghi đã tồn tại (bao gồm cả SPECIFIC và ALL đã có record chưa đọc)
         int updatedExisting = recipientRepository.markAllExistingAsRead(currentUser.getId());

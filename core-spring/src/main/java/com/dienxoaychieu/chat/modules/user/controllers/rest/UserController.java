@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.user.controllers.rest;
 
 import com.dienxoaychieu.chat.common.dtos.SuccessResponse;
+import com.dienxoaychieu.chat.common.interfaces.ISearch;
+import com.dienxoaychieu.chat.common.interfaces.IUpdate;
 import com.dienxoaychieu.chat.modules.user.dtos.user.ChangePasswordRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UpdateProfileRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UserSearchRequest;
-import com.dienxoaychieu.chat.common.interfaces.ISearch;
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -38,6 +38,7 @@ public class UserController {
     @Qualifier("userSearchService")
     private final ISearch<Page<UserDto>, UserSearchRequest> userSearchService;
 
+    // Tìm kiếm người dùng theo từ khóa (tên, username, email) có phân trang
     @GetMapping("/search")
     public ResponseEntity<SuccessResponse<Page<UserDto>>> searchUsers(
             @RequestParam(required = false, defaultValue = "") String keyword,
@@ -47,6 +48,7 @@ public class UserController {
         return ResponseEntity.ok(SuccessResponse.success("Tìm kiếm người dùng thành công", result));
     }
 
+    // Cập nhật thông tin hồ sơ cá nhân (tên hiển thị, tiểu sử)
     @PutMapping("/profile")
     public ResponseEntity<SuccessResponse<UserDto>> updateProfile(
             @Valid @RequestBody UpdateProfileRequest request
@@ -55,6 +57,7 @@ public class UserController {
         return ResponseEntity.ok(SuccessResponse.success("Cập nhật thông tin cá nhân thành công", result));
     }
 
+    // Đổi mật khẩu khi người dùng đã đăng nhập (yêu cầu nhập mật khẩu cũ)
     @PatchMapping("/password")
     public ResponseEntity<SuccessResponse<UserDto>> changePassword(
             @Valid @RequestBody ChangePasswordRequest request
@@ -63,6 +66,7 @@ public class UserController {
         return ResponseEntity.ok(SuccessResponse.success("Đổi mật khẩu thành công", result));
     }
 
+    // Tải lên và cập nhật ảnh đại diện (avatar) mới
     @PatchMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<SuccessResponse<UserDto>> updateAvatar(
             @RequestParam("avatar") MultipartFile file
@@ -71,6 +75,7 @@ public class UserController {
         return ResponseEntity.ok(SuccessResponse.success("Cập nhật ảnh đại diện thành công", result));
     }
 
+    // Tải lên và cập nhật ảnh bìa (background) mới
     @PatchMapping(value = "/background", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<SuccessResponse<UserDto>> updateBackground(
             @RequestParam("background") MultipartFile file

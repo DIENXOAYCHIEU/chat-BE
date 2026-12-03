@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.user.services.user;
 
-import com.dienxoaychieu.chat.modules.user.dtos.user.ChangePasswordRequest;
-import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
+import com.dienxoaychieu.chat.common.interfaces.IUpdate;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
-import com.dienxoaychieu.chat.modules.user.mappers.UserMapper;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
+import com.dienxoaychieu.chat.modules.user.dtos.user.ChangePasswordRequest;
+import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
+import com.dienxoaychieu.chat.modules.user.mappers.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,15 +17,16 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class UserChangePasswordService implements IUpdate<UserDto, ChangePasswordRequest> {
 
-    private final IBaseUserService userQueryService;
+    private final IBaseUserService baseUserService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
 
+    // Kiểm tra mật khẩu cũ, cập nhật mật khẩu mới và thu hồi phiên đăng nhập cũ
     @Override
     @Transactional
     public UserDto update(ChangePasswordRequest request) {
-        User currentUser = userQueryService.getCurrentUser();
+        User currentUser = baseUserService.getCurrentUser();
 
         if (!passwordEncoder.matches(request.getOldPassword(), currentUser.getPassword())) {
             throw new BadRequestException("Mật khẩu cũ không chính xác");
@@ -40,6 +41,7 @@ public class UserChangePasswordService implements IUpdate<UserDto, ChangePasswor
         }
 
         currentUser.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        baseUserService.revokeRefreshToken(currentUser);
         User updatedUser = userRepository.save(currentUser);
 
         return userMapper.toUserDto(updatedUser);

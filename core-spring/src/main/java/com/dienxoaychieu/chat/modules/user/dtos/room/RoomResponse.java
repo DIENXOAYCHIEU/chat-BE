@@ -2,11 +2,10 @@ package com.dienxoaychieu.chat.modules.user.dtos.room;
 
 import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
-import lombok.*;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.*;
 
 @Getter
 @Setter
@@ -25,6 +24,8 @@ public class RoomResponse {
     private Long unreadCount;
     private Boolean isMuted;
     private LocalDateTime mutedUntil;
+    private Boolean isLocked;
+    private String lockReason;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

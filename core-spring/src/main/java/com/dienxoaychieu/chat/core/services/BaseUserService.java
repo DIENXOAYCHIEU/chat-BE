@@ -4,6 +4,7 @@ import com.dienxoaychieu.chat.common.constants.AppConstants;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.DuplicateResourceException;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
+import com.dienxoaychieu.chat.core.exceptions.InvalidCredentialsException;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
@@ -26,75 +27,80 @@ public class BaseUserService implements IBaseUserService {
 
     private final UserRepository userRepository;
 
+    // Kiểm tra tên đăng nhập đã tồn tại chưa (ném lỗi 409 nếu trùng)
     @Override
+    @Transactional(readOnly = true)
     public void existsByUsername(String username) {
         if (userRepository.existsByUsername(username)) {
             throw new DuplicateResourceException("Tên đăng nhập đã tồn tại, hãy dùng tên khác");
         }
     }
 
+    // Kiểm tra email đã tồn tại chưa (ném lỗi 409 nếu trùng)
     @Override
+    @Transactional(readOnly = true)
     public void existsByEmail(String email) {
         if (userRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("Email đã tồn tại, hãy dùng email khác");
         }
     }
 
+    // Tìm người dùng đang hoạt động theo ID (ném lỗi 404 nếu không tìm thấy)
     @Override
-    public void existsByPhone(String phone) {
-        if (userRepository.existsByPhone(phone)) {
-            throw new DuplicateResourceException("Số điện thoại đã tồn tại, hãy dùng số khác");
-        }
-    }
-
-    @Override
+    @Transactional(readOnly = true)
     public User findById(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
     }
 
+    // Tìm người dùng theo ID bao gồm cả bản ghi đã xóa mềm (dùng cho Admin/khôi phục tài khoản)
     @Override
+    @Transactional(readOnly = true)
     public User findRawById(Long userId) {
         return userRepository.findRawById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với ID: " + userId));
     }
 
+    // Tìm người dùng theo địa chỉ email
     @Override
+    @Transactional(readOnly = true)
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với email: " + email));
     }
 
+    // Tìm người dùng theo tên đăng nhập (username)
     @Override
+    @Transactional(readOnly = true)
     public User findByUsername(String username) {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng: " + username));
     }
 
+    // Tìm người dùng theo tên hiển thị (name)
     @Override
-    public User findByPhone(String phone) {
-        return userRepository.findByPhone(phone)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với SĐT: " + phone));
-    }
-
-    @Override
+    @Transactional(readOnly = true)
     public User findByName(String name) {
         return userRepository.findByName(name)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng với tên: " + name));
     }
 
+    // Lấy thực thể User của người dùng đang đăng nhập từ SecurityContext
     @Override
+    @Transactional(readOnly = true)
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
                 || !authentication.isAuthenticated()
                 || authentication instanceof AnonymousAuthenticationToken) {
-            throw new ResourceNotFoundException("Người dùng chưa đăng nhập");
+            throw new InvalidCredentialsException("Người dùng chưa đăng nhập hoặc phiên đăng nhập đã hết hạn");
         }
         return findByUsername(authentication.getName());
     }
 
+    // Lấy danh sách thực thể User theo tập hợp ID (ném lỗi 404 nếu thiếu bất kỳ user nào)
     @Override
+    @Transactional(readOnly = true)
     public List<User> findAllByIds(Collection<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return Collections.emptyList();
@@ -107,6 +113,7 @@ public class BaseUserService implements IBaseUserService {
         return users;
     }
 
+    // Kiểm tra trạng thái khóa tài khoản và tự động mở khóa nếu đã hết thời hạn phạt
     @Override
     @Transactional
     public void validateAndAutoUnlockIfExpired(User user) {
@@ -135,9 +142,12 @@ public class BaseUserService implements IBaseUserService {
         throw new ForbiddenException("Tài khoản của bạn đã bị khóa" + durationInfo + ". Lý do: " + reason);
     }
 
+    // Thu hồi (xóa) refresh token hiện tại của người dùng khi đăng xuất hoặc đổi mật khẩu
     @Override
+    @Transactional
     public void revokeRefreshToken(User user) {
         user.setRefreshToken(null);
         user.setRefreshTokenExpiry(null);
+        userRepository.save(user);
     }
 }

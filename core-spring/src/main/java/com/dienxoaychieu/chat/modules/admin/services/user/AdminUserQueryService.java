@@ -42,20 +42,23 @@ public class AdminUserQueryService implements IQueryAdminUser {
             "lastActiveAt", "last_active_at"
     );
 
+    // Lọc danh sách người dùng cho Admin theo từ khóa, vai trò, trạng thái xác thực, khóa và xóa mềm
     @Override
     public Page<AdminUserResponse> getUsers(AdminUserFilterRequest filter, Pageable pageable) {
         Pageable nativePageable = mapToNativePageable(pageable);
         String roleStr = (filter != null && filter.role() != null) ? filter.role().name() : null;
         String keyword = (filter != null) ? filter.keyword() : null;
+        Boolean isVerified = (filter != null) ? filter.isVerified() : null;
         Boolean isLocked = (filter != null) ? filter.isLocked() : null;
         Boolean isDeleted = (filter != null) ? filter.isDeleted() : null;
 
         Page<User> userPage = userRepository.adminFilterUsers(
-                keyword, roleStr, isLocked, isDeleted, nativePageable
+                keyword, roleStr, isVerified, isLocked, isDeleted, nativePageable
         );
         return adminUserMapper.toAdminUserResponsePage(userPage);
     }
 
+    // Lấy thông tin chi tiết một người dùng (kèm tổng số phòng tham gia, tin nhắn đã gửi và số lần vi phạm)
     @Override
     public AdminUserDetailResponse getUserDetail(Long userId) {
         User user = baseUserService.findRawById(userId);
@@ -69,6 +72,7 @@ public class AdminUserQueryService implements IQueryAdminUser {
         return adminUserMapper.toAdminUserDetailResponse(user, totalRooms, totalMessages, violationCount);
     }
 
+    // Ánh xạ tên thuộc tính Sort từ camelCase sang tên cột snake_case trong DB
     private Pageable mapToNativePageable(Pageable pageable) {
         if (pageable.getSort().isUnsorted()) {
             return PageRequest.of(

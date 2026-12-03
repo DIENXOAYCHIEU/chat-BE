@@ -13,12 +13,18 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface BannedWordRepository extends JpaRepository<BannedWord, Long> {
 
-    @Query("""
-        SELECT b FROM BannedWord b
-        LEFT JOIN FETCH b.createdBy
-        WHERE (:keyword IS NULL OR :keyword = '' OR LOWER(b.keyword) LIKE LOWER(CONCAT('%', :keyword, '%')))
-        ORDER BY b.createdAt DESC
-    """)
+    @Query(
+        value = """
+            SELECT b FROM BannedWord b
+            LEFT JOIN FETCH b.createdBy
+            WHERE (:keyword IS NULL OR :keyword = '' OR LOWER(b.keyword) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            ORDER BY b.createdAt DESC
+        """,
+        countQuery = """
+            SELECT COUNT(b) FROM BannedWord b
+            WHERE (:keyword IS NULL OR :keyword = '' OR LOWER(b.keyword) LIKE LOWER(CONCAT('%', :keyword, '%')))
+        """
+    )
     Page<BannedWord> searchBannedWords(@Param("keyword") String keyword, Pageable pageable);
 
     boolean existsByKeywordIgnoreCase(String keyword);

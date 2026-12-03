@@ -16,16 +16,19 @@ public class BaseNotificationRealtimeService<N> implements IBaseNotificationReal
 
     private final IBaseRealtimeService baseRealtimeService;
 
+    // Gửi thông báo mới realtime tới một người dùng cụ thể
     @Override
     public void sendToUser(String username, N notification) {
         sendToUser(username, RealtimeEvents.NEW_NOTIFICATION, notification);
     }
 
+    // Gửi thông báo realtime tới một người dùng kèm tên sự kiện tùy chỉnh
     @Override
     public void sendToUser(String username, String event, N notification) {
         baseRealtimeService.sendToUser(username, RealtimeDestinations.USER_NOTIFICATIONS, event, notification);
     }
 
+    // Gửi thông báo mới realtime tới danh sách nhiều người dùng
     @Override
     public void sendToUsers(Collection<String> usernames, N notification) {
         baseRealtimeService.sendToUsers(
@@ -36,6 +39,7 @@ public class BaseNotificationRealtimeService<N> implements IBaseNotificationReal
         );
     }
 
+    // Phát thông báo toàn cục (broadcast) tới tất cả người dùng đang trực tuyến
     @Override
     public void sendToAll(N notification) {
         baseRealtimeService.broadcast(
@@ -45,6 +49,7 @@ public class BaseNotificationRealtimeService<N> implements IBaseNotificationReal
         );
     }
 
+    // Đồng bộ trạng thái đã đọc tất cả thông báo và cập nhật lại số lượng chưa đọc
     @Override
     public void sendReadAll(String username, Object unreadCountPayload) {
         baseRealtimeService.sendToUser(
@@ -55,6 +60,7 @@ public class BaseNotificationRealtimeService<N> implements IBaseNotificationReal
         );
     }
 
+    // Đồng bộ trạng thái đã đọc toàn bộ thông báo tin nhắn của một phòng chat
     @Override
     public void sendRoomMessagesRead(String username, Long roomId) {
         baseRealtimeService.sendToUser(
@@ -65,6 +71,7 @@ public class BaseNotificationRealtimeService<N> implements IBaseNotificationReal
         );
     }
 
+    // Gửi sự kiện thu hồi/xóa thông báo tới một người dùng
     @Override
     public void sendNotificationDeleted(String username, Object payload) {
         baseRealtimeService.sendToUser(
@@ -75,6 +82,7 @@ public class BaseNotificationRealtimeService<N> implements IBaseNotificationReal
         );
     }
 
+    // Gửi sự kiện thu hồi/xóa thông báo tới danh sách nhiều người dùng
     @Override
     public void sendNotificationDeletedToUsers(Collection<String> usernames, Object payload) {
         baseRealtimeService.sendToUsers(
@@ -85,6 +93,7 @@ public class BaseNotificationRealtimeService<N> implements IBaseNotificationReal
         );
     }
 
+    // Phát sự kiện thu hồi/xóa thông báo toàn cục tới tất cả người dùng
     @Override
     public void sendNotificationDeletedToAll(Object payload) {
         baseRealtimeService.broadcast(

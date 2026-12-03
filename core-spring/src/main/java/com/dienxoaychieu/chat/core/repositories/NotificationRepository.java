@@ -20,27 +20,29 @@ import org.springframework.stereotype.Repository;
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
     // 1. Lấy toàn bộ thông báo hiển thị cho 1 user (SPECIFIC + ALL sau thời điểm tạo tài khoản)
-    @EntityGraph(attributePaths = {"sender"})
     @Query(
         value = """
-            SELECT n FROM Notification n
-            LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
-            WHERE (
-                (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isDeleted = false)
-                OR
-                (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND (nr.id IS NULL OR nr.isDeleted = false))
-            )
-            ORDER BY n.updatedAt DESC
+            SELECT n.* FROM notifications n
+            LEFT JOIN notification_recipients nr ON nr.notification_id = n.id AND nr.recipient_id = :userId
+            WHERE n.deleted_at IS NULL
+              AND (
+                  (n.target_type = :#{#specificTarget.name()} AND nr.id IS NOT NULL AND nr.deleted_at IS NULL)
+                  OR
+                  (n.target_type = :#{#allTarget.name()} AND n.created_at >= :userCreatedAt AND (nr.id IS NULL OR nr.deleted_at IS NULL))
+              )
+            ORDER BY n.updated_at DESC
         """,
         countQuery = """
-            SELECT COUNT(n) FROM Notification n
-            LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
-            WHERE (
-                (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isDeleted = false)
-                OR
-                (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND (nr.id IS NULL OR nr.isDeleted = false))
-            )
-        """
+            SELECT COUNT(n.id) FROM notifications n
+            LEFT JOIN notification_recipients nr ON nr.notification_id = n.id AND nr.recipient_id = :userId
+            WHERE n.deleted_at IS NULL
+              AND (
+                  (n.target_type = :#{#specificTarget.name()} AND nr.id IS NOT NULL AND nr.deleted_at IS NULL)
+                  OR
+                  (n.target_type = :#{#allTarget.name()} AND n.created_at >= :userCreatedAt AND (nr.id IS NULL OR nr.deleted_at IS NULL))
+              )
+        """,
+        nativeQuery = true
     )
     Page<Notification> findAllForUser(
         @Param("userId") Long userId,
@@ -57,7 +59,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             SELECT n FROM Notification n
             JOIN NotificationRecipient nr ON nr.notification.id = n.id
             WHERE nr.recipient.id = :userId
-              AND nr.isDeleted = false
               AND n.type = :type
               AND n.status = :status
             ORDER BY n.createdAt DESC
@@ -66,7 +67,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             SELECT COUNT(n) FROM Notification n
             JOIN NotificationRecipient nr ON nr.notification.id = n.id
             WHERE nr.recipient.id = :userId
-              AND nr.isDeleted = false
               AND n.type = :type
               AND n.status = :status
         """
@@ -100,7 +100,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         JOIN NotificationRecipient nr ON nr.notification.id = n.id
         WHERE nr.recipient.id = :recipientId
           AND nr.isRead = false
-          AND nr.isDeleted = false
           AND n.type = :type
           AND n.roomId = :roomId
     """)
@@ -110,16 +109,20 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         @Param("roomId") Long roomId
     );
 
-    // 5. Đếm tổng số thông báo chưa đọc của user (Bao quát cả trường hợp ALL đã có record nr nhưng isRead = false)
-    @Query("""
-        SELECT COUNT(n) FROM Notification n
-        LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
-        WHERE (
-            (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isRead = false AND nr.isDeleted = false)
-            OR
-            (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND (nr.id IS NULL OR (nr.isRead = false AND nr.isDeleted = false)))
-        )
-    """)
+    // 5. Đếm tổng số thông báo chưa đọc của user (bao quát cả trường hợp ALL đã có record nr nhưng isRead = false)
+    @Query(
+        value = """
+            SELECT COUNT(n.id) FROM notifications n
+            LEFT JOIN notification_recipients nr ON nr.notification_id = n.id AND nr.recipient_id = :userId
+            WHERE n.deleted_at IS NULL
+              AND (
+                  (n.target_type = :#{#specificTarget.name()} AND nr.id IS NOT NULL AND nr.is_read = FALSE AND nr.deleted_at IS NULL)
+                  OR
+                  (n.target_type = :#{#allTarget.name()} AND n.created_at >= :userCreatedAt AND (nr.id IS NULL OR (nr.is_read = FALSE AND nr.deleted_at IS NULL)))
+              )
+        """,
+        nativeQuery = true
+    )
     long countUnreadForUser(
         @Param("userId") Long userId,
         @Param("userCreatedAt") LocalDateTime userCreatedAt,
@@ -128,13 +131,17 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     );
 
     // 6. Lấy danh sách thông báo ALL chưa từng có record trong notification_recipients của user (dùng khi bấm "Đọc tất cả")
-    @Query("""
-        SELECT n FROM Notification n
-        LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
-        WHERE n.targetType = :allTarget
-          AND n.createdAt >= :userCreatedAt
-          AND nr.id IS NULL
-    """)
+    @Query(
+        value = """
+            SELECT n.* FROM notifications n
+            LEFT JOIN notification_recipients nr ON nr.notification_id = n.id AND nr.recipient_id = :userId
+            WHERE n.deleted_at IS NULL
+              AND n.target_type = :#{#allTarget.name()}
+              AND n.created_at >= :userCreatedAt
+              AND nr.id IS NULL
+        """,
+        nativeQuery = true
+    )
     List<Notification> findUnreadGlobalNotificationsForUser(
         @Param("userId") Long userId,
         @Param("userCreatedAt") LocalDateTime userCreatedAt,
@@ -142,34 +149,36 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     );
 
     // 7. Xóa cứng thông báo theo ID
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM Notification n WHERE n.id = :id")
     void hardDeleteById(@Param("id") Long id);
 
     // 8. Lấy danh sách thông báo lọc theo NotificationTypeEnum
-    @EntityGraph(attributePaths = {"sender"})
     @Query(
         value = """
-            SELECT n FROM Notification n
-            LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
-            WHERE n.type = :type
+            SELECT n.* FROM notifications n
+            LEFT JOIN notification_recipients nr ON nr.notification_id = n.id AND nr.recipient_id = :userId
+            WHERE n.deleted_at IS NULL
+              AND n.type = :#{#type.name()}
               AND (
-                  (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isDeleted = false)
+                  (n.target_type = :#{#specificTarget.name()} AND nr.id IS NOT NULL AND nr.deleted_at IS NULL)
                   OR
-                  (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND (nr.id IS NULL OR nr.isDeleted = false))
+                  (n.target_type = :#{#allTarget.name()} AND n.created_at >= :userCreatedAt AND (nr.id IS NULL OR nr.deleted_at IS NULL))
               )
-            ORDER BY n.updatedAt DESC
+            ORDER BY n.updated_at DESC
         """,
         countQuery = """
-            SELECT COUNT(n) FROM Notification n
-            LEFT JOIN NotificationRecipient nr ON nr.notification.id = n.id AND nr.recipient.id = :userId
-            WHERE n.type = :type
+            SELECT COUNT(n.id) FROM notifications n
+            LEFT JOIN notification_recipients nr ON nr.notification_id = n.id AND nr.recipient_id = :userId
+            WHERE n.deleted_at IS NULL
+              AND n.type = :#{#type.name()}
               AND (
-                  (n.targetType = :specificTarget AND nr.id IS NOT NULL AND nr.isDeleted = false)
+                  (n.target_type = :#{#specificTarget.name()} AND nr.id IS NOT NULL AND nr.deleted_at IS NULL)
                   OR
-                  (n.targetType = :allTarget AND n.createdAt >= :userCreatedAt AND (nr.id IS NULL OR nr.isDeleted = false))
+                  (n.target_type = :#{#allTarget.name()} AND n.created_at >= :userCreatedAt AND (nr.id IS NULL OR nr.deleted_at IS NULL))
               )
-        """
+        """,
+        nativeQuery = true
     )
     Page<Notification> findByTypeForUser(
         @Param("userId") Long userId,
@@ -180,7 +189,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         Pageable pageable
     );
 
-    // 9. Lấy danh sách thông báo hệ thống do Admin phát hành
+    // 9. Lấy danh sách thông báo Admin đã phát hành (dùng cho AdminNotificationQueryService)
     @EntityGraph(attributePaths = {"sender"})
     @Query(
         value = """
@@ -199,5 +208,8 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
                    OR LOWER(n.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
         """
     )
-    Page<Notification> findAdminBroadcasts(@Param("keyword") String keyword, Pageable pageable);
+    Page<Notification> findAdminBroadcasts(
+        @Param("keyword") String keyword,
+        Pageable pageable
+    );
 }

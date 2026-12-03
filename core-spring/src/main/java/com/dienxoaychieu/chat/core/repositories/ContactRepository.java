@@ -12,17 +12,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ContactRepository extends JpaRepository<Contact, Long> {
 
-    // Lấy toàn bộ danh bạ của user (sắp xếp tăng dần theo nickname)
+    // Lấy toàn bộ danh bạ của user (hỗ trợ Sort động từ Pageable)
     @Query(
         value = """
             SELECT c FROM Contact c
-            JOIN FETCH c.contactUser
-            WHERE c.owner.id = :ownerId AND c.deletedAt IS NULL
-            ORDER BY c.nickname ASC
+            JOIN FETCH c.contactUser u
+            WHERE c.owner.id = :ownerId
         """,
         countQuery = """
             SELECT COUNT(c) FROM Contact c
-            WHERE c.owner.id = :ownerId AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId
         """
     )
     Page<Contact> findAllByOwner(
@@ -30,25 +29,22 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
         Pageable pageable
     );
 
-    // Lấy danh sách bạn bè yêu thích (không bị chặn, sắp xếp tăng dần theo nickname)
+    // Lấy danh sách bạn bè yêu thích (không bị chặn)
     @Query(
         value = """
             SELECT c FROM Contact c
-            JOIN FETCH c.contactUser
-            WHERE c.owner.id = :ownerId 
-              AND c.isFriend = true 
-              AND c.isFavorite = true 
-              AND c.isBlocked = false 
-              AND c.deletedAt IS NULL
-            ORDER BY c.nickname ASC
+            JOIN FETCH c.contactUser u
+            WHERE c.owner.id = :ownerId
+              AND c.isFriend = true
+              AND c.isFavorite = true
+              AND c.isBlocked = false
         """,
         countQuery = """
             SELECT COUNT(c) FROM Contact c
-            WHERE c.owner.id = :ownerId 
-              AND c.isFriend = true 
-              AND c.isFavorite = true 
-              AND c.isBlocked = false 
-              AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId
+              AND c.isFriend = true
+              AND c.isFavorite = true
+              AND c.isBlocked = false
         """
     )
     Page<Contact> findFavoriteFriends(
@@ -60,13 +56,16 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
     @Query(
         value = """
             SELECT c FROM Contact c
-            JOIN FETCH c.contactUser
-            WHERE c.owner.id = :ownerId AND c.isFriend = true AND c.isBlocked = false AND c.deletedAt IS NULL
-            ORDER BY c.nickname ASC
+            JOIN FETCH c.contactUser u
+            WHERE c.owner.id = :ownerId
+              AND c.isFriend = true
+              AND c.isBlocked = false
         """,
         countQuery = """
             SELECT COUNT(c) FROM Contact c
-            WHERE c.owner.id = :ownerId AND c.isFriend = true AND c.isBlocked = false AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId
+              AND c.isFriend = true
+              AND c.isBlocked = false
         """
     )
     Page<Contact> findFriends(
@@ -74,17 +73,18 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
         Pageable pageable
     );
 
-    // Lấy danh sách đã chặn
+    // Lấy danh sách người dùng đã bị chặn
     @Query(
         value = """
             SELECT c FROM Contact c
-            JOIN FETCH c.contactUser
-            WHERE c.owner.id = :ownerId AND c.isBlocked = true AND c.deletedAt IS NULL
-            ORDER BY c.updatedAt DESC
+            JOIN FETCH c.contactUser u
+            WHERE c.owner.id = :ownerId
+              AND c.isBlocked = true
         """,
         countQuery = """
             SELECT COUNT(c) FROM Contact c
-            WHERE c.owner.id = :ownerId AND c.isBlocked = true AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId
+              AND c.isBlocked = true
         """
     )
     Page<Contact> findBlocked(
@@ -96,44 +96,43 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
     @Query("""
         SELECT c FROM Contact c
         JOIN FETCH c.contactUser
-        WHERE c.owner.id = :ownerId AND c.contactUser.id = :targetId AND c.deletedAt IS NULL
+        WHERE c.owner.id = :ownerId AND c.contactUser.id = :targetId
     """)
     Optional<Contact> findContact(
         @Param("ownerId") Long ownerId,
         @Param("targetId") Long targetId
     );
 
-    // Tìm 1 liên hệ bất kể đã xóa mềm hay chưa (dùng để khôi phục khi kết bạn lại)
-    @Query("""
-        SELECT c FROM Contact c
-        WHERE c.owner.id = :ownerId AND c.contactUser.id = :targetId
-    """)
+    // Tìm 1 liên hệ bất kể đã xóa mềm hay chưa (dùng nativeQuery để vượt qua @SQLRestriction)
+    @Query(
+        value = "SELECT * FROM contacts WHERE owner_id = :ownerId AND contact_user_id = :targetId LIMIT 1",
+        nativeQuery = true
+    )
     Optional<Contact> findAnyContact(
         @Param("ownerId") Long ownerId,
         @Param("targetId") Long targetId
     );
 
-    // Tìm kiếm danh bạ theo nickname, username hoặc SĐT
+    // Tìm kiếm danh bạ theo tên, username hoặc email
     @Query(
         value = """
             SELECT c FROM Contact c
             JOIN FETCH c.contactUser u
-            WHERE c.owner.id = :ownerId AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId
               AND (
-                  LOWER(c.nickname) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                  LOWER(u.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                  OR u.phone LIKE CONCAT('%', :keyword, '%')
+                  OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
               )
-            ORDER BY c.isFavorite DESC, c.nickname ASC
         """,
         countQuery = """
             SELECT COUNT(c) FROM Contact c
             JOIN c.contactUser u
-            WHERE c.owner.id = :ownerId AND c.deletedAt IS NULL
+            WHERE c.owner.id = :ownerId
               AND (
-                  LOWER(c.nickname) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                  LOWER(u.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                  OR u.phone LIKE CONCAT('%', :keyword, '%')
+                  OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
               )
         """
     )

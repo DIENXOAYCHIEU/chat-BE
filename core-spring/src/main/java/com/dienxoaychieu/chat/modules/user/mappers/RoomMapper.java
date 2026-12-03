@@ -1,21 +1,20 @@
 package com.dienxoaychieu.chat.modules.user.mappers;
 
 import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.entities.Room;
+import com.dienxoaychieu.chat.core.entities.RoomDetail;
+import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomCreateRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
-import com.dienxoaychieu.chat.core.entities.Room;
-import com.dienxoaychieu.chat.core.entities.RoomDetail;
-import com.dienxoaychieu.chat.core.entities.User;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -23,27 +22,30 @@ public class RoomMapper {
 
     private final ModelMapper modelMapper;
 
+    // Chuyển đổi RoomCreateRequest sang thực thể Room mới
     public Room toRoomEntity(RoomCreateRequest request) {
         Room room = modelMapper.map(request, Room.class);
         room.setId(null);
         return room;
     }
 
+    // Chuyển đổi chi tiết thành viên (RoomDetail) kèm thông tin User sang RoomMemberResponse
     public RoomMemberResponse toRoomMemberResponse(RoomDetail detail) {
         RoomMemberResponse response = modelMapper.map(detail, RoomMemberResponse.class);
 
         User member = detail.getUser();
         if (member != null) {
-            response.setName(member.getName());
-            response.setPhone(member.getPhone());
             response.setUserId(member.getId());
             response.setUsername(member.getUsername());
+            response.setEmail(member.getEmail());
+            response.setName(member.getName());
             response.setAvatar(member.getAvatar());
         }
 
         return response;
     }
 
+    // Chuyển đổi thực thể Room đầy đủ thông tin (thành viên, tin nhắn cuối, số chưa đọc, trạng thái khóa) sang RoomResponse
     public RoomResponse toRoomResponse(
             Room room,
             List<RoomDetail> details,
@@ -55,6 +57,8 @@ public class RoomMapper {
         response.setLastReadMessageId(null);
         response.setUnreadCount(unreadCount != null ? unreadCount : 0L);
         response.setLastMessage(lastMessage);
+        response.setIsLocked(room.isLocked());
+        response.setLockReason(room.getLockReason());
 
         if (details != null && !details.isEmpty()) {
             List<RoomMemberResponse> memberResponses = details.stream()
@@ -68,7 +72,7 @@ public class RoomMapper {
                         .findFirst()
                         .ifPresent(currentDetail -> {
                             response.setLastReadMessageId(currentDetail.getLastReadMessageId());
-                            response.setIsMuted(currentDetail.getIsMuted());
+                            response.setIsMuted(currentDetail.isMuted());
                             response.setMutedUntil(currentDetail.getMutedUntil());
                         });
             }
@@ -109,6 +113,7 @@ public class RoomMapper {
         return toRoomResponse(room, room.getRoomDetails(), currentUserId, 0L, null);
     }
 
+    // Chuyển đổi danh sách phân trang Page<Room> sang Page<RoomResponse>
     public Page<RoomResponse> toRoomResponsePage(
             Page<Room> roomPage,
             Long currentUserId,

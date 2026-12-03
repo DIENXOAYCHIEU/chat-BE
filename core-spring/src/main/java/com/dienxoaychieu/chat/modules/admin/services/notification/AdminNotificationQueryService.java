@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.admin.services.notification;
 
 import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.admin.dtos.notification.AdminNotificationBroadcastResponse;
 import com.dienxoaychieu.chat.core.entities.Notification;
-import com.dienxoaychieu.chat.modules.admin.interfaces.IQueryAdminNotification;
-import com.dienxoaychieu.chat.modules.admin.mappers.AdminNotificationMapper;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
+import com.dienxoaychieu.chat.modules.admin.dtos.notification.AdminNotificationBroadcastResponse;
+import com.dienxoaychieu.chat.modules.admin.interfaces.IQueryAdminNotification;
+import com.dienxoaychieu.chat.modules.admin.mappers.AdminNotificationMapper;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,6 +27,7 @@ public class AdminNotificationQueryService implements IQueryAdminNotification {
     private final UserRepository userRepository;
     private final AdminNotificationMapper adminNotificationMapper;
 
+    // Lấy danh sách thông báo Admin đã phát hành kèm thống kê tổng số người nhận và số người đã đọc
     @Override
     public Page<AdminNotificationBroadcastResponse> getSentBroadcasts(String keyword, Pageable pageable) {
         Page<Notification> page = notificationRepository.findAdminBroadcasts(keyword, pageable);
@@ -45,7 +46,8 @@ public class AdminNotificationQueryService implements IQueryAdminNotification {
                         row -> new NotificationStats(
                                 ((Number) row[1]).longValue(),
                                 row[2] != null ? ((Number) row[2]).longValue() : 0L
-                        )
+                        ),
+                        (existing, replacement) -> existing
                 ));
 
         return page.map(notification -> {

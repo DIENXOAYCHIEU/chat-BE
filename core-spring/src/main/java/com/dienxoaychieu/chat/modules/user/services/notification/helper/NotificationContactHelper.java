@@ -27,6 +27,7 @@ public class NotificationContactHelper {
     private final NotificationMapper notificationMapper;
     private final NotificationRealtimeHelper realtimeHelper;
 
+    // Kiểm tra điều kiện hợp lệ trước khi gửi lời mời kết bạn (không tự gửi, chưa là bạn, không chặn, chưa có lời mời chờ)
     public void validateFriendRequestEligibility(Long senderId, Long targetUserId) {
         if (senderId.equals(targetUserId)) {
             throw new BadRequestException("Không thể gửi lời mời kết bạn cho chính mình");
@@ -62,25 +63,28 @@ public class NotificationContactHelper {
         });
     }
 
+    // Thiết lập quan hệ bạn bè 2 chiều trong danh bạ và gửi thông báo đã chấp nhận kết bạn
     public void establishMutualFriendship(User accepter, User originalSender) {
         upsertFriendContact(accepter, originalSender);
         upsertFriendContact(originalSender, accepter);
         sendFriendAcceptedNotification(accepter, originalSender);
     }
 
+    // Tạo mới hoặc khôi phục bản ghi danh bạ sang trạng thái bạn bè
     private void upsertFriendContact(User owner, User targetUser) {
         Contact contact = contactRepository.findAnyContact(owner.getId(), targetUser.getId())
-                .orElseGet(() -> new Contact(owner, targetUser, targetUser.getName()));
+                .orElseGet(() -> Contact.builder()
+                        .owner(owner)
+                        .contactUser(targetUser)
+                        .build());
 
         contact.setFriend(true);
         contact.setBlocked(false);
         contact.setDeletedAt(null);
-        if (contact.getNickname() == null || contact.getNickname().isBlank()) {
-            contact.setNickname(targetUser.getName());
-        }
         contactRepository.save(contact);
     }
 
+    // Tạo thông báo chấp nhận kết bạn và đẩy realtime tới người gửi lời mời ban đầu
     private void sendFriendAcceptedNotification(User accepter, User originalSender) {
         Notification acceptedNoti = Notification.builder()
                 .sender(accepter)

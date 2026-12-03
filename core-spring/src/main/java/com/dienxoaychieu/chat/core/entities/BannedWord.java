@@ -8,12 +8,14 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @Entity
 @Table(name = "banned_words")
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
 @Builder
@@ -31,6 +33,7 @@ public class BannedWord {
     @Column(name = "keyword", nullable = false, unique = true, length = 100)
     private String keyword;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 50)
     private ViolationCategoryEnum category;
 
@@ -38,11 +41,11 @@ public class BannedWord {
     @Column(name = "auto_block", nullable = false)
     private boolean autoBlock = true;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by_user_id", nullable = false)
     private User createdBy;
 
-    @CreationTimestamp
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

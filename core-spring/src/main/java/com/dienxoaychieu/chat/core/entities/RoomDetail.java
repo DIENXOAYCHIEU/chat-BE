@@ -2,55 +2,68 @@ package com.dienxoaychieu.chat.core.entities;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-
 import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @Entity
-@Table(name = "room_details")
+@Table(
+    name = "room_details",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_room_user",
+        columnNames = {"room_id", "user_id"}
+    )
+)
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class RoomDetail {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "room_id", nullable = false)
     private Room room;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "nickname")
+    @Column(name = "nickname", length = 100)
     private String nickname;
 
-    @Column(name = "role", nullable = false)
+    @Enumerated(EnumType.STRING)
     @Builder.Default
+    @Column(name = "role", nullable = false, length = 20)
     private MemberRoleEnum role = MemberRoleEnum.MEMBER;
 
     @Column(name = "last_read_message_id")
     private Long lastReadMessageId;
 
-    @CreationTimestamp
-    @Column(name = "joined_at", updatable = false)
-    private LocalDateTime joinedAt;
-
-    @Column(name = "is_muted")
     @Builder.Default
-    private Boolean isMuted = false;
+    @Column(name = "is_muted", nullable = false)
+    private boolean isMuted = false;
 
     @Column(name = "muted_until")
     private LocalDateTime mutedUntil;
 
+    @CreatedDate
+    @Column(name = "joined_at", nullable = false, updatable = false)
+    private LocalDateTime joinedAt;
+
     public boolean isChatLocked() {
-        if (Boolean.FALSE.equals(this.isMuted)) {
+        if (!this.isMuted) {
             return false;
         }
         return this.mutedUntil == null || LocalDateTime.now().isBefore(this.mutedUntil);

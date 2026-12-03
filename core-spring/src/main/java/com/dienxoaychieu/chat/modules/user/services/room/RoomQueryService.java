@@ -13,14 +13,15 @@ import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
 import com.dienxoaychieu.chat.modules.user.interfaces.IQueryRoom;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
 import com.dienxoaychieu.chat.modules.user.services.room.helper.RoomResponseHelper;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @Service("roomQueryService")
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class RoomQueryService implements IQueryRoom {
 
@@ -31,37 +32,25 @@ public class RoomQueryService implements IQueryRoom {
     private final RoomMapper roomMapper;
     private final RoomResponseHelper roomResponseHelper;
 
-    public RoomQueryService(
-            RoomRepository roomRepository,
-            RoomDetailRepository roomDetailRepository,
-            IBaseRoomService baseRoomService,
-            IBaseUserService baseUserService,
-            RoomMapper roomMapper,
-            RoomResponseHelper roomResponseHelper
-    ) {
-        this.roomRepository = roomRepository;
-        this.roomDetailRepository = roomDetailRepository;
-        this.baseRoomService = baseRoomService;
-        this.baseUserService = baseUserService;
-        this.roomMapper = roomMapper;
-        this.roomResponseHelper = roomResponseHelper;
-    }
-
+    // Tìm thực thể phòng chat theo ID
     @Override
     public Room findEntityById(Long roomId) {
         return baseRoomService.findEntityById(roomId);
     }
 
+    // Lấy thông tin chi tiết thành viên trong phòng
     @Override
     public RoomDetail findMemberDetail(Long roomId, Long userId) {
         return baseRoomService.findMemberDetail(roomId, userId);
     }
 
+    // Kiểm tra người dùng có phải thành viên hợp lệ của phòng không
     @Override
     public void validateMemberInRoom(Long roomId, Long userId) {
         baseRoomService.validateMemberInRoom(roomId, userId);
     }
 
+    // Lấy thông tin chi tiết phòng chat (kèm danh sách thành viên, tin nhắn cuối, số chưa đọc)
     @Override
     public RoomResponse getRoomById(Long roomId) {
         User currentUser = baseUserService.getCurrentUser();
@@ -72,6 +61,7 @@ public class RoomQueryService implements IQueryRoom {
         return roomResponseHelper.toRoomResponse(room, currentUser.getId());
     }
 
+    // Lấy danh sách tất cả phòng chat của người dùng hiện tại (phân trang)
     @Override
     public Page<RoomResponse> getMyRooms(Pageable pageable) {
         User currentUser = baseUserService.getCurrentUser();
@@ -79,6 +69,7 @@ public class RoomQueryService implements IQueryRoom {
         return roomResponseHelper.toRoomResponsePage(roomPage, currentUser.getId());
     }
 
+    // Lọc danh sách phòng chat của người dùng hiện tại theo loại phòng (PRIVATE / GROUP)
     @Override
     public Page<RoomResponse> getMyRooms(Pageable pageable, RoomTypeEnum type) {
         User currentUser = baseUserService.getCurrentUser();
@@ -86,6 +77,7 @@ public class RoomQueryService implements IQueryRoom {
         return roomResponseHelper.toRoomResponsePage(roomPage, currentUser.getId());
     }
 
+    // Tìm kiếm phòng chat theo tên nhóm hoặc tên thành viên khác
     @Override
     public Page<RoomResponse> searchMyRooms(String keyword, Pageable pageable) {
         User currentUser = baseUserService.getCurrentUser();
@@ -102,6 +94,7 @@ public class RoomQueryService implements IQueryRoom {
         return roomResponseHelper.toRoomResponsePage(roomPage, currentUser.getId());
     }
 
+    // Lấy danh sách thành viên hiện tại của một phòng chat
     @Override
     public List<RoomMemberResponse> getRoomMembers(Long roomId) {
         User currentUser = baseUserService.getCurrentUser();

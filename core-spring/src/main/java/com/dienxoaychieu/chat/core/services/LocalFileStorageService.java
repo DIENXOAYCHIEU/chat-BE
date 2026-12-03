@@ -2,41 +2,57 @@ package com.dienxoaychieu.chat.core.services;
 
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.interfaces.IFileStorage;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
+@Slf4j
 @Service
 public class LocalFileStorageService implements IFileStorage {
 
     @Value("${app.upload.dir:uploads}")
     private String uploadDir;
 
+    // Lưu tệp tải lên vào thư mục con chỉ định và trả về đường dẫn URL tương đối
     @Override
     public String uploadFile(MultipartFile file, String folder) {
+        if (file == null || file.isEmpty()) {
+            throw new BadRequestException("Tệp tải lên không được để trống.");
+        }
+
         try {
-            Path targetDir = Paths.get(uploadDir, folder).toAbsolutePath().normalize();
+            Path rootLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Path targetDir = rootLocation.resolve(folder).normalize();
+
+            // Ngăn chặn lỗ hổng Path Traversal (VD: folder chứa "../")
+            if (!targetDir.startsWith(rootLocation)) {
+                throw new BadRequestException("Đường dẫn thư mục lưu trữ không hợp lệ.");
+            }
+
             Files.createDirectories(targetDir);
 
             String originalFilename = StringUtils.cleanPath(
-                    file.getOriginalFilename() != null ? file.getOriginalFilename() : "avatar.jpg"
+                    file.getOriginalFilename() != null ? file.getOriginalFilename() : "file.jpg"
             );
             String extension = originalFilename.contains(".")
                     ? originalFilename.substring(originalFilename.lastIndexOf("."))
                     : ".jpg";
 
             String newFileName = UUID.randomUUID() + extension;
-            Path targetLocation = targetDir.resolve(newFileName);
+            Path targetLocation = targetDir.resolve(newFileName).normalize();
 
-            Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
+            try (InputStream inputStream = file.getInputStream()) {
+                Files.copy(inputStream, targetLocation, StandardCopyOption.REPLACE_EXISTING);
+            }
 
             return "/" + uploadDir + "/" + folder + "/" + newFileName;
         } catch (IOException ex) {
@@ -44,17 +60,26 @@ public class LocalFileStorageService implements IFileStorage {
         }
     }
 
+    // Xóa tệp vật lý khỏi ổ đĩa theo đường dẫn URL tương đối (an toàn trong phạm vi uploadDir)
     @Override
     public void deleteFile(String fileUrl) {
         if (fileUrl == null || fileUrl.isBlank()) {
             return;
         }
         try {
+            Path rootLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
             String relativePath = fileUrl.startsWith("/") ? fileUrl.substring(1) : fileUrl;
             Path filePath = Paths.get(relativePath).toAbsolutePath().normalize();
+
+            // Chỉ cho phép xóa các tệp nằm bên trong thư mục uploadDir
+            if (!filePath.startsWith(rootLocation)) {
+                log.warn("Từ chối xóa tệp ngoài thư mục upload: {}", fileUrl);
+                return;
+            }
+
             Files.deleteIfExists(filePath);
-        } catch (IOException ignored) {
-            // Bỏ qua nếu file cũ không còn tồn tại trên ổ đĩa
+        } catch (IOException ex) {
+            log.warn("Không thể xóa tệp cũ {}: {}", fileUrl, ex.getMessage());
         }
     }
 }

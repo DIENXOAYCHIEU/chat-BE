@@ -11,19 +11,21 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @Entity
 @Table(name = "moderation_alerts")
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@SQLDelete(sql = "UPDATE moderation_alerts SET deleted_at = NOW() WHERE id = ?")
+@SQLDelete(sql = "UPDATE moderation_alerts SET deleted_at = NOW(), updated_at = NOW() WHERE id = ?")
 @SQLRestriction("deleted_at IS NULL")
 public class ModerationAlert {
 
@@ -32,13 +34,14 @@ public class ModerationAlert {
     @Column(name = "id")
     private Long id;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "target_type", nullable = false, length = 30)
     private ModerationTargetTypeEnum targetType;
 
     @Column(name = "target_id", nullable = false)
     private Long targetId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "offender_user_id", nullable = false)
     private User offender;
 
@@ -46,6 +49,7 @@ public class ModerationAlert {
     @JoinColumn(name = "room_id")
     private Room room;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 50)
     private ViolationCategoryEnum category;
 
@@ -58,10 +62,12 @@ public class ModerationAlert {
     @Column(name = "flagged_content", columnDefinition = "TEXT")
     private String flaggedContent;
 
+    @Enumerated(EnumType.STRING)
     @Builder.Default
     @Column(name = "status", nullable = false, length = 30)
     private ModerationStatusEnum status = ModerationStatusEnum.PENDING;
 
+    @Enumerated(EnumType.STRING)
     @Builder.Default
     @Column(name = "action_taken", nullable = false, length = 30)
     private ModerationActionEnum actionTaken = ModerationActionEnum.NONE;
@@ -76,11 +82,11 @@ public class ModerationAlert {
     @Column(name = "reviewed_at")
     private LocalDateTime reviewedAt;
 
-    @CreationTimestamp
+    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
+    @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 

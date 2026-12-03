@@ -6,6 +6,7 @@ import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.interfaces.IBaseMessageService;
 import com.dienxoaychieu.chat.core.interfaces.IBaseRoomService;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
@@ -26,6 +27,7 @@ public class MessageDeleteService implements IDelete<MessageResponse, Long> {
     private final MessageMapper messageMapper;
     private final MessageRealtimeHelper messageRealtimeHelper;
 
+    // Kiểm tra quyền (người gửi hoặc quản trị viên phòng), thu hồi mềm tin nhắn và phát sự kiện realtime
     @Override
     @Transactional
     public MessageResponse delete(Long messageId) {
@@ -33,7 +35,7 @@ public class MessageDeleteService implements IDelete<MessageResponse, Long> {
         Message message = baseMessageService.findEntityById(messageId);
         RoomDetail memberDetail = baseRoomService.findMemberDetail(message.getRoom().getId(), currentUser.getId());
 
-        if (Boolean.TRUE.equals(message.getIsDeleted())) {
+        if (message.isDeleted()) {
             throw new BadRequestException("Tin nhắn này đã được thu hồi trước đó.");
         }
 
@@ -41,7 +43,7 @@ public class MessageDeleteService implements IDelete<MessageResponse, Long> {
         boolean isRoomAdmin = memberDetail.getRole() == MemberRoleEnum.ADMIN;
 
         if (!isSender && !isRoomAdmin) {
-            throw new BadRequestException("Bạn không có quyền thu hồi tin nhắn này.");
+            throw new ForbiddenException("Bạn không có quyền thu hồi tin nhắn này.");
         }
 
         Message deletedMessage = baseMessageService.softDelete(message);

@@ -15,15 +15,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface NotificationRecipientRepository extends JpaRepository<NotificationRecipient, Long> {
 
+    // Tìm bản ghi trạng thái nhận thông báo của một user cụ thể
     Optional<NotificationRecipient> findByNotificationIdAndRecipientId(Long notificationId, Long recipientId);
 
+    // Lấy danh sách thông báo tin nhắn chưa đọc trong một phòng của nhiều người nhận
     @Query("""
         SELECT nr FROM NotificationRecipient nr
         JOIN FETCH nr.notification
         JOIN FETCH nr.recipient
         WHERE nr.recipient.id IN :recipientIds
           AND nr.isRead = false
-          AND nr.isDeleted = false
           AND nr.notification.type = :type
           AND nr.notification.roomId = :roomId
     """)
@@ -33,24 +34,25 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
         @Param("recipientIds") Collection<Long> recipientIds
     );
 
-    // Đánh dấu tất cả thông báo cá nhân chưa xóa mềm đã có record là đã đọc
-    @Modifying
+    // Đánh dấu tất cả thông báo cá nhân chưa đọc và chưa xóa mềm là đã đọc
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
         UPDATE NotificationRecipient nr
         SET nr.isRead = true, nr.readAt = CURRENT_TIMESTAMP
         WHERE nr.recipient.id = :userId
           AND nr.isRead = false
-          AND nr.isDeleted = false
+          AND nr.deletedAt IS NULL
     """)
     int markAllExistingAsRead(@Param("userId") Long userId);
 
     // Tự động đánh dấu đã đọc thông báo tin nhắn khi user mở phòng chat
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
         UPDATE NotificationRecipient nr
         SET nr.isRead = true, nr.readAt = CURRENT_TIMESTAMP
         WHERE nr.recipient.id = :userId
           AND nr.isRead = false
+          AND nr.deletedAt IS NULL
           AND nr.notification.id IN (
               SELECT n.id FROM Notification n
               WHERE n.type = :type AND n.roomId = :roomId
@@ -62,7 +64,7 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
         @Param("roomId") Long roomId
     );
 
-    // Lấy danh sách trạng thái đọc của user theo tập hợp các notificationId (tránh N+1 query)
+    // Lấy danh sách trạng thái đọc của user theo tập hợp notificationId (tránh N+1 query)
     @Query("""
         SELECT nr FROM NotificationRecipient nr
         WHERE nr.recipient.id = :userId
@@ -73,7 +75,7 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
         @Param("notificationIds") Collection<Long> notificationIds
     );
 
-    // Tìm bản ghi lời mời kết bạn đang chờ (dùng để thu hồi/xử lý)
+    // Tìm bản ghi lời mời kết bạn đang chờ xử lý giữa 2 người dùng
     @Query("""
         SELECT nr FROM NotificationRecipient nr
         JOIN FETCH nr.notification n
@@ -81,7 +83,6 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
           AND nr.recipient.id = :recipientId
           AND n.type = :type
           AND n.status = :status
-          AND nr.isDeleted = false
     """)
     Optional<NotificationRecipient> findPendingFriendRequest(
         @Param("senderId") Long senderId,
@@ -90,14 +91,13 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
         @Param("status") NotificationStatusEnum status
     );
 
-    // Lấy danh sách ID người nhận mà senderId đã gửi lời mời và đang PENDING
+    // Lấy danh sách ID người nhận mà senderId đã gửi lời mời và đang chờ phản hồi
     @Query("""
         SELECT nr.recipient.id FROM NotificationRecipient nr
         JOIN nr.notification n
         WHERE n.sender.id = :senderId
           AND n.type = :type
           AND n.status = :status
-          AND nr.isDeleted = false
     """)
     List<Long> findPendingRecipientIdsBySenderId(
         @Param("senderId") Long senderId,
@@ -105,7 +105,8 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
         @Param("status") NotificationStatusEnum status
     );
 
-    @Modifying
+    // Xóa cứng một bản ghi người nhận thông báo theo ID
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM NotificationRecipient nr WHERE nr.id = :id")
     void hardDeleteById(@Param("id") Long id);
 
@@ -122,12 +123,8 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
     @Query("SELECT nr.recipient.username FROM NotificationRecipient nr WHERE nr.notification.id = :notificationId")
     List<String> findRecipientUsernamesByNotificationId(@Param("notificationId") Long notificationId);
 
-    // Xóa hàng loạt bản ghi người nhận theo notificationId
-    @Modifying
-    @Query("DELETE FROM NotificationRecipient nr WHERE nr.notification.id = :notificationId")
-    void deleteBulkByNotificationId(@Param("notificationId") Long notificationId);
-
-    @Modifying
+    // Xóa cứng hàng loạt bản ghi người nhận theo notificationId
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM NotificationRecipient nr WHERE nr.notification.id = :notificationId")
     void deleteAllByNotificationId(@Param("notificationId") Long notificationId);
 }

@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.security;
 
 import com.dienxoaychieu.chat.config.AppProperties;
+import java.security.SecureRandom;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -41,6 +42,8 @@ public class SecurityConfig {
                     "/uploads/**",
                     "/api/v1/auth/login",
                     "/api/v1/auth/register",
+                    "/api/v1/auth/verify-email",
+                    "/api/v1/auth/resend-verification",
                     "/api/v1/auth/refresh",
                     "/api/v1/auth/password/forgot",
                     "/api/v1/auth/password/reset",
@@ -60,6 +63,11 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public SecureRandom secureRandom() {
+        return new SecureRandom();
     }
 
     @Bean

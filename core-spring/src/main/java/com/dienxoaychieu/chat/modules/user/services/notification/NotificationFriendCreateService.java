@@ -3,18 +3,17 @@ package com.dienxoaychieu.chat.modules.user.services.notification;
 import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
-import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
+import com.dienxoaychieu.chat.common.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.common.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
-import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
+import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
+import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationContactHelper;
 import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationRealtimeHelper;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,16 +24,17 @@ public class NotificationFriendCreateService implements ICreate<NotificationResp
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;
-    private final IBaseUserService userQueryService;
+    private final IBaseUserService baseUserService;
     private final NotificationMapper notificationMapper;
     private final NotificationContactHelper contactHelper;
     private final NotificationRealtimeHelper realtimeHelper;
 
+    // Kiểm tra điều kiện hợp lệ, tạo thông báo lời mời kết bạn và đẩy realtime tới người nhận
     @Override
     @Transactional
     public NotificationResponse create(Long targetUserId) {
-        User currentUser = userQueryService.getCurrentUser();
-        User targetUser = userQueryService.findAllByIds(List.of(targetUserId)).get(0);
+        User currentUser = baseUserService.getCurrentUser();
+        User targetUser = baseUserService.findById(targetUserId);
 
         contactHelper.validateFriendRequestEligibility(currentUser.getId(), targetUserId);
 

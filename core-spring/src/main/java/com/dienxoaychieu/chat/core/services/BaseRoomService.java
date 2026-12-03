@@ -2,7 +2,7 @@ package com.dienxoaychieu.chat.core.services;
 
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
-import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
 import com.dienxoaychieu.chat.core.interfaces.IBaseRoomService;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
@@ -18,25 +18,32 @@ public class BaseRoomService implements IBaseRoomService {
     private final RoomRepository roomRepository;
     private final RoomDetailRepository roomDetailRepository;
 
+    // Tìm thực thể phòng chat theo ID (ném lỗi 404 nếu không tồn tại)
     @Override
+    @Transactional(readOnly = true)
     public Room findEntityById(Long roomId) {
         return roomRepository.findById(roomId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phòng chat với ID: " + roomId));
     }
 
+    // Lấy thông tin chi tiết thành viên trong phòng (vai trò, biệt danh, trạng thái tắt tiếng)
     @Override
+    @Transactional(readOnly = true)
     public RoomDetail findMemberDetail(Long roomId, Long userId) {
         return roomDetailRepository.findByRoomIdAndUserId(roomId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin thành viên trong phòng này."));
     }
 
+    // Kiểm tra người dùng có phải thành viên hợp lệ của phòng không (ném lỗi 403 nếu không có quyền)
     @Override
+    @Transactional(readOnly = true)
     public void validateMemberInRoom(Long roomId, Long userId) {
         if (!roomDetailRepository.existsByRoomIdAndUserId(roomId, userId)) {
-            throw new BadRequestException("Bạn không có quyền truy cập phòng chat này.");
+            throw new ForbiddenException("Bạn không có quyền truy cập phòng chat này.");
         }
     }
 
+    // Cập nhật trạng thái khóa hoặc mở khóa phòng chat kèm lý do
     @Override
     @Transactional
     public void setRoomLock(Room room, boolean locked, String reason) {

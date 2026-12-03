@@ -24,6 +24,7 @@ public class AdminModerationMapper {
 
     private final ModelMapper modelMapper;
 
+    // Chuyển đổi thực thể cảnh báo vi phạm sang ModerationAlertResponse DTO
     public ModerationAlertResponse toAlertResponse(ModerationAlert alert) {
         if (alert == null) {
             return null;
@@ -50,6 +51,7 @@ public class AdminModerationMapper {
         return response;
     }
 
+    // Chuyển đổi tin nhắn sang DTO phục vụ kiểm duyệt (ẩn nội dung nếu đã bị thu hồi)
     public AdminModerationMessageResponse toModerationMessageResponse(Message message) {
         if (message == null) {
             return null;
@@ -76,13 +78,13 @@ public class AdminModerationMapper {
         if (replyTo != null) {
             response.setReplyToId(replyTo.getId());
             response.setReplyToContent(
-                    Boolean.TRUE.equals(replyTo.getIsDeleted())
+                    replyTo.isDeleted()
                             ? "Tin nhắn đã bị thu hồi"
                             : replyTo.getContent()
             );
         }
 
-        if (Boolean.TRUE.equals(message.getIsDeleted())) {
+        if (message.isDeleted()) {
             response.setContent("Tin nhắn đã bị thu hồi");
             response.setFileUrl(null);
         }
@@ -90,6 +92,7 @@ public class AdminModerationMapper {
         return response;
     }
 
+    // Chuyển đổi chi tiết cảnh báo vi phạm kèm số lần vi phạm trước đó và tin nhắn ngữ cảnh xung quanh
     public ModerationAlertDetailResponse toAlertDetailResponse(
             ModerationAlert alert,
             long offenderPriorViolations,
@@ -108,10 +111,12 @@ public class AdminModerationMapper {
                 .build();
     }
 
+    // Chuyển đổi danh sách phân trang Page<ModerationAlert> sang Page<ModerationAlertResponse>
     public Page<ModerationAlertResponse> toAlertResponsePage(Page<ModerationAlert> alertPage) {
         return alertPage.map(this::toAlertResponse);
     }
 
+    // Chuyển đổi BannedWordCreateRequest sang thực thể BannedWord mới
     public BannedWord toBannedWordEntity(BannedWordCreateRequest request, User creator) {
         BannedWord entity = new BannedWord();
         entity.setKeyword(request.getKeyword().trim().toLowerCase());
@@ -121,6 +126,7 @@ public class AdminModerationMapper {
         return entity;
     }
 
+    // Chuyển đổi thực thể BannedWord sang BannedWordResponse DTO
     public BannedWordResponse toBannedWordResponse(BannedWord bannedWord) {
         if (bannedWord == null) {
             return null;
@@ -132,6 +138,7 @@ public class AdminModerationMapper {
         return response;
     }
 
+    // Chuyển đổi danh sách phân trang Page<BannedWord> sang Page<BannedWordResponse>
     public Page<BannedWordResponse> toBannedWordResponsePage(Page<BannedWord> wordPage) {
         return wordPage.map(this::toBannedWordResponse);
     }

@@ -16,15 +16,16 @@ public class AdminUserDetailResponse {
     private String username;
     private String name;
     private String email;
-    private String phone;
     private String bio;
     private String avatarUrl;
     private String backgroundUrl;
     private RoleEnum role;
+    private boolean isVerified;
     private boolean isLocked;
     private LocalDateTime lockedUntil;
     private String lockReason;
     private boolean isDeleted;
+    private LocalDateTime deletedAt;
     private long totalRoomsJoined;
     private long totalMessagesSent;
     private long violationCount;

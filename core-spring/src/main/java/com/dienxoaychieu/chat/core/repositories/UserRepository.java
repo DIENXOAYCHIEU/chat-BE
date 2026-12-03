@@ -15,15 +15,13 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
-    boolean existsByPhone(String phone);
     boolean existsByUsername(String username);
 
     Optional<User> findByEmail(String email);
     Optional<User> findByUsername(String username);
-    Optional<User> findByPhone(String phone);
     Optional<User> findByName(String name);
 
-    // 1. Tìm kiếm người dùng theo từ khóa (name, username, email, phone) có phân trang
+    // 1. Tìm kiếm người dùng theo từ khóa (name, username, email) có phân trang
     @Query("""
         SELECT u
         FROM User u
@@ -33,7 +31,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
             OR LOWER(u.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
             OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
             OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
-            OR u.phone LIKE CONCAT('%', :keyword, '%')
           )
         ORDER BY u.name ASC
         """)
@@ -53,7 +50,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
             OR LOWER(u.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
             OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
             OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
-            OR u.phone LIKE CONCAT('%', :keyword, '%')
           )
         ORDER BY u.name ASC
         """)
@@ -68,24 +64,25 @@ public interface UserRepository extends JpaRepository<User, Long> {
         value = """
             SELECT * FROM users u
             WHERE (:keyword IS NULL OR :keyword = ''
-                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
                    OR LOWER(u.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR u.phone LIKE CONCAT('%', :keyword, '%'))
+                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')))
               AND (:role IS NULL OR u.role = :role)
+              AND (:isVerified IS NULL OR u.is_verified = :isVerified)
               AND (:isLocked IS NULL OR u.is_locked = :isLocked)
               AND (:isDeleted IS NULL
                    OR (:isDeleted = TRUE AND u.deleted_at IS NOT NULL)
                    OR (:isDeleted = FALSE AND u.deleted_at IS NULL))
+            ORDER BY u.created_at DESC
         """,
         countQuery = """
             SELECT COUNT(*) FROM users u
             WHERE (:keyword IS NULL OR :keyword = ''
-                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
                    OR LOWER(u.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR u.phone LIKE CONCAT('%', :keyword, '%'))
+                   OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                   OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')))
               AND (:role IS NULL OR u.role = :role)
+              AND (:isVerified IS NULL OR u.is_verified = :isVerified)
               AND (:isLocked IS NULL OR u.is_locked = :isLocked)
               AND (:isDeleted IS NULL
                    OR (:isDeleted = TRUE AND u.deleted_at IS NOT NULL)
@@ -94,12 +91,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
         nativeQuery = true
     )
     Page<User> adminFilterUsers(
-            @Param("keyword") String keyword,
-            @Param("role") String role,
-            @Param("isLocked") Boolean isLocked,
-            @Param("isDeleted") Boolean isDeleted,
-            Pageable pageable
+        @Param("keyword") String keyword,
+        @Param("role") String role,
+        @Param("isVerified") Boolean isVerified,
+        @Param("isLocked") Boolean isLocked,
+        @Param("isDeleted") Boolean isDeleted,
+        Pageable pageable
     );
+
 
     // 4. Tìm user bao gồm cả đã xóa mềm (dùng cho getUserDetail và restoreUser)
     @Query(value = "SELECT * FROM users WHERE id = :userId", nativeQuery = true)
@@ -107,7 +106,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // 5. Khôi phục user đã xóa mềm
     @Modifying
-    @Query(value = "UPDATE users SET deleted_at = NULL WHERE id = :userId", nativeQuery = true)
+    @Query(value = "UPDATE users SET deleted_at = NULL, updated_at = NOW() WHERE id = :userId", nativeQuery = true)
     int restoreUserById(@Param("userId") Long userId);
 
     // 6. Các hàm đếm phục vụ Dashboard

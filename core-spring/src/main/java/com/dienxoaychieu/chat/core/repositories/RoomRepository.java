@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface RoomRepository extends JpaRepository<Room, Long> {
 
+    // Tìm phòng chat cá nhân (PRIVATE) đã tồn tại giữa 2 người dùng
     @Query("""
         SELECT r FROM Room r
         JOIN r.roomDetails rd1
@@ -30,6 +31,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             @Param("type") RoomTypeEnum type
     );
 
+    // Lấy danh sách tất cả phòng chat của một người dùng (sắp xếp theo hoạt động mới nhất)
     @Query("""
         SELECT r FROM Room r
         JOIN r.roomDetails rd
@@ -38,20 +40,21 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     """)
     Page<Room> findRoomsByUserId(@Param("userId") Long userId, Pageable pageable);
 
+    // Lấy danh sách phòng chat của một người dùng lọc theo loại phòng (PRIVATE / GROUP)
     @Query("""
-        SELECT r 
-        FROM Room r 
-        JOIN r.roomDetails rd 
-        WHERE rd.user.id = :userId 
-          AND r.type = :type 
+        SELECT r FROM Room r
+        JOIN r.roomDetails rd
+        WHERE rd.user.id = :userId
+          AND r.type = :type
         ORDER BY r.updatedAt DESC
-        """)
+    """)
     Page<Room> findRoomsByUserId(
-        @Param("userId") Long userId, 
-        @Param("type") RoomTypeEnum type, 
-        Pageable pageable
+            @Param("userId") Long userId,
+            @Param("type") RoomTypeEnum type,
+            Pageable pageable
     );
 
+    // Tìm kiếm phòng chat của user theo tên nhóm hoặc tên thành viên khác trong phòng
     @Query(
         value = """
             SELECT DISTINCT r FROM Room r
@@ -60,7 +63,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             WHERE rd.user.id = :userId
               AND (
                   LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                  OR LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                  OR (rdSearch.user.id <> :userId AND LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
               )
             ORDER BY r.updatedAt DESC
         """,
@@ -71,7 +74,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             WHERE rd.user.id = :userId
               AND (
                   LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                  OR LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                  OR (rdSearch.user.id <> :userId AND LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
               )
         """
     )
@@ -81,17 +84,20 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             Pageable pageable
     );
 
-    @Modifying(clearAutomatically = true)
+    // Cập nhật ID tin nhắn cuối cùng và thời gian hoạt động nếu tin nhắn mới hơn
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
-        UPDATE Room r 
-        SET r.lastMessageId = :messageId, r.updatedAt = CURRENT_TIMESTAMP 
-        WHERE r.id = :roomId 
+        UPDATE Room r
+        SET r.lastMessageId = :messageId, r.updatedAt = CURRENT_TIMESTAMP
+        WHERE r.id = :roomId
           AND (r.lastMessageId IS NULL OR r.lastMessageId < :messageId)
     """)
     int updateLastMessageIdIfNewer(@Param("roomId") Long roomId, @Param("messageId") Long messageId);
 
+    // Đếm tổng số phòng theo loại (phục vụ thống kê Dashboard)
     long countByType(RoomTypeEnum type);
 
+    // Thống kê số lượng phòng tạo mới theo từng ngày trong khoảng thời gian
     @Query(
         value = "SELECT DATE(created_at) AS statDate, COUNT(*) AS total FROM rooms WHERE created_at BETWEEN :start AND :end GROUP BY DATE(created_at)",
         nativeQuery = true

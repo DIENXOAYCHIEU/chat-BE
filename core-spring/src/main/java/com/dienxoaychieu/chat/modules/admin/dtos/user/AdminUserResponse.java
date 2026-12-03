@@ -16,13 +16,14 @@ public class AdminUserResponse {
     private String username;
     private String name;
     private String email;
-    private String phone;
     private String avatarUrl;
     private RoleEnum role;
+    private boolean isVerified;
     private boolean isLocked;
     private LocalDateTime lockedUntil;
     private String lockReason;
     private boolean isDeleted;
+    private LocalDateTime deletedAt;
     private LocalDateTime lastActiveAt;
     private LocalDateTime createdAt;
 }

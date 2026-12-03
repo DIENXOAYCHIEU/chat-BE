@@ -2,7 +2,6 @@ package com.dienxoaychieu.chat.modules.user.dtos.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -28,11 +27,4 @@ public class RegisterRequest {
     @NotBlank(message = "Email không được để trống")
     @Email(message = "Hãy cung cấp địa chỉ email hợp lệ")
     private String email;
-
-    @NotBlank(message = "Số điện thoại không được để trống")
-    @Pattern(
-        regexp = "^0\\d{9}$",
-        message = "Phải bắt đầu bằng 0 và đủ 10 số"
-    )
-    private String phone;
 }

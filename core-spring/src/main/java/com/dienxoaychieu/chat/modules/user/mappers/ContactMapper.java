@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.user.mappers;
 
-import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactResponse;
 import com.dienxoaychieu.chat.core.entities.Contact;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactResponse;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -14,21 +14,27 @@ public class ContactMapper {
 
     private final ModelMapper modelMapper;
 
+    // Chuyển đổi thực thể Contact kèm thông tin người liên hệ sang ContactResponse DTO
     public ContactResponse toContactResponse(Contact contact) {
+        if (contact == null) {
+            return null;
+        }
         ContactResponse response = modelMapper.map(contact, ContactResponse.class);
 
         User target = contact.getContactUser();
         if (target != null) {
-            response.setLastActiveAt(target.getLastActiveAt());
             response.setContactUserId(target.getId());
             response.setUsername(target.getUsername());
-            response.setPhone(target.getPhone());
+            response.setName(target.getName());
+            response.setEmail(target.getEmail());
+            response.setLastActiveAt(target.getLastActiveAt());
             response.setAvatar(target.getAvatar());
         }
 
         return response;
     }
 
+    // Chuyển đổi danh sách phân trang Page<Contact> sang Page<ContactResponse>
     public Page<ContactResponse> toContactResponsePage(Page<Contact> contactPage) {
         return contactPage.map(this::toContactResponse);
     }

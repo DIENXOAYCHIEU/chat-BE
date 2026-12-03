@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.admin.mappers;
 
+import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.modules.admin.dtos.user.AdminUserDetailResponse;
 import com.dienxoaychieu.chat.modules.admin.dtos.user.AdminUserResponse;
-import com.dienxoaychieu.chat.core.entities.User;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -14,6 +14,7 @@ public class AdminUserMapper {
 
     private final ModelMapper modelMapper;
 
+    // Chuyển đổi thực thể User sang AdminUserResponse DTO
     public AdminUserResponse toAdminUserResponse(User user) {
         if (user == null) {
             return null;
@@ -24,6 +25,7 @@ public class AdminUserMapper {
         return response;
     }
 
+    // Chuyển đổi thực thể User kèm các chỉ số thống kê hoạt động sang AdminUserDetailResponse DTO
     public AdminUserDetailResponse toAdminUserDetailResponse(
             User user,
             long totalRoomsJoined,
@@ -43,6 +45,7 @@ public class AdminUserMapper {
         return response;
     }
 
+    // Chuyển đổi danh sách phân trang Page<User> sang Page<AdminUserResponse>
     public Page<AdminUserResponse> toAdminUserResponsePage(Page<User> userPage) {
         return userPage.map(this::toAdminUserResponse);
     }

@@ -13,6 +13,7 @@ public class NotificationRealtimeHelper extends BaseNotificationRealtimeService<
         super(baseRealtimeService);
     }
 
+    // Gửi sự kiện đã đọc tất cả thông báo kèm payload đặt lại số lượng chưa đọc về 0
     public void sendReadAll(String username) {
         NotificationUnreadCountResponse unreadCount = NotificationUnreadCountResponse.builder()
                 .unreadCount(0L)

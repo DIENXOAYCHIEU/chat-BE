@@ -1,9 +1,10 @@
 package com.dienxoaychieu.chat.modules.user.mappers;
 
-import com.dienxoaychieu.chat.modules.user.dtos.message.MessageCreateRequest;
-import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
+import com.dienxoaychieu.chat.common.constants.AppConstants;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.modules.user.dtos.message.MessageCreateRequest;
+import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -15,6 +16,7 @@ public class MessageMapper {
 
     private final ModelMapper modelMapper;
 
+    // Chuyển đổi MessageCreateRequest sang thực thể Message mới
     public Message toMessageEntity(MessageCreateRequest request) {
         Message message = new Message();
         message.setType(request.getType());
@@ -22,6 +24,7 @@ public class MessageMapper {
         return message;
     }
 
+    // Chuyển đổi thực thể Message sang MessageResponse DTO (ẩn nội dung nếu đã thu hồi)
     public MessageResponse toMessageResponse(Message message) {
         if (message == null) {
             return null;
@@ -42,20 +45,20 @@ public class MessageMapper {
             response.setSenderName(displayName);
             response.setSenderAvatar(sender.getAvatar());
         } else {
-            response.setSenderName("Hệ thống");
+            response.setSenderName(AppConstants.SYSTEM_SENDER_NAME);
         }
 
         Message replyTo = message.getReplyTo();
         if (replyTo != null) {
             response.setReplyToId(replyTo.getId());
             response.setReplyToContent(
-                    Boolean.TRUE.equals(replyTo.getIsDeleted())
+                    replyTo.isDeleted()
                             ? "Tin nhắn đã bị thu hồi"
                             : replyTo.getContent()
             );
         }
 
-        if (Boolean.TRUE.equals(message.getIsDeleted())) {
+        if (message.isDeleted()) {
             response.setContent("Tin nhắn đã bị thu hồi");
             response.setFileUrl(null);
         }
@@ -63,6 +66,7 @@ public class MessageMapper {
         return response;
     }
 
+    // Chuyển đổi danh sách phân trang Page<Message> sang Page<MessageResponse>
     public Page<MessageResponse> toMessageResponsePage(Page<Message> messagePage) {
         return messagePage.map(this::toMessageResponse);
     }
