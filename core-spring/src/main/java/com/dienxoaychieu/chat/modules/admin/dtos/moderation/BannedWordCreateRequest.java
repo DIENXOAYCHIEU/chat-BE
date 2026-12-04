@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.admin.dtos.moderation;
 
-import com.dienxoaychieu.chat.common.enums.ViolationCategoryEnum;
+import com.dienxoaychieu.chat.core.enums.ViolationCategoryEnum;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

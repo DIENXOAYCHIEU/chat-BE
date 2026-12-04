@@ -1,18 +1,18 @@
 package com.dienxoaychieu.chat.modules.user.services.room.invite;
 
-import com.dienxoaychieu.chat.common.interfaces.ICreate;
-import com.dienxoaychieu.chat.common.interfaces.IValidate;
+import com.dienxoaychieu.chat.modules.user.validators.RoomLockValidator;
+import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomInvite;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.core.interfaces.IBaseRoomService;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomInviteRepository;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomInviteCreateRequest;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomInviteResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteCreateRequest;
+import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomInviteMapper;
-import com.dienxoaychieu.chat.modules.user.services.room.helper.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Tạo mã/link mời tham gia phòng chat nhóm
 @Service("roomInviteCreateService")
 @RequiredArgsConstructor
 public class RoomInviteCreateService implements ICreate<RoomInviteResponse, RoomInviteCreateRequest> {
@@ -28,14 +29,12 @@ public class RoomInviteCreateService implements ICreate<RoomInviteResponse, Room
     private static final int INVITE_CODE_LENGTH = 10;
 
     private final RoomInviteRepository roomInviteRepository;
-    private final IBaseRoomService baseRoomService;
-    private final IBaseUserService baseUserService;
+    private final BaseRoomService baseRoomService;
+    private final BaseUserService baseUserService;
     private final RoomMemberManagementHelper memberManagementHelper;
     private final RoomInviteMapper roomInviteMapper;
     private final SecureRandom secureRandom;
-
-    @Qualifier("roomLockValidator")
-    private final IValidate<Room> roomLockValidator;
+    private final RoomLockValidator roomLockValidator;
 
     // Tạo mới mã mời công khai (Public Invite Link) cho phòng chat nhóm kèm thời hạn và giới hạn lượt dùng
     @Override

@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.core.repositories;
 
-import com.dienxoaychieu.chat.common.enums.ModerationStatusEnum;
-import com.dienxoaychieu.chat.common.enums.ModerationTargetTypeEnum;
-import com.dienxoaychieu.chat.common.enums.ViolationCategoryEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationTargetTypeEnum;
+import com.dienxoaychieu.chat.core.enums.ViolationCategoryEnum;
 import com.dienxoaychieu.chat.core.entities.ModerationAlert;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -45,4 +45,15 @@ public interface ModerationAlertRepository extends JpaRepository<ModerationAlert
 
     // Đếm số lần vi phạm của một người dùng theo trạng thái cụ thể (phục vụ xét mức độ tái phạm)
     long countByOffenderIdAndStatus(Long offenderUserId, ModerationStatusEnum status);
+
+    // Kiểm tra người dùng đã gửi báo cáo đang chờ xử lý cho cùng một đối tượng hay chưa
+    boolean existsByReportedByIdAndTargetTypeAndTargetIdAndStatus(
+            Long reportedByUserId,
+            ModerationTargetTypeEnum targetType,
+            Long targetId,
+            ModerationStatusEnum status
+    );
+
+    // Đếm số cảnh báo đang mở theo phòng chat
+    long countByRoomIdAndStatus(Long roomId, ModerationStatusEnum status);
 }

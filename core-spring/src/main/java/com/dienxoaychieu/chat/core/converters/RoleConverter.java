@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.converters;
 
-import com.dienxoaychieu.chat.common.enums.RoleEnum;
+import com.dienxoaychieu.chat.core.enums.RoleEnum;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)

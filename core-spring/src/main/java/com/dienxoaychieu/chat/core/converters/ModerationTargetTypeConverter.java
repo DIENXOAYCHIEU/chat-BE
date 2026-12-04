@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.converters;
 
-import com.dienxoaychieu.chat.common.enums.ModerationTargetTypeEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationTargetTypeEnum;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)

@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.admin.dtos.notification;
 
-import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

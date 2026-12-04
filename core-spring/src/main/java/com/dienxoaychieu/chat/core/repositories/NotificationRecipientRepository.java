@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.core.repositories;
 
-import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
-import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import java.util.Collection;
 import java.util.List;
@@ -45,7 +45,7 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
     """)
     int markAllExistingAsRead(@Param("userId") Long userId);
 
-    // Tự động đánh dấu đã đọc thông báo tin nhắn khi user mở phòng chat
+    // Tự động đánh dấu đã đọc thông báo tin nhắn / nhắc tên khi user mở phòng chat
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
         UPDATE NotificationRecipient nr
@@ -55,12 +55,12 @@ public interface NotificationRecipientRepository extends JpaRepository<Notificat
           AND nr.deletedAt IS NULL
           AND nr.notification.id IN (
               SELECT n.id FROM Notification n
-              WHERE n.type = :type AND n.roomId = :roomId
+              WHERE n.type IN :types AND n.roomId = :roomId
           )
     """)
     int markRoomMessageNotificationsAsRead(
         @Param("userId") Long userId,
-        @Param("type") NotificationTypeEnum type,
+        @Param("types") Collection<NotificationTypeEnum> types,
         @Param("roomId") Long roomId
     );
 

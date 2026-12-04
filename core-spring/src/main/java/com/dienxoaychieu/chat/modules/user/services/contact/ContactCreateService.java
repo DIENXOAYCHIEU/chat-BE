@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.user.services.contact;
 
-import com.dienxoaychieu.chat.common.interfaces.ICreate;
+import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.entities.Contact;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.DuplicateResourceException;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.ContactRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactCreateRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactResponse;
@@ -15,12 +15,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Tạo liên hệ mới hoặc khôi phục liên hệ đã xóa giữa hai người dùng
 @Service("contactCreateService")
 @RequiredArgsConstructor
 public class ContactCreateService implements ICreate<ContactResponse, ContactCreateRequest> {
 
     private final ContactRepository contactRepository;
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final ContactMapper contactMapper;
 
     // Thêm người dùng vào danh bạ theo email (hoặc khôi phục nếu từng xóa mềm)

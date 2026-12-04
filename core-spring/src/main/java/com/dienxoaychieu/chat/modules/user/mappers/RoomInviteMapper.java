@@ -1,15 +1,16 @@
 package com.dienxoaychieu.chat.modules.user.mappers;
 
-import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomInvite;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomInvitePreviewResponse;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomInviteResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInvitePreviewResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteResponse;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+// Chuyển đổi thực thể RoomInvite sang DTO phản hồi và xem trước
 @Component
 @RequiredArgsConstructor
 public class RoomInviteMapper {

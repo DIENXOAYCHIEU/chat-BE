@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.user.services.user;
 
-import com.dienxoaychieu.chat.common.interfaces.ISearch;
+import com.dienxoaychieu.chat.core.interfaces.ISearch;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UserSearchRequest;
@@ -12,13 +12,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Tìm kiếm người dùng theo từ khóa có phân trang
 @Service("userSearchService")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserSearchService implements ISearch<Page<UserDto>, UserSearchRequest> {
 
     private final UserRepository userRepository;
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final UserMapper userMapper;
 
     // Tìm kiếm người dùng theo từ khóa (loại trừ chính mình) và phân trang kết quả

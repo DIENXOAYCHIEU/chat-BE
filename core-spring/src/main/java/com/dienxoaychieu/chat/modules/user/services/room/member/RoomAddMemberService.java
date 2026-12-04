@@ -1,28 +1,29 @@
 package com.dienxoaychieu.chat.modules.user.services.room.member;
 
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomUpdateMemberRequest;
+import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomUpdateMemberRequest;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.modules.user.interfaces.IQueryRoom;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.services.room.RoomQueryService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.core.interfaces.IUpdate;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
-import com.dienxoaychieu.chat.modules.user.services.room.helper.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Gửi lời mời trực tiếp thêm thành viên vào nhóm
 @Service("roomAddMemberService")
 @RequiredArgsConstructor
 public class RoomAddMemberService implements IUpdate<RoomResponse, RoomUpdateMemberRequest> {
 
-    private final IQueryRoom roomQueryService;
-    private final IBaseUserService userQueryService;
+    private final RoomQueryService roomQueryService;
+    private final BaseUserService userQueryService;
     private final RoomMapper roomMapper;
     private final RoomMemberManagementHelper memberManagementHelper;
 

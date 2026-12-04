@@ -2,12 +2,11 @@ package com.dienxoaychieu.chat.core.broker;
 
 import com.dienxoaychieu.chat.config.AppProperties;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
-import com.dienxoaychieu.chat.core.interfaces.IInboundEventHandler;
-import java.util.HashMap;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import java.util.List;
-import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.connection.stream.MapRecord;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.stream.StreamListener;
@@ -17,32 +16,17 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
+// Lắng nghe sự kiện từ Redis Stream chat:inbound và phát InboundBrokerEvent cho các handler xử lý
 @Component
+@RequiredArgsConstructor
 @Slf4j
 public class RedisInboundConsumer implements StreamListener<String, MapRecord<String, String, String>> {
 
     private final StringRedisTemplate stringRedisTemplate;
     private final ObjectMapper objectMapper;
     private final AppProperties appProperties;
-    private final IBaseUserService baseUserService;
-    private final Map<String, IInboundEventHandler> handlerMap = new HashMap<>();
-
-    public RedisInboundConsumer(
-            StringRedisTemplate stringRedisTemplate,
-            ObjectMapper objectMapper,
-            AppProperties appProperties,
-            IBaseUserService baseUserService,
-            List<IInboundEventHandler> handlers) {
-        this.stringRedisTemplate = stringRedisTemplate;
-        this.objectMapper = objectMapper;
-        this.appProperties = appProperties;
-        this.baseUserService = baseUserService;
-        for (IInboundEventHandler handler : handlers) {
-            for (String event : handler.supportedEvents()) {
-                this.handlerMap.put(event.trim().toUpperCase(), handler);
-            }
-        }
-    }
+    private final BaseUserService baseUserService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public void onMessage(MapRecord<String, String, String> record) {
@@ -63,8 +47,7 @@ public class RedisInboundConsumer implements StreamListener<String, MapRecord<St
             }
 
             String eventName = envelope.payload().event().trim().toUpperCase();
-            IInboundEventHandler handler = handlerMap.get(eventName);
-            if (handler == null) {
+            if (!BrokerConstants.SUPPORTED_INBOUND_EVENTS.contains(eventName)) {
                 log.warn("Không hỗ trợ loại inbound event: {}", eventName);
                 return;
             }
@@ -72,7 +55,10 @@ public class RedisInboundConsumer implements StreamListener<String, MapRecord<St
             User user = baseUserService.findByUsername(envelope.username().trim());
             baseUserService.validateAndAutoUnlockIfExpired(user);
 
-            runAsUser(user, () -> handler.handle(user, envelope.roomId(), eventName, envelope.payload().data()));
+            InboundBrokerEvent brokerEvent = new InboundBrokerEvent(
+                    user, envelope.roomId(), eventName, envelope.payload().data()
+            );
+            runAsUser(user, () -> eventPublisher.publishEvent(brokerEvent));
         } catch (Exception ex) {
             log.error("Lỗi xử lý sự kiện từ Redis Stream {} (recordId={}): {}",
                     streamKey, record.getId(), ex.getMessage(), ex);

@@ -1,27 +1,30 @@
 package com.dienxoaychieu.chat.modules.admin.services.notification;
 
-import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
-import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
-import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
-import com.dienxoaychieu.chat.common.enums.RoleEnum;
-import com.dienxoaychieu.chat.common.interfaces.ICreate;
+import com.dienxoaychieu.chat.core.enums.AuditActionEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.core.enums.RoleEnum;
+import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.admin.dtos.notification.AdminNotificationCreateRequest;
 import com.dienxoaychieu.chat.modules.admin.dtos.notification.AdminNotificationResponse;
 import com.dienxoaychieu.chat.modules.admin.mappers.AdminNotificationMapper;
-import com.dienxoaychieu.chat.modules.admin.services.notification.helper.AdminNotificationRealtimeHelper;
+import com.dienxoaychieu.chat.modules.admin.services.audit.AdminAuditLogService;
+import com.dienxoaychieu.chat.modules.admin.helpers.notification.AdminNotificationRealtimeHelper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Tạo và phát thông báo hệ thống tới toàn bộ hoặc nhóm người dùng chỉ định
 @Service("adminNotificationCreateService")
 @RequiredArgsConstructor
 public class AdminNotificationCreateService
@@ -29,9 +32,10 @@ public class AdminNotificationCreateService
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final AdminNotificationMapper adminNotificationMapper;
     private final AdminNotificationRealtimeHelper adminRealtimeHelper;
+    private final AdminAuditLogService adminAuditLogService;
 
     @Override
     @Transactional
@@ -79,6 +83,14 @@ public class AdminNotificationCreateService
                     response
             );
         }
+
+        adminAuditLogService.record(
+                AuditActionEnum.BROADCAST_NOTIFICATION,
+                "NOTIFICATION",
+                savedNotification.getId(),
+                request.getTitle(),
+                "targetType=" + request.getTargetType() + ", type=" + savedNotification.getType()
+        );
         return response;
     }
 }

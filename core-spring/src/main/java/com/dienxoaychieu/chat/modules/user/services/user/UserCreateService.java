@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.user.services.user;
 
-import com.dienxoaychieu.chat.common.interfaces.ICreate;
+import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.RegisterRequest;
 import lombok.RequiredArgsConstructor;
@@ -10,12 +10,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Kiểm tra trùng lặp và tạo tài khoản người dùng mới chưa xác thực
 @Service("userCreateService")
 @RequiredArgsConstructor
 public class UserCreateService implements ICreate<User, RegisterRequest> {
 
     private final UserRepository userRepository;
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final PasswordEncoder passwordEncoder;
 
     // Kiểm tra trùng lặp email/username, mã hóa mật khẩu và tạo tài khoản người dùng mới

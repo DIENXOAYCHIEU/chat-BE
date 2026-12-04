@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.user.mappers;
 
-import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomCreateRequest;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomMemberResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
 import java.util.Collections;
 import java.util.List;
@@ -17,6 +17,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
+// Chuyển đổi thực thể Room và RoomDetail sang RoomResponse/RoomMemberResponse
 @Component
 @RequiredArgsConstructor
 public class RoomMapper {
@@ -35,6 +36,8 @@ public class RoomMapper {
     public RoomMemberResponse toRoomMemberResponse(RoomDetail detail) {
         RoomMemberResponse response = modelMapper.map(detail, RoomMemberResponse.class);
         response.setStatus(detail.getStatus());
+        response.setNotificationsMuted(detail.isNotificationsSilenced());
+        response.setNotificationsMutedUntil(detail.getNotificationsMutedUntil());
 
         User member = detail.getUser();
         if (member != null) {
@@ -43,6 +46,7 @@ public class RoomMapper {
             response.setEmail(member.getEmail());
             response.setName(member.getName());
             response.setAvatar(member.getAvatar());
+            response.setLastActiveAt(member.getLastActiveAt());
         }
 
         return response;
@@ -84,6 +88,8 @@ public class RoomMapper {
                             response.setLastReadMessageId(currentDetail.getLastReadMessageId());
                             response.setIsMuted(currentDetail.isMuted());
                             response.setMutedUntil(currentDetail.getMutedUntil());
+                            response.setNotificationsMuted(currentDetail.isNotificationsSilenced());
+                            response.setNotificationsMutedUntil(currentDetail.getNotificationsMutedUntil());
                         });
             }
 

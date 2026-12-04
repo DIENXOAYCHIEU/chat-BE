@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.repositories;
 
-import com.dienxoaychieu.chat.common.enums.VerificationTypeEnum;
+import com.dienxoaychieu.chat.core.enums.VerificationTypeEnum;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.entities.VerificationToken;
 import java.time.LocalDateTime;

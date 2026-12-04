@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.repositories;
 
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,9 +23,9 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
         JOIN r.roomDetails rd2
         WHERE r.type = :type
           AND rd1.user.id = :userId1
-          AND rd1.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+          AND rd1.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
           AND rd2.user.id = :userId2
-          AND rd2.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+          AND rd2.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
     """)
     Optional<Room> findPrivateRoomBetweenUsers(
             @Param("userId1") Long userId1,
@@ -38,7 +38,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
         SELECT r FROM Room r
         JOIN r.roomDetails rd
         WHERE rd.user.id = :userId
-          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+          AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
         ORDER BY r.updatedAt DESC
     """)
     Page<Room> findRoomsByUserId(@Param("userId") Long userId, Pageable pageable);
@@ -48,7 +48,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
         SELECT r FROM Room r
         JOIN r.roomDetails rd
         WHERE rd.user.id = :userId
-          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+          AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
           AND r.type = :type
         ORDER BY r.updatedAt DESC
     """)
@@ -65,8 +65,8 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             JOIN r.roomDetails rd
             JOIN r.roomDetails rdSearch
             WHERE rd.user.id = :userId
-              AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
-              AND rdSearch.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+              AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
+              AND rdSearch.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
               AND (
                   LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR (rdSearch.user.id <> :userId AND LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
@@ -78,8 +78,8 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             JOIN r.roomDetails rd
             JOIN r.roomDetails rdSearch
             WHERE rd.user.id = :userId
-              AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
-              AND rdSearch.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+              AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
+              AND rdSearch.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
               AND (
                   LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR (rdSearch.user.id <> :userId AND LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
@@ -101,6 +101,46 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
           AND (r.lastMessageId IS NULL OR r.lastMessageId < :messageId)
     """)
     int updateLastMessageIdIfNewer(@Param("roomId") Long roomId, @Param("messageId") Long messageId);
+
+    // Lọc danh sách phòng chat toàn hệ thống cho Admin (theo từ khóa, loại phòng, trạng thái khóa, số lượng thành viên)
+    @Query(
+        value = """
+            SELECT r FROM Room r
+            WHERE (:keyword IS NULL OR :keyword = '' OR LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
+              AND (:type IS NULL OR r.type = :type)
+              AND (:isLocked IS NULL OR r.isLocked = :isLocked)
+              AND (:minMembers IS NULL OR (
+                  SELECT COUNT(rd1) FROM RoomDetail rd1
+                  WHERE rd1.room.id = r.id AND rd1.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
+              ) >= :minMembers)
+              AND (:maxMembers IS NULL OR (
+                  SELECT COUNT(rd2) FROM RoomDetail rd2
+                  WHERE rd2.room.id = r.id AND rd2.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
+              ) <= :maxMembers)
+        """,
+        countQuery = """
+            SELECT COUNT(r) FROM Room r
+            WHERE (:keyword IS NULL OR :keyword = '' OR LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
+              AND (:type IS NULL OR r.type = :type)
+              AND (:isLocked IS NULL OR r.isLocked = :isLocked)
+              AND (:minMembers IS NULL OR (
+                  SELECT COUNT(rd1) FROM RoomDetail rd1
+                  WHERE rd1.room.id = r.id AND rd1.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
+              ) >= :minMembers)
+              AND (:maxMembers IS NULL OR (
+                  SELECT COUNT(rd2) FROM RoomDetail rd2
+                  WHERE rd2.room.id = r.id AND rd2.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
+              ) <= :maxMembers)
+        """
+    )
+    Page<Room> adminFilterRooms(
+            @Param("keyword") String keyword,
+            @Param("type") RoomTypeEnum type,
+            @Param("isLocked") Boolean isLocked,
+            @Param("minMembers") Long minMembers,
+            @Param("maxMembers") Long maxMembers,
+            Pageable pageable
+    );
 
     // Đếm tổng số phòng theo loại (phục vụ thống kê Dashboard)
     long countByType(RoomTypeEnum type);

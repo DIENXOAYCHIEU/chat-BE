@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.core.entities;
 
-import com.dienxoaychieu.chat.common.enums.ModerationActionEnum;
-import com.dienxoaychieu.chat.common.enums.ModerationStatusEnum;
-import com.dienxoaychieu.chat.common.enums.ModerationTargetTypeEnum;
-import com.dienxoaychieu.chat.common.enums.ViolationCategoryEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationActionEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationTargetTypeEnum;
+import com.dienxoaychieu.chat.core.enums.ViolationCategoryEnum;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -74,6 +74,13 @@ public class ModerationAlert {
 
     @Column(name = "admin_note", length = 500)
     private String adminNote;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_by_user_id")
+    private User reportedBy;
+
+    @Column(name = "report_reason", length = 500)
+    private String reportReason;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewed_by_admin_id")

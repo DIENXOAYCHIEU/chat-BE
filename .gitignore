@@ -8,7 +8,6 @@
 *.key
 *.crt
 
-
 # ==========================================
 # 3. JAVA / SPRING BOOT (backend/core-spring/)
 # ==========================================
@@ -17,6 +16,14 @@ backend/core-spring/target/
 !.mvn/wrapper/maven-wrapper.jar
 .mvn/timing.properties
 .mvn/jvm.config
+
+# File cấu hình Spring Boot chứa mật khẩu / API key cục bộ
+application.properties
+application-*.properties
+application.yml
+application-*.yml
+!application*.example.properties
+!application*.example.yml
 
 # Gradle (dự phòng)
 .gradle/

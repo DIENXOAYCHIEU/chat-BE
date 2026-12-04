@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+// Chuyển đổi thực thể User và RegisterRequest sang DTO/entity
 @Component
 @RequiredArgsConstructor
 public class UserMapper {

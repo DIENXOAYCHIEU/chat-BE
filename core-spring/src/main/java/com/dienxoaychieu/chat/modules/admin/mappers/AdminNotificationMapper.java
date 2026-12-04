@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.admin.mappers;
 
-import com.dienxoaychieu.chat.common.constants.AppConstants;
-import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.core.constants.AppConstants;
+import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.modules.admin.dtos.notification.AdminNotificationBroadcastResponse;
@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+// Chuyển đổi thông báo quản trị sang DTO phản hồi và thống kê phát sóng
 @Component
 @RequiredArgsConstructor
 public class AdminNotificationMapper {

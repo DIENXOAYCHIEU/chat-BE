@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.core.repositories;
 
+import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Message;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -35,7 +36,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             LEFT JOIN FETCH m.sender
             WHERE m.room.id = :roomId
               AND m.isDeleted = false
-              AND m.type <> com.dienxoaychieu.chat.common.enums.MessageTypeEnum.SYSTEM
+              AND m.type <> com.dienxoaychieu.chat.core.enums.MessageTypeEnum.SYSTEM
               AND LOWER(m.content) LIKE LOWER(CONCAT('%', :keyword, '%'))
             ORDER BY m.id DESC
         """,
@@ -43,7 +44,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             SELECT COUNT(m) FROM Message m
             WHERE m.room.id = :roomId
               AND m.isDeleted = false
-              AND m.type <> com.dienxoaychieu.chat.common.enums.MessageTypeEnum.SYSTEM
+              AND m.type <> com.dienxoaychieu.chat.core.enums.MessageTypeEnum.SYSTEM
               AND LOWER(m.content) LIKE LOWER(CONCAT('%', :keyword, '%'))
         """
     )
@@ -53,9 +54,56 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             Pageable pageable
     );
 
+    // Lọc danh sách tệp đính kèm trong phòng theo loại (IMAGE, VIDEO, AUDIO, FILE)
+    @Query(
+        value = """
+            SELECT m FROM Message m
+            LEFT JOIN FETCH m.sender
+            WHERE m.room.id = :roomId
+              AND m.isDeleted = false
+              AND m.type IN :types
+              AND m.fileUrl IS NOT NULL
+            ORDER BY m.id DESC
+        """,
+        countQuery = """
+            SELECT COUNT(m) FROM Message m
+            WHERE m.room.id = :roomId
+              AND m.isDeleted = false
+              AND m.type IN :types
+              AND m.fileUrl IS NOT NULL
+        """
+    )
+    Page<Message> findAttachmentsByRoomAndTypes(
+            @Param("roomId") Long roomId,
+            @Param("types") Collection<MessageTypeEnum> types,
+            Pageable pageable
+    );
+
+    // Lọc danh sách tin nhắn chứa liên kết (http/https) trong phòng
+    @Query(
+        value = """
+            SELECT m FROM Message m
+            LEFT JOIN FETCH m.sender
+            WHERE m.room.id = :roomId
+              AND m.isDeleted = false
+              AND m.type = com.dienxoaychieu.chat.core.enums.MessageTypeEnum.TEXT
+              AND (LOWER(m.content) LIKE '%http://%' OR LOWER(m.content) LIKE '%https://%')
+            ORDER BY m.id DESC
+        """,
+        countQuery = """
+            SELECT COUNT(m) FROM Message m
+            WHERE m.room.id = :roomId
+              AND m.isDeleted = false
+              AND m.type = com.dienxoaychieu.chat.core.enums.MessageTypeEnum.TEXT
+              AND (LOWER(m.content) LIKE '%http://%' OR LOWER(m.content) LIKE '%https://%')
+        """
+    )
+    Page<Message> findLinkMessagesByRoom(@Param("roomId") Long roomId, Pageable pageable);
+
     @Query("""
         SELECT COUNT(m) FROM Message m
         WHERE m.room.id = :roomId
+          AND m.isDeleted = false
           AND m.id > :lastReadMessageId
           AND (m.sender IS NULL OR m.sender.id <> :userId)
     """)
@@ -68,6 +116,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Query("""
         SELECT COUNT(m) FROM Message m
         WHERE m.room.id = :roomId
+          AND m.isDeleted = false
           AND (m.sender IS NULL OR m.sender.id <> :userId)
     """)
     long countAllUnreadMessages(
@@ -80,7 +129,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
         FROM Message m
         JOIN RoomDetail rd ON rd.room.id = m.room.id AND rd.user.id = :userId
         WHERE m.room.id IN :roomIds
-          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+          AND m.isDeleted = false
+          AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
           AND (m.sender IS NULL OR m.sender.id <> :userId)
           AND (rd.lastReadMessageId IS NULL OR m.id > rd.lastReadMessageId)
         GROUP BY m.room.id
@@ -108,7 +158,19 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     long countBySenderId(Long senderId);
 
+    long countByRoomId(Long roomId);
+
     long countByCreatedAtAfter(LocalDateTime startOfDay);
+
+    // Thống kê số lượng và tổng dung lượng tệp đính kèm theo từng loại tin nhắn
+    @Query("""
+        SELECT m.type, COUNT(m), COALESCE(SUM(m.fileSize), 0)
+        FROM Message m
+        WHERE m.isDeleted = false
+          AND m.fileUrl IS NOT NULL
+        GROUP BY m.type
+    """)
+    List<Object[]> aggregateStorageStatsByType();
 
     @Query(
         value = "SELECT DATE(created_at) AS statDate, COUNT(*) AS total FROM messages WHERE created_at BETWEEN :start AND :end GROUP BY DATE(created_at)",

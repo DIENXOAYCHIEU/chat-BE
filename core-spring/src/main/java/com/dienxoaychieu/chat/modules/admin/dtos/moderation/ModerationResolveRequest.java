@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.admin.dtos.moderation;
 
-import com.dienxoaychieu.chat.common.enums.ModerationActionEnum;
-import com.dienxoaychieu.chat.common.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationActionEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationStatusEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;

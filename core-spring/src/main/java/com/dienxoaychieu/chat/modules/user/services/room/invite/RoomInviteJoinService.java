@@ -1,22 +1,22 @@
 package com.dienxoaychieu.chat.modules.user.services.room.invite;
 
-import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.common.interfaces.ICreate;
+import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.RoomInvite;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomInviteRepository;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomInviteJoinResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteJoinResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
-import com.dienxoaychieu.chat.modules.user.interfaces.IQueryRoomInvite;
-import com.dienxoaychieu.chat.modules.user.services.room.helper.RoomMemberManagementHelper;
-import com.dienxoaychieu.chat.modules.user.services.room.helper.RoomNotificationHelper;
-import com.dienxoaychieu.chat.modules.user.services.room.helper.RoomResponseHelper;
+import com.dienxoaychieu.chat.modules.user.services.room.invite.RoomInviteQueryService;
+import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.room.RoomNotificationHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.room.RoomResponseHelper;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -24,14 +24,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Xử lý tham gia nhóm qua link mời (vào thẳng hoặc vào hàng đợi duyệt)
 @Service("roomInviteJoinService")
 @RequiredArgsConstructor
 public class RoomInviteJoinService implements ICreate<RoomInviteJoinResponse, String> {
 
     private final RoomInviteRepository roomInviteRepository;
     private final RoomDetailRepository roomDetailRepository;
-    private final IQueryRoomInvite roomInviteQueryService;
-    private final IBaseUserService baseUserService;
+    private final RoomInviteQueryService roomInviteQueryService;
+    private final BaseUserService baseUserService;
     private final RoomMemberManagementHelper memberManagementHelper;
     private final RoomNotificationHelper roomNotificationHelper;
     private final RoomResponseHelper roomResponseHelper;

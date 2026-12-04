@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.admin.mappers;
 
-import com.dienxoaychieu.chat.common.constants.AppConstants;
+import com.dienxoaychieu.chat.core.constants.AppConstants;
 import com.dienxoaychieu.chat.core.entities.BannedWord;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.ModerationAlert;
@@ -18,6 +18,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
+// Chuyển đổi cảnh báo vi phạm, tin nhắn kiểm duyệt và từ khóa cấm sang DTO
 @Component
 @RequiredArgsConstructor
 public class AdminModerationMapper {
@@ -46,6 +47,12 @@ public class AdminModerationMapper {
         User reviewer = alert.getReviewedByAdmin();
         if (reviewer != null) {
             response.setReviewedByAdminId(reviewer.getId());
+        }
+
+        User reporter = alert.getReportedBy();
+        if (reporter != null) {
+            response.setReportedByUserId(reporter.getId());
+            response.setReportedByUsername(reporter.getUsername());
         }
 
         return response;

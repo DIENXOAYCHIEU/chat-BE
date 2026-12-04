@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.security;
 
-import com.dienxoaychieu.chat.common.enums.RoleEnum;
+import com.dienxoaychieu.chat.core.enums.RoleEnum;
 import com.dienxoaychieu.chat.core.entities.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -29,24 +29,34 @@ public class JwtService {
         this.refreshExpiration = refreshExpiration;
     }
 
+    // Tạo Access Token chứa userId, username, email và vai trò
     public String generateToken(User user) {
-        return generateToken(user.getUsername(), user.getEmail(), user.getRole());
+        return generateToken(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
 
     public String generateToken(String username, String email, RoleEnum role) {
+        return generateToken(null, username, email, role);
+    }
+
+    public String generateToken(Long userId, String username, String email, RoleEnum role) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expiration.toMillis());
 
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(username)
                 .claim("email", email)
                 .claim("role", role.name())
                 .issuedAt(now)
-                .expiration(expiry)
-                .signWith(secretKey)
-                .compact();
+                .expiration(expiry);
+
+        if (userId != null) {
+            builder.claim("userId", userId);
+        }
+
+        return builder.signWith(secretKey).compact();
     }
 
+    // Tạo Refresh Token cho phiên đăng nhập
     public String generateRefreshToken(User user) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + refreshExpiration.toMillis());
@@ -57,6 +67,10 @@ public class JwtService {
                 .expiration(expiry)
                 .signWith(secretKey)
                 .compact();
+    }
+
+    public Duration getExpiration() {
+        return expiration;
     }
 
     public Duration getRefreshExpiration() {
@@ -73,6 +87,15 @@ public class JwtService {
 
     public String extractUsername(String token) {
         return extractAllClaims(token).getSubject();
+    }
+
+    public Long extractUserId(String token) {
+        Number userId = extractAllClaims(token).get("userId", Number.class);
+        return userId != null ? userId.longValue() : null;
+    }
+
+    public Date extractIssuedAt(String token) {
+        return extractAllClaims(token).getIssuedAt();
     }
 
     public String extractEmail(String token) {

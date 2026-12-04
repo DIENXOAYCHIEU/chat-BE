@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.converters;
 
-import com.dienxoaychieu.chat.common.enums.ViolationCategoryEnum;
+import com.dienxoaychieu.chat.core.enums.ViolationCategoryEnum;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)

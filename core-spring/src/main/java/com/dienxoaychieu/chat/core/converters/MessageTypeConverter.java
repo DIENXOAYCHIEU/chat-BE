@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.converters;
 
-import com.dienxoaychieu.chat.common.enums.MessageTypeEnum;
+import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
 import jakarta.persistence.Converter;
 
 @Converter(autoApply = true)

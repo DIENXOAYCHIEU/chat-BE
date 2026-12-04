@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.admin.dtos.moderation;
 
-import com.dienxoaychieu.chat.common.enums.MessageTypeEnum;
+import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

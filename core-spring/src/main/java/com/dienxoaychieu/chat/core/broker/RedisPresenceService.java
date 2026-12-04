@@ -12,7 +12,13 @@ import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import com.dienxoaychieu.chat.core.realtime.RealtimePayload;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -107,9 +113,81 @@ public class RedisPresenceService implements MessageListener {
         }
     }
 
+    public record PresenceSnapshot(boolean online, LocalDateTime lastSeen) {}
+
     public boolean isOnline(String username) {
-        Boolean member = stringRedisTemplate.opsForSet().isMember(BrokerConstants.ONLINE_USERS_KEY, username);
-        return Boolean.TRUE.equals(member);
+        if (username == null || username.isBlank()) {
+            return false;
+        }
+        try {
+            Boolean member = stringRedisTemplate.opsForSet().isMember(BrokerConstants.ONLINE_USERS_KEY, username);
+            return Boolean.TRUE.equals(member);
+        } catch (Exception ex) {
+            log.debug("Không thể đọc trạng thái online từ Redis cho {}: {}", username, ex.getMessage());
+            return false;
+        }
+    }
+
+    // Lấy mốc thời gian hoạt động cuối cùng từ Redis presence:last_seen:<username>
+    public LocalDateTime getLastSeen(String username) {
+        if (username == null || username.isBlank()) {
+            return null;
+        }
+        try {
+            String raw = stringRedisTemplate.opsForValue().get(BrokerConstants.LAST_SEEN_KEY_PREFIX + username);
+            return parseDateTime(raw);
+        } catch (Exception ex) {
+            log.debug("Không thể đọc last_seen từ Redis cho {}: {}", username, ex.getMessage());
+            return null;
+        }
+    }
+
+    // Lấy trạng thái online và lastSeen hàng loạt từ Redis theo danh sách username
+    public Map<String, PresenceSnapshot> getPresenceMap(Collection<String> usernames) {
+        if (usernames == null || usernames.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<String> validUsernames = usernames.stream()
+                .filter(Objects::nonNull)
+                .filter(name -> !name.isBlank())
+                .distinct()
+                .toList();
+        if (validUsernames.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        try {
+            Set<String> onlineUsers = stringRedisTemplate.opsForSet().members(BrokerConstants.ONLINE_USERS_KEY);
+            List<String> keys = validUsernames.stream()
+                    .map(name -> BrokerConstants.LAST_SEEN_KEY_PREFIX + name)
+                    .toList();
+            List<String> lastSeenValues = stringRedisTemplate.opsForValue().multiGet(keys);
+
+            Map<String, PresenceSnapshot> result = new HashMap<>(validUsernames.size());
+            for (int i = 0; i < validUsernames.size(); i++) {
+                String username = validUsernames.get(i);
+                boolean online = onlineUsers != null && onlineUsers.contains(username);
+                String rawLastSeen = (lastSeenValues != null && i < lastSeenValues.size())
+                        ? lastSeenValues.get(i)
+                        : null;
+                result.put(username, new PresenceSnapshot(online, parseDateTime(rawLastSeen)));
+            }
+            return result;
+        } catch (Exception ex) {
+            log.warn("Không thể đọc trạng thái presence hàng loạt từ Redis: {}", ex.getMessage());
+            return Collections.emptyMap();
+        }
+    }
+
+    private LocalDateTime parseDateTime(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDateTime.parse(raw.trim());
+        } catch (Exception ex) {
+            return null;
+        }
     }
 
     public void syncRoomMembers(Long roomId) {

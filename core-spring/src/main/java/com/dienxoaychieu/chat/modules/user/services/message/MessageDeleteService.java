@@ -1,18 +1,18 @@
 package com.dienxoaychieu.chat.modules.user.services.message;
 
-import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.common.interfaces.IDelete;
+import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.core.interfaces.IDelete;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
-import com.dienxoaychieu.chat.core.interfaces.IBaseMessageService;
-import com.dienxoaychieu.chat.core.interfaces.IBaseRoomService;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.message.BaseMessageService;
+import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.MessageMapper;
-import com.dienxoaychieu.chat.modules.user.services.message.helper.MessageRealtimeHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.message.MessageRealtimeHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,15 +20,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
+// Thu hồi (xóa mềm) tin nhắn và đồng bộ realtime tới phòng chat
 @Service("messageDeleteService")
 @RequiredArgsConstructor
 public class MessageDeleteService implements IDelete<MessageResponse, Long> {
 
     private static final long RECALL_TIME_LIMIT_MINUTES = 15; // Giới hạn 15 phút
 
-    private final IBaseMessageService baseMessageService;
-    private final IBaseRoomService baseRoomService;
-    private final IBaseUserService baseUserService;
+    private final BaseMessageService baseMessageService;
+    private final BaseRoomService baseRoomService;
+    private final BaseUserService baseUserService;
     private final MessageMapper messageMapper;
     private final MessageRealtimeHelper messageRealtimeHelper;
 

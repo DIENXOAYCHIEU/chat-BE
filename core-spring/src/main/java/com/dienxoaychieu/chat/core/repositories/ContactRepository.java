@@ -113,6 +113,21 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
         @Param("targetId") Long targetId
     );
 
+    // Kiểm tra hai người dùng có đang chặn nhau một hoặc hai chiều hay không
+    @Query("""
+        SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END
+        FROM Contact c
+        WHERE c.isBlocked = true
+          AND (
+              (c.owner.id = :userId1 AND c.contactUser.id = :userId2)
+              OR (c.owner.id = :userId2 AND c.contactUser.id = :userId1)
+          )
+    """)
+    boolean existsBlockedBetween(
+        @Param("userId1") Long userId1,
+        @Param("userId2") Long userId2
+    );
+
     // Tìm kiếm danh bạ theo tên, username hoặc email
     @Query(
         value = """

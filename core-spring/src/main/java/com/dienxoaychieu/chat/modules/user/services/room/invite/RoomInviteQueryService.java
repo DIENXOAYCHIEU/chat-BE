@@ -1,46 +1,43 @@
 package com.dienxoaychieu.chat.modules.user.services.room.invite;
 
-import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
-import com.dienxoaychieu.chat.common.interfaces.IValidate;
+import com.dienxoaychieu.chat.modules.user.validators.RoomLockValidator;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.RoomInvite;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.core.interfaces.IBaseRoomService;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomInviteRepository;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomInvitePreviewResponse;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomInviteResponse;
-import com.dienxoaychieu.chat.modules.user.interfaces.IQueryRoomInvite;
+import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInvitePreviewResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomInviteMapper;
-import com.dienxoaychieu.chat.modules.user.services.room.helper.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Xem trước thông tin nhóm từ mã mời và liệt kê link mời còn hiệu lực
 @Service("roomInviteQueryService")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class RoomInviteQueryService implements IQueryRoomInvite {
+public class RoomInviteQueryService {
 
     private final RoomInviteRepository roomInviteRepository;
     private final RoomDetailRepository roomDetailRepository;
-    private final IBaseRoomService baseRoomService;
-    private final IBaseUserService baseUserService;
+    private final BaseRoomService baseRoomService;
+    private final BaseUserService baseUserService;
     private final RoomMemberManagementHelper memberManagementHelper;
     private final RoomInviteMapper roomInviteMapper;
-
-    @Qualifier("roomLockValidator")
-    private final IValidate<Room> roomLockValidator;
+    private final RoomLockValidator roomLockValidator;
 
     // Tìm thực thể RoomInvite theo mã code và xác thực link vẫn còn hiệu lực cho phòng nhóm
-    @Override
     public RoomInvite findValidGroupInviteByCode(String code) {
         if (code == null || code.isBlank()) {
             throw new BadRequestException("Mã mời không được để trống.");
@@ -63,7 +60,6 @@ public class RoomInviteQueryService implements IQueryRoomInvite {
     }
 
     // Lấy toàn bộ danh sách link mời của phòng (chỉ dành cho ADMIN phòng)
-    @Override
     public List<RoomInviteResponse> getRoomInvites(Long roomId) {
         User currentUser = baseUserService.getCurrentUser();
         Room room = baseRoomService.findEntityById(roomId);
@@ -78,7 +74,6 @@ public class RoomInviteQueryService implements IQueryRoomInvite {
     }
 
     // Xem trước thông tin phòng và trạng thái tham gia của người dùng hiện tại từ mã mời
-    @Override
     public RoomInvitePreviewResponse previewInviteByCode(String code) {
         User currentUser = baseUserService.getCurrentUser();
         RoomInvite invite = findValidGroupInviteByCode(code);

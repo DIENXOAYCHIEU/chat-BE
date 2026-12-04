@@ -1,7 +1,8 @@
 package com.dienxoaychieu.chat.modules.user.dtos.message;
 
-import com.dienxoaychieu.chat.common.enums.MessageTypeEnum;
+import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,4 +22,5 @@ public class MessageCreateRequest {
     private String content;
     private MultipartFile fileUrl;
     private Long replyToId;
+    private List<Long> mentionedUserIds;
 }

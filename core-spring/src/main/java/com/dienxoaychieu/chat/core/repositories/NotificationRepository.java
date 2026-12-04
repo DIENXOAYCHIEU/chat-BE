@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.core.repositories;
 
-import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
-import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
-import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -194,7 +194,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query(
         value = """
             SELECT n FROM Notification n
-            WHERE n.type = com.dienxoaychieu.chat.common.enums.NotificationTypeEnum.SYSTEM
+            WHERE n.type = com.dienxoaychieu.chat.core.enums.NotificationTypeEnum.SYSTEM
               AND (:keyword IS NULL OR :keyword = ''
                    OR LOWER(n.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
                    OR LOWER(n.content) LIKE LOWER(CONCAT('%', :keyword, '%')))
@@ -202,7 +202,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         """,
         countQuery = """
             SELECT COUNT(n) FROM Notification n
-            WHERE n.type = com.dienxoaychieu.chat.common.enums.NotificationTypeEnum.SYSTEM
+            WHERE n.type = com.dienxoaychieu.chat.core.enums.NotificationTypeEnum.SYSTEM
               AND (:keyword IS NULL OR :keyword = ''
                    OR LOWER(n.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
                    OR LOWER(n.content) LIKE LOWER(CONCAT('%', :keyword, '%')))

@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.user.services.room.member;
 
-import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
-import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationRespondRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
 import com.dienxoaychieu.chat.core.entities.Notification;
@@ -11,26 +11,27 @@ import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.modules.user.interfaces.IQueryRoom;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.services.room.RoomQueryService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.core.interfaces.IUpdate;
 import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
-import com.dienxoaychieu.chat.modules.user.services.room.helper.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Xử lý chấp nhận hoặc từ chối lời mời trực tiếp vào nhóm
 @Service("roomUpdateMemberService")
 @RequiredArgsConstructor
 public class RoomUpdateMemberService implements IUpdate<NotificationResponse, NotificationRespondRequest> {
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;
-    private final IQueryRoom roomQueryService;
-    private final IBaseUserService userQueryService;
+    private final RoomQueryService roomQueryService;
+    private final BaseUserService userQueryService;
     private final NotificationMapper notificationMapper;
     private final RoomMemberManagementHelper memberManagementHelper;
 

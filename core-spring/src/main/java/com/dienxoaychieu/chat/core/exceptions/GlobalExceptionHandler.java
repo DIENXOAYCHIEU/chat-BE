@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.exceptions;
 
-import com.dienxoaychieu.chat.common.dtos.ErrorResponse;
+import com.dienxoaychieu.chat.core.dtos.ErrorResponse;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
         ErrorResponse response = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
-                "Kích thước tệp tải lên vượt quá giới hạn tối đa 5MB"
+                "Kích thước tệp tải lên vượt quá giới hạn tối đa 25MB"
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }

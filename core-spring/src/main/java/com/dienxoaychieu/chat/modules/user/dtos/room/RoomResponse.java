@@ -1,7 +1,8 @@
 package com.dienxoaychieu.chat.modules.user.dtos.room;
 
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomMemberResponse;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,8 @@ public class RoomResponse {
     private Long unreadCount;
     private Boolean isMuted;
     private LocalDateTime mutedUntil;
+    private Boolean notificationsMuted;
+    private LocalDateTime notificationsMutedUntil;
     private Boolean isLocked;
     private String lockReason;
     private Boolean requireApproval;

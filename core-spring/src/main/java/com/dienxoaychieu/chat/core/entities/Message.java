@@ -1,8 +1,11 @@
 package com.dienxoaychieu.chat.core.entities;
 
-import com.dienxoaychieu.chat.common.enums.MessageTypeEnum;
+import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
+import com.dienxoaychieu.chat.core.converters.LongListConverter;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -46,9 +49,34 @@ public class Message {
     @Column(name = "file_url", length = 500)
     private String fileUrl;
 
+    @Column(name = "file_name", length = 255)
+    private String fileName;
+
+    @Column(name = "file_size")
+    private Long fileSize;
+
+    @Column(name = "mime_type", length = 120)
+    private String mimeType;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reply_to_id")
     private Message replyTo;
+
+    @Convert(converter = LongListConverter.class)
+    @Column(name = "mentioned_user_ids", length = 1000)
+    @Builder.Default
+    private List<Long> mentionedUserIds = new ArrayList<>();
+
+    @Builder.Default
+    @Column(name = "is_edited", nullable = false)
+    private boolean isEdited = false;
+
+    @Column(name = "edited_at")
+    private LocalDateTime editedAt;
+
+    @Builder.Default
+    @Column(name = "is_forwarded", nullable = false)
+    private boolean isForwarded = false;
 
     @Builder.Default
     @Column(name = "is_deleted", nullable = false)

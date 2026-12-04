@@ -10,6 +10,8 @@ public record StorageStatResponse(
         long imageSizeBytes,
         long videoCount,
         long videoSizeBytes,
+        long audioCount,
+        long audioSizeBytes,
         long documentCount,
         long documentSizeBytes
 ) {}

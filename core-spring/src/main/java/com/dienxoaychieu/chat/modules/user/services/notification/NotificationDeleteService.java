@@ -1,26 +1,27 @@
 package com.dienxoaychieu.chat.modules.user.services.notification;
 
-import com.dienxoaychieu.chat.common.interfaces.IDelete;
+import com.dienxoaychieu.chat.core.interfaces.IDelete;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
-import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationRealtimeHelper;
-import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationStateHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.notification.NotificationRealtimeHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.notification.NotificationStateHelper;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Xóa một thông báo khỏi hộp thư cá nhân của người dùng
 @Service("notificationDeleteService")
 @RequiredArgsConstructor
 public class NotificationDeleteService implements IDelete<Void, Long> {
 
     private final NotificationRecipientRepository recipientRepository;
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final NotificationStateHelper stateHelper;
     private final NotificationMapper notificationMapper;
     private final NotificationRealtimeHelper realtimeHelper;

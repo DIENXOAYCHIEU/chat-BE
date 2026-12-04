@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.admin.services.user;
 
-import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.common.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationStatusEnum;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.MessageRepository;
 import com.dienxoaychieu.chat.core.repositories.ModerationAlertRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
@@ -11,7 +11,6 @@ import com.dienxoaychieu.chat.core.repositories.UserRepository;
 import com.dienxoaychieu.chat.modules.admin.dtos.user.AdminUserDetailResponse;
 import com.dienxoaychieu.chat.modules.admin.dtos.user.AdminUserFilterRequest;
 import com.dienxoaychieu.chat.modules.admin.dtos.user.AdminUserResponse;
-import com.dienxoaychieu.chat.modules.admin.interfaces.IQueryAdminUser;
 import com.dienxoaychieu.chat.modules.admin.mappers.AdminUserMapper;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -22,13 +21,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Truy vấn danh sách lọc và thông tin chi tiết người dùng cho Admin
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class AdminUserQueryService implements IQueryAdminUser {
+public class AdminUserQueryService {
 
     private final UserRepository userRepository;
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final RoomDetailRepository roomDetailRepository;
     private final MessageRepository messageRepository;
     private final ModerationAlertRepository moderationAlertRepository;
@@ -44,7 +44,6 @@ public class AdminUserQueryService implements IQueryAdminUser {
     );
 
     // Lọc danh sách người dùng cho Admin theo từ khóa, vai trò, trạng thái xác thực, khóa và xóa mềm
-    @Override
     public Page<AdminUserResponse> getUsers(AdminUserFilterRequest filter, Pageable pageable) {
         Pageable nativePageable = mapToNativePageable(pageable);
         String roleStr = (filter != null && filter.role() != null) ? filter.role().name() : null;
@@ -60,7 +59,6 @@ public class AdminUserQueryService implements IQueryAdminUser {
     }
 
     // Lấy thông tin chi tiết một người dùng (kèm tổng số phòng tham gia, tin nhắn đã gửi và số lần vi phạm)
-    @Override
     public AdminUserDetailResponse getUserDetail(Long userId) {
         User user = baseUserService.findRawById(userId);
 

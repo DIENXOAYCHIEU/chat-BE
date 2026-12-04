@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.entities;
 
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;

@@ -1,27 +1,24 @@
 package com.dienxoaychieu.chat.core.broker.handlers;
 
 import com.dienxoaychieu.chat.core.broker.BrokerConstants;
+import com.dienxoaychieu.chat.core.broker.InboundBrokerEvent;
 import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
-import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.interfaces.IInboundEventHandler;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
 
+// Cập nhật trạng thái trực tuyến (presence) khi nhận sự kiện PING từ gateway
 @Component
 @RequiredArgsConstructor
-public class InboundPingHandler implements IInboundEventHandler {
+public class InboundPingHandler {
 
     private final RedisPresenceService redisPresenceService;
 
-    @Override
-    public Set<String> supportedEvents() {
-        return Set.of(BrokerConstants.EVENT_PING);
-    }
-
-    @Override
-    public void handle(User user, Long roomId, String event, JsonNode data) {
-        redisPresenceService.touchPresence(user.getUsername());
+    @EventListener
+    public void handle(InboundBrokerEvent brokerEvent) {
+        if (!BrokerConstants.EVENT_PING.equals(brokerEvent.event())) {
+            return;
+        }
+        redisPresenceService.touchPresence(brokerEvent.user().getUsername());
     }
 }

@@ -1,27 +1,28 @@
 package com.dienxoaychieu.chat.modules.user.services.notification;
 
-import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
+import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.core.interfaces.IUpdate;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
-import com.dienxoaychieu.chat.modules.user.services.notification.helper.NotificationRealtimeHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.notification.NotificationRealtimeHelper;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Đánh dấu đã đọc toàn bộ thông báo của người dùng hiện tại
 @Service("notificationMarkAllReadService")
 @RequiredArgsConstructor
 public class NotificationMarkAllReadService implements IUpdate<Void, Void> {
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final NotificationRealtimeHelper realtimeHelper;
 
     // Đánh dấu tất cả thông báo (cá nhân & toàn cục) của người dùng hiện tại là đã đọc

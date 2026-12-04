@@ -8,6 +8,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
+// Chuyển đổi thực thể Contact sang ContactResponse DTO
 @Component
 @RequiredArgsConstructor
 public class ContactMapper {

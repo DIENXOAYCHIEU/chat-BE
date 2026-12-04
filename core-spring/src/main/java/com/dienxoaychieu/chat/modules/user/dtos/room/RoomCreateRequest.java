@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.user.dtos.room;
 
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 

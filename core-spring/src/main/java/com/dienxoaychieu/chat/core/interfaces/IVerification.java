@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.interfaces;
 
-import com.dienxoaychieu.chat.common.enums.VerificationTypeEnum;
+import com.dienxoaychieu.chat.core.enums.VerificationTypeEnum;
 import com.dienxoaychieu.chat.core.entities.User;
 
 public interface IVerification {

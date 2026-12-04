@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.core.entities;
 
-import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -61,14 +61,30 @@ public class RoomDetail {
     @Column(name = "muted_until")
     private LocalDateTime mutedUntil;
 
+    @Builder.Default
+    @Column(name = "notifications_muted", nullable = false)
+    private boolean notificationsMuted = false;
+
+    @Column(name = "notifications_muted_until")
+    private LocalDateTime notificationsMutedUntil;
+
     @CreatedDate
     @Column(name = "joined_at", nullable = false, updatable = false)
     private LocalDateTime joinedAt;
 
+    // Kiểm tra thành viên có đang bị ADMIN phòng khóa quyền nhắn tin hay không
     public boolean isChatLocked() {
         if (!this.isMuted) {
             return false;
         }
         return this.mutedUntil == null || LocalDateTime.now().isBefore(this.mutedUntil);
+    }
+
+    // Kiểm tra người dùng có đang tự tắt thông báo cho phòng này hay không
+    public boolean isNotificationsSilenced() {
+        if (!this.notificationsMuted) {
+            return false;
+        }
+        return this.notificationsMutedUntil == null || LocalDateTime.now().isBefore(this.notificationsMutedUntil);
     }
 }

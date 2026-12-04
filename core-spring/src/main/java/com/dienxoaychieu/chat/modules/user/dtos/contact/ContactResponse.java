@@ -20,6 +20,7 @@ public class ContactResponse {
     private String name;
     private String email;
     private LocalDateTime lastActiveAt;
+    private boolean isOnline;
     private String avatar;
     private boolean isFriend;
     private boolean isFavorite;

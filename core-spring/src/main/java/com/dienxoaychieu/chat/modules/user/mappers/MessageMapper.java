@@ -1,15 +1,18 @@
 package com.dienxoaychieu.chat.modules.user.mappers;
 
-import com.dienxoaychieu.chat.common.constants.AppConstants;
+import com.dienxoaychieu.chat.core.constants.AppConstants;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageCreateRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
+import java.util.Collections;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
+// Chuyển đổi thực thể Message và request sang DTO/entity tương ứng
 @Component
 @RequiredArgsConstructor
 public class MessageMapper {
@@ -58,9 +61,22 @@ public class MessageMapper {
             );
         }
 
+        response.setIsEdited(message.isEdited());
+        response.setEditedAt(message.getEditedAt());
+        response.setIsForwarded(message.isForwarded());
+        response.setMentionedUserIds(
+                message.getMentionedUserIds() != null
+                        ? List.copyOf(message.getMentionedUserIds())
+                        : Collections.emptyList()
+        );
+
         if (message.isDeleted()) {
             response.setContent("Tin nhắn đã bị thu hồi");
             response.setFileUrl(null);
+            response.setFileName(null);
+            response.setFileSize(null);
+            response.setMimeType(null);
+            response.setReactions(Collections.emptyList());
         }
 
         return response;

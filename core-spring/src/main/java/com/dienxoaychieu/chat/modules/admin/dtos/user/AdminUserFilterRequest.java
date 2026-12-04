@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.admin.dtos.user;
 
-import com.dienxoaychieu.chat.common.enums.RoleEnum;
+import com.dienxoaychieu.chat.core.enums.RoleEnum;
 
 public record AdminUserFilterRequest(
         String keyword,

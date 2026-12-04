@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.entities;
 
-import com.dienxoaychieu.chat.common.enums.VerificationTypeEnum;
+import com.dienxoaychieu.chat.core.enums.VerificationTypeEnum;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;

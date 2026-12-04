@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.user.dtos.user;
 
-import com.dienxoaychieu.chat.common.enums.RoleEnum;
+import com.dienxoaychieu.chat.core.enums.RoleEnum;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

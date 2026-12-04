@@ -8,6 +8,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
+// Chuyển đổi thông tin User sang DTO danh sách và chi tiết quản trị
 @Component
 @RequiredArgsConstructor
 public class AdminUserMapper {

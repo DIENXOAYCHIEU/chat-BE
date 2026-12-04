@@ -17,6 +17,12 @@ public class AppProperties {
     /** Cấu hình kênh Redis giữa Spring Boot và Go Realtime Gateway */
     private Realtime realtime = new Realtime();
 
+    /** Cấu hình kiểm duyệt tự động (từ khóa cấm, cảnh cáo, Redis Stream AI) */
+    private Moderation moderation = new Moderation();
+
+    /** Cấu hình lưu trữ tệp (local hoặc object storage như S3/MinIO) */
+    private Storage storage = new Storage();
+
     @Data
     public static class Realtime {
         private Channels channels = new Channels();
@@ -28,6 +34,26 @@ public class AppProperties {
         private String inbound = "chat:inbound";
         private String inboundGroup = "spring-chat-group";
         private String presence = "chat:presence";
+    }
+
+    @Data
+    public static class Moderation {
+        private Stream stream = new Stream();
+        private int autoLockWarningThreshold = 3;
+        private int autoLockDays = 7;
+        private double aiFlagThreshold = 0.7;
+
+        @Data
+        public static class Stream {
+            private String tasks = "moderation:tasks";
+            private String results = "moderation:results";
+            private String group = "spring-moderation-group";
+        }
+    }
+
+    @Data
+    public static class Storage {
+        private String type = "local";
     }
 
     public boolean isProd() {

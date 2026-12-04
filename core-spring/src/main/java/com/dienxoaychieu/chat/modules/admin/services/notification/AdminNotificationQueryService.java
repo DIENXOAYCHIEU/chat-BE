@@ -1,12 +1,11 @@
 package com.dienxoaychieu.chat.modules.admin.services.notification;
 
-import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
 import com.dienxoaychieu.chat.modules.admin.dtos.notification.AdminNotificationBroadcastResponse;
-import com.dienxoaychieu.chat.modules.admin.interfaces.IQueryAdminNotification;
 import com.dienxoaychieu.chat.modules.admin.mappers.AdminNotificationMapper;
 import java.util.List;
 import java.util.Map;
@@ -17,10 +16,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Truy vấn lịch sử thông báo do quản trị viên đã phát hành
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class AdminNotificationQueryService implements IQueryAdminNotification {
+public class AdminNotificationQueryService {
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;
@@ -28,7 +28,6 @@ public class AdminNotificationQueryService implements IQueryAdminNotification {
     private final AdminNotificationMapper adminNotificationMapper;
 
     // Lấy danh sách thông báo Admin đã phát hành kèm thống kê tổng số người nhận và số người đã đọc
-    @Override
     public Page<AdminNotificationBroadcastResponse> getSentBroadcasts(String keyword, Pageable pageable) {
         Page<Notification> page = notificationRepository.findAdminBroadcasts(keyword, pageable);
         if (page.isEmpty()) {

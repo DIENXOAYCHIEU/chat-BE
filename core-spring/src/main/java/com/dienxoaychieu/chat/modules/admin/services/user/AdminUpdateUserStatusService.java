@@ -1,29 +1,34 @@
 package com.dienxoaychieu.chat.modules.admin.services.user;
 
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
-import com.dienxoaychieu.chat.common.interfaces.IValidate;
+import com.dienxoaychieu.chat.modules.admin.validators.AdminTargetUserValidator;
+import com.dienxoaychieu.chat.core.enums.AuditActionEnum;
+import com.dienxoaychieu.chat.core.interfaces.IUpdate;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
+import com.dienxoaychieu.chat.core.services.user.UserSessionControlService;
 import com.dienxoaychieu.chat.modules.admin.dtos.user.AdminUpdateUserStatusRequest;
 import com.dienxoaychieu.chat.modules.admin.dtos.user.AdminUserResponse;
 import com.dienxoaychieu.chat.modules.admin.mappers.AdminUserMapper;
+import com.dienxoaychieu.chat.modules.admin.services.audit.AdminAuditLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Khóa hoặc mở khóa tài khoản người dùng và ghi audit log
 @Service
 @RequiredArgsConstructor
 public class AdminUpdateUserStatusService implements IUpdate<AdminUserResponse, AdminUpdateUserStatusRequest> {
 
     private final UserRepository userRepository;
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final AdminUserMapper adminUserMapper;
+    private final UserSessionControlService userSessionControlService;
+    private final AdminAuditLogService adminAuditLogService;
+    private final AdminTargetUserValidator adminTargetUserValidator;
 
-    @Qualifier("adminTargetUserValidator")
-    private final IValidate<User> adminTargetUserValidator;
-
+    // Khóa hoặc mở khóa tài khoản người dùng; khi khóa sẽ thu hồi phiên và ngắt kết nối realtime ngay lập tức
     @Override
     @Transactional
     public AdminUserResponse update(AdminUpdateUserStatusRequest request) {
@@ -43,6 +48,18 @@ public class AdminUpdateUserStatusService implements IUpdate<AdminUserResponse, 
         }
 
         User saved = userRepository.save(targetUser);
+        if (lock) {
+            userSessionControlService.blacklistAndForceDisconnect(saved, request.getLockReason());
+        }
+
+        adminAuditLogService.record(
+                lock ? AuditActionEnum.LOCK_USER : AuditActionEnum.UNLOCK_USER,
+                "USER",
+                saved.getId(),
+                request.getLockReason(),
+                "username=" + saved.getUsername() + ", lockedUntil=" + request.getLockedUntil()
+        );
+
         return adminUserMapper.toAdminUserResponse(saved);
     }
 }

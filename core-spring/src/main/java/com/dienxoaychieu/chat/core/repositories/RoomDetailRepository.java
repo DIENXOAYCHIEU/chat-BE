@@ -1,8 +1,9 @@
 package com.dienxoaychieu.chat.core.repositories;
 
-import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,7 +29,7 @@ public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
         SELECT rd FROM RoomDetail rd
         JOIN FETCH rd.user
         WHERE rd.room.id = :roomId
-          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+          AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
     """)
     List<RoomDetail> findAllByRoomIdWithUser(@Param("roomId") Long roomId);
 
@@ -65,7 +66,7 @@ public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
         JOIN FETCH rd.user
         WHERE rd.room.id = :roomId
           AND rd.user.id <> :currentUserId
-          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+          AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
     """)
     Optional<RoomDetail> findOtherMemberInPrivateRoom(
             @Param("roomId") Long roomId,
@@ -88,7 +89,7 @@ public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
         SET rd.lastReadMessageId = :lastReadMessageId
         WHERE rd.room.id = :roomId
           AND rd.user.id = :userId
-          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+          AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
           AND (rd.lastReadMessageId IS NULL OR rd.lastReadMessageId < :lastReadMessageId)
     """)
     int updateLastReadMessageIdIfNewer(
@@ -99,4 +100,23 @@ public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
 
     // Đếm tổng số phòng mà người dùng đã tham gia hợp lệ
     long countByUserIdAndStatus(Long userId, MemberStatusEnum status);
+
+    // Lấy toàn bộ thành viên đã duyệt của nhiều phòng trong một truy vấn (tránh N+1 query)
+    @Query("""
+        SELECT rd FROM RoomDetail rd
+        JOIN FETCH rd.user
+        WHERE rd.room.id IN :roomIds
+          AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
+    """)
+    List<RoomDetail> findAllByRoomIdsWithUser(@Param("roomIds") Collection<Long> roomIds);
+
+    // Đếm số lượng thành viên đã duyệt theo lô roomIds (phục vụ quản trị phòng chat)
+    @Query("""
+        SELECT rd.room.id, COUNT(rd.id)
+        FROM RoomDetail rd
+        WHERE rd.room.id IN :roomIds
+          AND rd.status = com.dienxoaychieu.chat.core.enums.MemberStatusEnum.APPROVED
+        GROUP BY rd.room.id
+    """)
+    List<Object[]> countApprovedMembersByRoomIds(@Param("roomIds") Collection<Long> roomIds);
 }

@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.admin.services.dashboard;
 
-import com.dienxoaychieu.chat.common.enums.ModerationStatusEnum;
-import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
+import com.dienxoaychieu.chat.core.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.modules.admin.dtos.dashboard.DashboardOverviewResponse;
 import com.dienxoaychieu.chat.modules.admin.dtos.dashboard.GrowthStatResponse;
 import com.dienxoaychieu.chat.modules.admin.dtos.dashboard.StorageStatResponse;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.modules.admin.interfaces.IQueryAdminDashboard;
 import com.dienxoaychieu.chat.core.repositories.MessageRepository;
 import com.dienxoaychieu.chat.core.repositories.ModerationAlertRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
@@ -23,17 +23,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Tổng hợp số liệu thống kê người dùng, phòng chat, tin nhắn và dung lượng tệp
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class DashboardQueryService implements IQueryAdminDashboard {
+public class DashboardQueryService {
 
     private final UserRepository userRepository;
     private final RoomRepository roomRepository;
     private final MessageRepository messageRepository;
     private final ModerationAlertRepository moderationAlertRepository;
-
-    @Override
     public DashboardOverviewResponse getOverview() {
         LocalDateTime startOfToday = LocalDate.now().atStartOfDay();
         LocalDateTime onlineThreshold = LocalDateTime.now().minusMinutes(5);
@@ -50,8 +49,6 @@ public class DashboardQueryService implements IQueryAdminDashboard {
                 .pendingModerationAlerts(moderationAlertRepository.countByStatus(ModerationStatusEnum.PENDING))
                 .build();
     }
-
-    @Override
     public List<GrowthStatResponse> getGrowthStats(LocalDate fromDate, LocalDate toDate, String groupBy) {
         if (fromDate.isAfter(toDate)) {
             throw new BadRequestException("Ngày bắt đầu không được lớn hơn ngày kết thúc");
@@ -76,17 +73,58 @@ public class DashboardQueryService implements IQueryAdminDashboard {
         return result;
     }
 
-    @Override
+    // Thống kê tổng số lượng và dung lượng lưu trữ thực tế theo từng loại tệp đính kèm
     public StorageStatResponse getStorageStats() {
+        long imageCount = 0L;
+        long imageSize = 0L;
+        long videoCount = 0L;
+        long videoSize = 0L;
+        long audioCount = 0L;
+        long audioSize = 0L;
+        long documentCount = 0L;
+        long documentSize = 0L;
+
+        for (Object[] row : messageRepository.aggregateStorageStatsByType()) {
+            MessageTypeEnum type = (MessageTypeEnum) row[0];
+            long count = ((Number) row[1]).longValue();
+            long bytes = ((Number) row[2]).longValue();
+
+            switch (type) {
+                case IMAGE -> {
+                    imageCount += count;
+                    imageSize += bytes;
+                }
+                case VIDEO -> {
+                    videoCount += count;
+                    videoSize += bytes;
+                }
+                case AUDIO -> {
+                    audioCount += count;
+                    audioSize += bytes;
+                }
+                case FILE -> {
+                    documentCount += count;
+                    documentSize += bytes;
+                }
+                default -> {
+                }
+            }
+        }
+
+        long totalFiles = imageCount + videoCount + audioCount + documentCount;
+        long totalSizeBytes = imageSize + videoSize + audioSize + documentSize;
+
         return StorageStatResponse.builder()
-                .totalFiles(0L)
-                .totalSizeBytes(0L)
-                .imageCount(0L)
-                .imageSizeBytes(0L)
-                .videoCount(0L)
-                .videoSizeBytes(0L)
-                .documentCount(0L)
-                .documentSizeBytes(0L)
+                .totalFiles(totalFiles)
+                .totalSizeBytes(totalSizeBytes)
+                .imageCount(imageCount)
+                .imageSizeBytes(imageSize)
+                .videoCount(videoCount)
+                .videoSizeBytes(videoSize)
+                .audioCount(audioCount)
+                .audioSizeBytes(audioSize)
+                .documentCount(documentCount)
+                .documentSizeBytes(documentSize)
                 .build();
     }
 

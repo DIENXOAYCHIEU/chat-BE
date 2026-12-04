@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.user.services.auth;
 
-import com.dienxoaychieu.chat.common.interfaces.ICreate;
+import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.exceptions.InvalidCredentialsException;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.interfaces.IVerification;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.AuthResult;
@@ -16,7 +16,6 @@ import com.dienxoaychieu.chat.modules.user.dtos.auth.RegisterRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.ResetPasswordRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.VerifyEmailRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
-import com.dienxoaychieu.chat.modules.user.interfaces.IAuth;
 import com.dienxoaychieu.chat.modules.user.mappers.AuthMapper;
 import com.dienxoaychieu.chat.modules.user.mappers.UserMapper;
 import com.dienxoaychieu.chat.security.JwtService;
@@ -27,11 +26,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Xử lý nghiệp vụ đăng ký, xác thực OTP, đăng nhập, cấp token và thiết lập mật khẩu
 @Service
 @RequiredArgsConstructor
-public class AuthService implements IAuth {
+public class AuthService {
 
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
 
     @Qualifier("userCreateService")
     private final ICreate<User, RegisterRequest> userCreateService;
@@ -46,7 +46,6 @@ public class AuthService implements IAuth {
     private final PasswordEncoder passwordEncoder;
 
     // Đăng ký tài khoản mới và gửi mã OTP xác thực email
-    @Override
     @Transactional
     public void register(RegisterRequest request) {
         User user = userCreateService.create(request);
@@ -54,7 +53,6 @@ public class AuthService implements IAuth {
     }
 
     // Xác thực OTP email sau khi đăng ký, kích hoạt tài khoản và cấp token đăng nhập
-    @Override
     @Transactional
     public AuthResult verifyRegistrationEmail(VerifyEmailRequest request) {
         User user = baseUserService.findByEmail(request.getEmail());
@@ -68,7 +66,6 @@ public class AuthService implements IAuth {
     }
 
     // Gửi lại mã OTP xác thực email đăng ký
-    @Override
     @Transactional
     public void resendRegistrationOtp(ForgotPasswordRequest request) {
         User user = baseUserService.findByEmail(request.getEmail());
@@ -80,7 +77,6 @@ public class AuthService implements IAuth {
     }
 
     // Đăng nhập bằng email và mật khẩu
-    @Override
     @Transactional
     public AuthResult login(LoginRequest request) {
         User user = baseUserService.findByEmail(request.getEmail());
@@ -97,7 +93,6 @@ public class AuthService implements IAuth {
     }
 
     // Cấp lại Access Token và xoay vòng Refresh Token mới
-    @Override
     @Transactional
     public AuthResult refreshToken(String token) {
         if (token == null || token.isBlank() || !jwtService.isValid(token)) {
@@ -120,7 +115,6 @@ public class AuthService implements IAuth {
     }
 
     // Đăng xuất và thu hồi Refresh Token hiện tại
-    @Override
     @Transactional
     public void logout(String username) {
         User user = baseUserService.findByUsername(username);
@@ -128,7 +122,6 @@ public class AuthService implements IAuth {
     }
 
     // Lấy thông tin hồ sơ người dùng đang đăng nhập
-    @Override
     @Transactional(readOnly = true)
     public UserDto me(String username) {
         User user = baseUserService.findByUsername(username);
@@ -136,7 +129,6 @@ public class AuthService implements IAuth {
     }
 
     // Gửi mã OTP thiết lập mật khẩu lần đầu cho tài khoản đang đăng nhập
-    @Override
     @Transactional
     public void sendSetPasswordOtp(String username) {
         User user = baseUserService.findByUsername(username);
@@ -144,7 +136,6 @@ public class AuthService implements IAuth {
     }
 
     // Xác thực OTP và thiết lập mật khẩu lần đầu
-    @Override
     @Transactional
     public void setPassword(String username, ResetPasswordRequest request) {
         if (!request.getPassword().equals(request.getConfirmed())) {

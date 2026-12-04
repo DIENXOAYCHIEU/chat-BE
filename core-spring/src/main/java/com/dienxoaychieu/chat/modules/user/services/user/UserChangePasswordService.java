@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.user.services.user;
 
-import com.dienxoaychieu.chat.common.interfaces.IUpdate;
+import com.dienxoaychieu.chat.core.interfaces.IUpdate;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.user.ChangePasswordRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
@@ -13,11 +13,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// Đổi mật khẩu tài khoản hiện tại và thu hồi refresh token cũ
 @Service("userChangePasswordService")
 @RequiredArgsConstructor
 public class UserChangePasswordService implements IUpdate<UserDto, ChangePasswordRequest> {
 
-    private final IBaseUserService baseUserService;
+    private final BaseUserService baseUserService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
