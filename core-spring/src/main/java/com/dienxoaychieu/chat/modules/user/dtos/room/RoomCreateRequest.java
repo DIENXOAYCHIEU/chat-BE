@@ -23,6 +23,8 @@ public class RoomCreateRequest {
 
     private String bgUrl;
 
+    private Boolean requireApproval;
+
     @Builder.Default
     private List<Long> memberIds = new ArrayList<>();
 }

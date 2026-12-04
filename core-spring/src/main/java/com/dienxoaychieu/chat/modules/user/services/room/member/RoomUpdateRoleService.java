@@ -1,6 +1,7 @@
-package com.dienxoaychieu.chat.modules.user.services.room;
+package com.dienxoaychieu.chat.modules.user.services.room.member;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.common.interfaces.IUpdate;
 import com.dienxoaychieu.chat.core.entities.Room;
@@ -50,7 +51,9 @@ public class RoomUpdateRoleService implements IUpdate<RoomMemberResponse, RoomUp
         }
 
         if (targetMember.getRole() == MemberRoleEnum.ADMIN && request.getRole() == MemberRoleEnum.MEMBER) {
-            long adminCount = roomDetailRepository.countByRoomIdAndRole(room.getId(), MemberRoleEnum.ADMIN);
+            long adminCount = roomDetailRepository.countByRoomIdAndRoleAndStatus(
+                    room.getId(), MemberRoleEnum.ADMIN, MemberStatusEnum.APPROVED
+            );
             if (adminCount <= 1) {
                 throw new BadRequestException("Nhóm phải có ít nhất một quản trị viên (ADMIN). Hãy trao quyền ADMIN cho người khác trước.");
             }

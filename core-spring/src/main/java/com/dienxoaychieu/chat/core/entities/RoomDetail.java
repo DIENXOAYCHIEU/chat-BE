@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.core.entities;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -40,8 +41,10 @@ public class RoomDetail {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "nickname", length = 100)
-    private String nickname;
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    @Column(name = "status", nullable = false, length = 20)
+    private MemberStatusEnum status = MemberStatusEnum.APPROVED;
 
     @Enumerated(EnumType.STRING)
     @Builder.Default

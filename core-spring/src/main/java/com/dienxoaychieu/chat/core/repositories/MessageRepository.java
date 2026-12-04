@@ -80,6 +80,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
         FROM Message m
         JOIN RoomDetail rd ON rd.room.id = m.room.id AND rd.user.id = :userId
         WHERE m.room.id IN :roomIds
+          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
           AND (m.sender IS NULL OR m.sender.id <> :userId)
           AND (rd.lastReadMessageId IS NULL OR m.id > rd.lastReadMessageId)
         GROUP BY m.room.id

@@ -1,4 +1,4 @@
-package com.dienxoaychieu.chat.modules.user.services.room;
+package com.dienxoaychieu.chat.modules.user.services.room.member;
 
 import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;

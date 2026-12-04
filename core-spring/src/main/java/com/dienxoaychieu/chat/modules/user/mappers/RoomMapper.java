@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.modules.user.mappers;
 
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
@@ -26,12 +27,14 @@ public class RoomMapper {
     public Room toRoomEntity(RoomCreateRequest request) {
         Room room = modelMapper.map(request, Room.class);
         room.setId(null);
+        room.setRequireApproval(request.getRequireApproval() == null || request.getRequireApproval());
         return room;
     }
 
     // Chuyển đổi chi tiết thành viên (RoomDetail) kèm thông tin User sang RoomMemberResponse
     public RoomMemberResponse toRoomMemberResponse(RoomDetail detail) {
         RoomMemberResponse response = modelMapper.map(detail, RoomMemberResponse.class);
+        response.setStatus(detail.getStatus());
 
         User member = detail.getUser();
         if (member != null) {
@@ -45,7 +48,7 @@ public class RoomMapper {
         return response;
     }
 
-    // Chuyển đổi thực thể Room đầy đủ thông tin (thành viên, tin nhắn cuối, số chưa đọc, trạng thái khóa) sang RoomResponse
+    // Chuyển đổi thực thể Room đầy đủ thông tin (thành viên đã duyệt, tin nhắn cuối, số chưa đọc, trạng thái khóa) sang RoomResponse
     public RoomResponse toRoomResponse(
             Room room,
             List<RoomDetail> details,
@@ -59,15 +62,22 @@ public class RoomMapper {
         response.setLastMessage(lastMessage);
         response.setIsLocked(room.isLocked());
         response.setLockReason(room.getLockReason());
+        response.setRequireApproval(room.isRequireApproval());
 
-        if (details != null && !details.isEmpty()) {
-            List<RoomMemberResponse> memberResponses = details.stream()
+        List<RoomDetail> approvedDetails = details == null
+                ? Collections.emptyList()
+                : details.stream()
+                        .filter(d -> d.getStatus() == MemberStatusEnum.APPROVED)
+                        .toList();
+
+        if (!approvedDetails.isEmpty()) {
+            List<RoomMemberResponse> memberResponses = approvedDetails.stream()
                     .map(this::toRoomMemberResponse)
                     .toList();
             response.setMembers(memberResponses);
 
             if (currentUserId != null) {
-                details.stream()
+                approvedDetails.stream()
                         .filter(d -> d.getUser() != null && d.getUser().getId().equals(currentUserId))
                         .findFirst()
                         .ifPresent(currentDetail -> {
@@ -78,14 +88,11 @@ public class RoomMapper {
             }
 
             if (room.getType() == RoomTypeEnum.PRIVATE && currentUserId != null) {
-                details.stream()
+                approvedDetails.stream()
                         .filter(d -> d.getUser() != null && !d.getUser().getId().equals(currentUserId))
                         .findFirst()
                         .ifPresent(otherMember -> {
-                            String displayName = (otherMember.getNickname() != null && !otherMember.getNickname().isBlank())
-                                    ? otherMember.getNickname()
-                                    : otherMember.getUser().getName();
-                            response.setName(displayName);
+                            response.setName(otherMember.getUser().getName());
                             response.setAvatarUrl(otherMember.getUser().getAvatar());
                         });
             }

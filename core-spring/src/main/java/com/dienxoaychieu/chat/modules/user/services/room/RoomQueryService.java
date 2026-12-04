@@ -1,9 +1,13 @@
 package com.dienxoaychieu.chat.modules.user.services.room;
 
+import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.interfaces.IBaseRoomService;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
@@ -103,6 +107,26 @@ public class RoomQueryService implements IQueryRoom {
         validateMemberInRoom(roomId, currentUser.getId());
 
         return roomDetailRepository.findAllByRoomIdWithUser(roomId).stream()
+                .map(roomMapper::toRoomMemberResponse)
+                .toList();
+    }
+
+    // Lấy danh sách yêu cầu tham gia đang chờ duyệt của nhóm (chỉ dành cho ADMIN)
+    @Override
+    public List<RoomMemberResponse> getPendingRoomMembers(Long roomId) {
+        User currentUser = baseUserService.getCurrentUser();
+        Room room = findEntityById(roomId);
+
+        if (room.getType() != RoomTypeEnum.GROUP) {
+            throw new BadRequestException("Tính năng hàng đợi duyệt chỉ áp dụng cho phòng chat nhóm.");
+        }
+
+        RoomDetail currentMember = findMemberDetail(roomId, currentUser.getId());
+        if (currentMember.getRole() != MemberRoleEnum.ADMIN) {
+            throw new ForbiddenException("Chỉ quản trị viên (ADMIN) mới có quyền xem danh sách chờ duyệt.");
+        }
+
+        return roomDetailRepository.findAllByRoomIdAndStatusWithUser(roomId, MemberStatusEnum.PENDING).stream()
                 .map(roomMapper::toRoomMemberResponse)
                 .toList();
     }

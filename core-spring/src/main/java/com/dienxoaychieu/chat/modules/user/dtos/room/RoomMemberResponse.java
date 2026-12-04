@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.modules.user.dtos.room;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import java.time.LocalDateTime;
 import lombok.*;
 
@@ -15,9 +16,9 @@ public class RoomMemberResponse {
     private String username;
     private String email;
     private String avatar;
-    private String nickname;
     private String name;
     private MemberRoleEnum role;
+    private MemberStatusEnum status;
     private Boolean isMuted;
     private LocalDateTime mutedUntil;
     private LocalDateTime joinedAt;

@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.modules.user.services.room.helper;
 
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationTargetEnum;
 import com.dienxoaychieu.chat.common.enums.NotificationTypeEnum;
@@ -122,6 +123,73 @@ public class RoomNotificationHelper {
 
         NotificationResponse response = notificationMapper.toNotificationResponse(savedNotification, savedRecord);
         realtimeHelper.sendToUser(inviter.getUsername(), response);
+    }
+
+    // Thông báo cho các quản trị viên phòng khi có thành viên gửi yêu cầu tham gia qua link mời
+    public void notifyPendingJoinRequest(Room room, User requester, List<User> admins) {
+        if (admins == null || admins.isEmpty()) return;
+
+        List<User> validAdmins = admins.stream()
+                .filter(admin -> !admin.getId().equals(requester.getId()))
+                .toList();
+        if (validAdmins.isEmpty()) return;
+
+        String content = requester.getName() + " đã yêu cầu tham gia nhóm \"" + getRoomName(room) + "\" qua link mời.";
+        sendSystemNotificationToUsers(room.getId(), requester, validAdmins, "Yêu cầu tham gia nhóm", content);
+    }
+
+    // Thông báo kết quả duyệt hoặc từ chối yêu cầu tham gia nhóm cho người dùng
+    public void notifyJoinRequestDecision(Room room, User admin, User targetUser, MemberStatusEnum decision) {
+        if (targetUser == null) return;
+
+        boolean approved = decision == MemberStatusEnum.APPROVED;
+        String title = approved ? "Yêu cầu tham gia được chấp nhận" : "Yêu cầu tham gia bị từ chối";
+        String content = approved
+                ? "Bạn đã được quản trị viên duyệt tham gia nhóm \"" + getRoomName(room) + "\"."
+                : "Yêu cầu tham gia nhóm \"" + getRoomName(room) + "\" của bạn đã bị từ chối.";
+
+        sendSystemNotificationToUsers(
+                approved ? room.getId() : null,
+                admin,
+                List.of(targetUser),
+                title,
+                content
+        );
+    }
+
+    // Tạo và phát thông báo hệ thống đến danh sách người nhận chỉ định
+    private void sendSystemNotificationToUsers(
+            Long roomId,
+            User actor,
+            List<User> recipients,
+            String title,
+            String content
+    ) {
+        Notification savedNotification = notificationRepository.save(
+                Notification.builder()
+                        .sender(actor)
+                        .targetType(NotificationTargetEnum.SPECIFIC)
+                        .type(NotificationTypeEnum.SYSTEM)
+                        .status(NotificationStatusEnum.NONE)
+                        .title(title)
+                        .content(content)
+                        .roomId(roomId)
+                        .build()
+        );
+
+        List<NotificationRecipient> savedRecords = recipientRepository.saveAll(
+                recipients.stream()
+                        .map(user -> NotificationRecipient.builder()
+                                .notification(savedNotification)
+                                .recipient(user)
+                                .build())
+                        .toList()
+        );
+
+        for (NotificationRecipient record : savedRecords) {
+            NotificationResponse response = notificationMapper.toNotificationResponse(savedNotification, record);
+            realtimeHelper.sendToUser(record.getRecipient().getUsername(), response);
+        }
     }
 
 }

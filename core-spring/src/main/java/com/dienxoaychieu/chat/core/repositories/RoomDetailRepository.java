@@ -1,53 +1,94 @@
 package com.dienxoaychieu.chat.core.repositories;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.Optional;
-
 @Repository
 public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
 
+    // Tìm bản ghi chi tiết thành viên bất kể trạng thái (dùng cho xử lý gia nhập / duyệt lại)
     Optional<RoomDetail> findByRoomIdAndUserId(Long roomId, Long userId);
 
-    boolean existsByRoomIdAndUserId(Long roomId, Long userId);
+    // Tìm bản ghi chi tiết thành viên theo trạng thái cụ thể (ví dụ APPROVED hoặc PENDING)
+    Optional<RoomDetail> findByRoomIdAndUserIdAndStatus(Long roomId, Long userId, MemberStatusEnum status);
 
+    // Kiểm tra người dùng có bản ghi với trạng thái cụ thể trong phòng hay không
+    boolean existsByRoomIdAndUserIdAndStatus(Long roomId, Long userId, MemberStatusEnum status);
+
+    // Lấy danh sách thành viên đã được duyệt (APPROVED) kèm thông tin User
     @Query("""
         SELECT rd FROM RoomDetail rd
         JOIN FETCH rd.user
         WHERE rd.room.id = :roomId
+          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
     """)
     List<RoomDetail> findAllByRoomIdWithUser(@Param("roomId") Long roomId);
 
+    // Lấy danh sách bản ghi thành viên trong phòng theo trạng thái cụ thể (phục vụ hàng đợi duyệt)
+    @Query("""
+        SELECT rd FROM RoomDetail rd
+        JOIN FETCH rd.user
+        WHERE rd.room.id = :roomId
+          AND rd.status = :status
+        ORDER BY rd.joinedAt ASC
+    """)
+    List<RoomDetail> findAllByRoomIdAndStatusWithUser(
+            @Param("roomId") Long roomId,
+            @Param("status") MemberStatusEnum status
+    );
+
+    // Lấy danh sách thành viên theo vai trò và trạng thái (ví dụ lấy ADMIN đang hoạt động để gửi thông báo duyệt)
+    @Query("""
+        SELECT rd FROM RoomDetail rd
+        JOIN FETCH rd.user
+        WHERE rd.room.id = :roomId
+          AND rd.role = :role
+          AND rd.status = :status
+    """)
+    List<RoomDetail> findAllByRoomIdAndRoleAndStatusWithUser(
+            @Param("roomId") Long roomId,
+            @Param("role") MemberRoleEnum role,
+            @Param("status") MemberStatusEnum status
+    );
+
+    // Tìm thành viên còn lại trong phòng chat cá nhân (PRIVATE)
     @Query("""
         SELECT rd FROM RoomDetail rd
         JOIN FETCH rd.user
         WHERE rd.room.id = :roomId
           AND rd.user.id <> :currentUserId
+          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
     """)
     Optional<RoomDetail> findOtherMemberInPrivateRoom(
             @Param("roomId") Long roomId,
             @Param("currentUserId") Long currentUserId
     );
 
-    long countByRoomId(Long roomId);
+    // Đếm số lượng thành viên trong phòng theo trạng thái
+    long countByRoomIdAndStatus(Long roomId, MemberStatusEnum status);
 
-    long countByRoomIdAndRole(Long roomId, MemberRoleEnum role);
+    // Đếm số lượng thành viên theo vai trò và trạng thái trong phòng
+    long countByRoomIdAndRoleAndStatus(Long roomId, MemberRoleEnum role, MemberStatusEnum status);
 
-    void deleteByRoomIdAndUserId(Long roomId, Long userId);
+    // Xóa bản ghi thành viên theo phòng, người dùng và trạng thái
+    void deleteByRoomIdAndUserIdAndStatus(Long roomId, Long userId, MemberStatusEnum status);
 
+    // Cập nhật ID tin nhắn đã đọc cuối cùng nếu lớn hơn giá trị hiện tại
     @Modifying(clearAutomatically = true)
     @Query("""
-        UPDATE RoomDetail rd 
-        SET rd.lastReadMessageId = :lastReadMessageId 
-        WHERE rd.room.id = :roomId 
-          AND rd.user.id = :userId 
+        UPDATE RoomDetail rd
+        SET rd.lastReadMessageId = :lastReadMessageId
+        WHERE rd.room.id = :roomId
+          AND rd.user.id = :userId
+          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
           AND (rd.lastReadMessageId IS NULL OR rd.lastReadMessageId < :lastReadMessageId)
     """)
     int updateLastReadMessageIdIfNewer(
@@ -56,6 +97,6 @@ public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
             @Param("lastReadMessageId") Long lastReadMessageId
     );
 
-    long countByUserId(Long userId);
-
+    // Đếm tổng số phòng mà người dùng đã tham gia hợp lệ
+    long countByUserIdAndStatus(Long userId, MemberStatusEnum status);
 }

@@ -26,6 +26,7 @@ public class RoomResponse {
     private LocalDateTime mutedUntil;
     private Boolean isLocked;
     private String lockReason;
+    private Boolean requireApproval;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

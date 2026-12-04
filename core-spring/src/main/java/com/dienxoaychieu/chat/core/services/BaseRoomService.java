@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.core.services;
 
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
@@ -26,19 +27,19 @@ public class BaseRoomService implements IBaseRoomService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phòng chat với ID: " + roomId));
     }
 
-    // Lấy thông tin chi tiết thành viên trong phòng (vai trò, biệt danh, trạng thái tắt tiếng)
+    // Lấy thông tin chi tiết thành viên đã được duyệt trong phòng (vai trò, trạng thái tắt tiếng)
     @Override
     @Transactional(readOnly = true)
     public RoomDetail findMemberDetail(Long roomId, Long userId) {
-        return roomDetailRepository.findByRoomIdAndUserId(roomId, userId)
+        return roomDetailRepository.findByRoomIdAndUserIdAndStatus(roomId, userId, MemberStatusEnum.APPROVED)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin thành viên trong phòng này."));
     }
 
-    // Kiểm tra người dùng có phải thành viên hợp lệ của phòng không (ném lỗi 403 nếu không có quyền)
+    // Kiểm tra người dùng có phải thành viên hợp lệ (APPROVED) của phòng không (ném lỗi 403 nếu không có quyền)
     @Override
     @Transactional(readOnly = true)
     public void validateMemberInRoom(Long roomId, Long userId) {
-        if (!roomDetailRepository.existsByRoomIdAndUserId(roomId, userId)) {
+        if (!roomDetailRepository.existsByRoomIdAndUserIdAndStatus(roomId, userId, MemberStatusEnum.APPROVED)) {
             throw new ForbiddenException("Bạn không có quyền truy cập phòng chat này.");
         }
     }

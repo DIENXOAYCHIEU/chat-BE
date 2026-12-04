@@ -8,7 +8,6 @@ import com.dienxoaychieu.chat.common.interfaces.IUpdate;
 import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactBlockRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactCreateRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactFavoriteRequest;
-import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactFriendRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactResponse;
 import com.dienxoaychieu.chat.modules.user.interfaces.IQueryContact;
 import jakarta.validation.Valid;
@@ -30,7 +29,6 @@ public class ContactController {
     private final IQueryContact contactQueryService;
 
     private final IUpdate<ContactResponse, ContactBlockRequest> contactUpdateIsBlockedService;
-    private final IUpdate<ContactResponse, ContactFriendRequest> contactUpdateIsFriendService;
     private final IUpdate<ContactResponse, ContactFavoriteRequest> contactUpdateIsFavoriteService;
 
     private final IDelete<ContactResponse, Long> contactDeleteService;
@@ -106,18 +104,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success(msg, response));
     }
 
-    // 9. Cập nhật trạng thái bạn bè
-    @PatchMapping("/friend")
-    public ResponseEntity<SuccessResponse<ContactResponse>> updateFriendStatus(
-            @Valid @RequestBody ContactFriendRequest request) {
-        ContactResponse response = contactUpdateIsFriendService.update(request);
-        String msg = Boolean.TRUE.equals(request.getIsFriend())
-                ? "Đã xác nhận bạn bè"
-                : "Đã hủy trạng thái bạn bè";
-        return ResponseEntity.ok(SuccessResponse.success(msg, response));
-    }
-
-    // 10. Cập nhật trạng thái ghim yêu thích
+    // 9. Cập nhật trạng thái ghim yêu thích
     @PatchMapping("/favorite")
     public ResponseEntity<SuccessResponse<ContactResponse>> updateFavoriteStatus(
             @Valid @RequestBody ContactFavoriteRequest request) {
@@ -128,7 +115,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.success(msg, response));
     }
 
-    // 11. Xóa mềm một liên hệ khỏi danh bạ
+    // 10. Xóa mềm một liên hệ khỏi danh bạ
     @DeleteMapping("/{targetUserId}")
     public ResponseEntity<SuccessResponse<Void>> deleteContact(
             @PathVariable Long targetUserId) {
@@ -136,7 +123,7 @@ public class ContactController {
         return ResponseEntity.ok(SuccessResponse.ok("Xóa liên hệ thành công"));
     }
 
-    // 12. Khôi phục một liên hệ đã xóa mềm
+    // 11. Khôi phục một liên hệ đã xóa mềm
     @PatchMapping("/{targetUserId}/restore")
     public ResponseEntity<SuccessResponse<ContactResponse>> restoreContact(
             @PathVariable Long targetUserId) {

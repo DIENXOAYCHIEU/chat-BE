@@ -17,9 +17,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+
 @Service("messageDeleteService")
 @RequiredArgsConstructor
 public class MessageDeleteService implements IDelete<MessageResponse, Long> {
+
+    private static final long RECALL_TIME_LIMIT_MINUTES = 15; // Giới hạn 15 phút
 
     private final IBaseMessageService baseMessageService;
     private final IBaseRoomService baseRoomService;
@@ -27,7 +32,6 @@ public class MessageDeleteService implements IDelete<MessageResponse, Long> {
     private final MessageMapper messageMapper;
     private final MessageRealtimeHelper messageRealtimeHelper;
 
-    // Kiểm tra quyền (người gửi hoặc quản trị viên phòng), thu hồi mềm tin nhắn và phát sự kiện realtime
     @Override
     @Transactional
     public MessageResponse delete(Long messageId) {
@@ -46,10 +50,22 @@ public class MessageDeleteService implements IDelete<MessageResponse, Long> {
             throw new ForbiddenException("Bạn không có quyền thu hồi tin nhắn này.");
         }
 
-        Message deletedMessage = baseMessageService.softDelete(message);
+        // Kiểm tra giới hạn thời gian thu hồi (áp dụng cho người gửi, Admin vẫn có quyền xóa bất kỳ lúc nào)
+        if (!isRoomAdmin && isRecallTimeExpired(message.getCreatedAt())) {
+            throw new BadRequestException("Đã quá thời gian " + RECALL_TIME_LIMIT_MINUTES + " phút để thu hồi tin nhắn.");
+        }
 
+        Message deletedMessage = baseMessageService.softDelete(message);
         MessageResponse response = messageMapper.toMessageResponse(deletedMessage);
+
         messageRealtimeHelper.sendDeletedMessage(message.getRoom().getId(), response);
         return response;
+    }
+
+    private boolean isRecallTimeExpired(LocalDateTime createdAt) {
+        if (createdAt == null) {
+            return false;
+        }
+        return Duration.between(createdAt, LocalDateTime.now()).toMinutes() >= RECALL_TIME_LIMIT_MINUTES;
     }
 }

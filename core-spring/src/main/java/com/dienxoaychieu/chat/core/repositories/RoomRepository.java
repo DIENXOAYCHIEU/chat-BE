@@ -23,7 +23,9 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
         JOIN r.roomDetails rd2
         WHERE r.type = :type
           AND rd1.user.id = :userId1
+          AND rd1.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
           AND rd2.user.id = :userId2
+          AND rd2.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
     """)
     Optional<Room> findPrivateRoomBetweenUsers(
             @Param("userId1") Long userId1,
@@ -36,6 +38,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
         SELECT r FROM Room r
         JOIN r.roomDetails rd
         WHERE rd.user.id = :userId
+          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
         ORDER BY r.updatedAt DESC
     """)
     Page<Room> findRoomsByUserId(@Param("userId") Long userId, Pageable pageable);
@@ -45,6 +48,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
         SELECT r FROM Room r
         JOIN r.roomDetails rd
         WHERE rd.user.id = :userId
+          AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
           AND r.type = :type
         ORDER BY r.updatedAt DESC
     """)
@@ -61,6 +65,8 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             JOIN r.roomDetails rd
             JOIN r.roomDetails rdSearch
             WHERE rd.user.id = :userId
+              AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+              AND rdSearch.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
               AND (
                   LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR (rdSearch.user.id <> :userId AND LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
@@ -72,6 +78,8 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             JOIN r.roomDetails rd
             JOIN r.roomDetails rdSearch
             WHERE rd.user.id = :userId
+              AND rd.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
+              AND rdSearch.status = com.dienxoaychieu.chat.common.enums.MemberStatusEnum.APPROVED
               AND (
                   LOWER(r.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
                   OR (rdSearch.user.id <> :userId AND LOWER(rdSearch.user.name) LIKE LOWER(CONCAT('%', :keyword, '%')))

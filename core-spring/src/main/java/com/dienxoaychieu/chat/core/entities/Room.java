@@ -57,6 +57,10 @@ public class Room {
     @Builder.Default
     private List<RoomDetail> roomDetails = new ArrayList<>();
 
+    @Builder.Default
+    @Column(name = "require_approval", nullable = false)
+    private boolean requireApproval = true;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

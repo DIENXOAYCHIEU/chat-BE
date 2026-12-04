@@ -1,10 +1,15 @@
 package com.dienxoaychieu.chat.modules.user.services.room.helper;
 
 import com.dienxoaychieu.chat.common.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.common.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
+import com.dienxoaychieu.chat.core.interfaces.IBaseRoomService;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import java.util.HashSet;
@@ -19,10 +24,24 @@ import org.springframework.stereotype.Component;
 public class RoomMemberManagementHelper {
 
     private final RoomDetailRepository roomDetailRepository;
+    private final IBaseRoomService baseRoomService;
     private final IBaseUserService userQueryService;
     private final RoomNotificationHelper roomNotificationHelper;
+    private final RedisPresenceService redisPresenceService;
 
-    // 1. Gửi lời mời vào nhóm (chưa lưu vào RoomDetail, đợi đối phương đồng ý)
+    // Kiểm tra phòng là nhóm và người thực hiện phải là ADMIN đang hoạt động
+    public RoomDetail validateGroupAdmin(Room room, Long userId, String actionForbiddenMessage) {
+        if (room.getType() != RoomTypeEnum.GROUP) {
+            throw new BadRequestException("Tính năng này chỉ áp dụng cho phòng chat nhóm.");
+        }
+        RoomDetail member = baseRoomService.findMemberDetail(room.getId(), userId);
+        if (member.getRole() != MemberRoleEnum.ADMIN) {
+            throw new ForbiddenException(actionForbiddenMessage);
+        }
+        return member;
+    }
+
+    // 1. Gửi lời mời vào nhóm (chưa thêm thành viên ngay, đợi đối phương đồng ý)
     public List<RoomDetail> inviteMembers(Room room, User currentUser, List<Long> addMemberIds) {
         Set<Long> inviteIds = toIdSet(addMemberIds);
         if (inviteIds.isEmpty()) {
@@ -68,10 +87,49 @@ public class RoomMemberManagementHelper {
                 .filter(user -> removeIds.contains(user.getId()) && !user.getId().equals(currentUser.getId()))
                 .toList();
 
-        removeIds.forEach(userId -> roomDetailRepository.deleteByRoomIdAndUserId(room.getId(), userId));
+        removeIds.forEach(userId ->
+                roomDetailRepository.deleteByRoomIdAndUserIdAndStatus(room.getId(), userId, MemberStatusEnum.APPROVED)
+        );
+        redisPresenceService.syncRoomMembers(room.getId());
         roomNotificationHelper.notifyMembersRemoved(room, currentUser, removedUsers);
 
         return roomDetailRepository.findAllByRoomIdWithUser(room.getId());
+    }
+
+    // 3. Thêm hoặc cập nhật thành viên vào nhóm ở trạng thái đã duyệt (APPROVED) và đồng bộ Redis
+    public RoomDetail upsertMemberWithStatus(Room room, User user, MemberStatusEnum targetStatus) {
+        RoomDetail detail = roomDetailRepository.findByRoomIdAndUserId(room.getId(), user.getId())
+                .orElseGet(() -> RoomDetail.builder()
+                        .room(room)
+                        .user(user)
+                        .role(MemberRoleEnum.MEMBER)
+                        .build());
+
+        detail.setStatus(targetStatus);
+        if (targetStatus == MemberStatusEnum.APPROVED && detail.getRole() == null) {
+            detail.setRole(MemberRoleEnum.MEMBER);
+        }
+
+        RoomDetail saved = roomDetailRepository.save(detail);
+        if (targetStatus == MemberStatusEnum.APPROVED) {
+            redisPresenceService.syncRoomMembers(room.getId());
+        }
+        return saved;
+    }
+
+    // 4. Thêm thành viên vào nhóm sau khi đồng ý lời mời & gửi thông báo cho người mời
+    public void acceptGroupInvite(Room room, User currentUser, User inviter) {
+        boolean alreadyApproved = roomDetailRepository.existsByRoomIdAndUserIdAndStatus(
+                room.getId(), currentUser.getId(), MemberStatusEnum.APPROVED
+        );
+
+        if (!alreadyApproved) {
+            upsertMemberWithStatus(room, currentUser, MemberStatusEnum.APPROVED);
+        }
+
+        if (inviter != null && !inviter.getId().equals(currentUser.getId())) {
+            roomNotificationHelper.notifyGroupInviteAccepted(room, currentUser, inviter);
+        }
     }
 
     private Set<Long> toIdSet(List<Long> ids) {
@@ -95,32 +153,14 @@ public class RoomMemberManagementHelper {
             return;
         }
 
-        long adminCount = roomDetailRepository.countByRoomIdAndRole(roomId, MemberRoleEnum.ADMIN);
-        long totalMembers = roomDetailRepository.countByRoomId(roomId);
+        long adminCount = roomDetailRepository.countByRoomIdAndRoleAndStatus(
+                roomId, MemberRoleEnum.ADMIN, MemberStatusEnum.APPROVED
+        );
+        long totalMembers = roomDetailRepository.countByRoomIdAndStatus(roomId, MemberStatusEnum.APPROVED);
         if (adminCount <= 1 && totalMembers > 1) {
             throw new BadRequestException(
                     "Bạn là quản trị viên duy nhất, hãy chuyển quyền ADMIN cho người khác trước khi rời nhóm."
             );
         }
     }
-
-    // 3. Thêm thành viên vào nhóm sau khi đồng ý lời mời & gửi thông báo cho người mời
-    public void acceptGroupInvite(Room room, User currentUser, User inviter) {
-        boolean alreadyMember = roomDetailRepository.findAllByRoomIdWithUser(room.getId()).stream()
-                .anyMatch(detail -> detail.getUser().getId().equals(currentUser.getId()));
-
-        if (!alreadyMember) {
-            RoomDetail newMember = RoomDetail.builder()
-                    .room(room)
-                    .user(currentUser)
-                    .role(MemberRoleEnum.MEMBER)
-                    .build();
-            roomDetailRepository.save(newMember);
-        }
-
-        if (inviter != null && !inviter.getId().equals(currentUser.getId())) {
-            roomNotificationHelper.notifyGroupInviteAccepted(room, currentUser, inviter);
-        }
-    }
-
 }

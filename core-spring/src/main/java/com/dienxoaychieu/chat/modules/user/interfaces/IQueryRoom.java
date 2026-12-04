@@ -27,4 +27,6 @@ public interface IQueryRoom {
     Page<RoomResponse> searchMyRooms(String keyword, Pageable pageable);
 
     List<RoomMemberResponse> getRoomMembers(Long roomId);
+
+    List<RoomMemberResponse> getPendingRoomMembers(Long roomId);
 }

@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.modules.admin.services.user;
 
+import com.dienxoaychieu.chat.common.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.common.enums.ModerationStatusEnum;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
@@ -63,7 +64,7 @@ public class AdminUserQueryService implements IQueryAdminUser {
     public AdminUserDetailResponse getUserDetail(Long userId) {
         User user = baseUserService.findRawById(userId);
 
-        long totalRooms = roomDetailRepository.countByUserId(userId);
+        long totalRooms = roomDetailRepository.countByUserIdAndStatus(userId, MemberStatusEnum.APPROVED);
         long totalMessages = messageRepository.countBySenderId(userId);
         long violationCount = moderationAlertRepository.countByOffenderIdAndStatus(
                 userId, ModerationStatusEnum.CONFIRMED

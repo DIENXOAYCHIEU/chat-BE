@@ -13,6 +13,7 @@ import com.dienxoaychieu.chat.core.interfaces.IBaseUserService;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
 import com.dienxoaychieu.chat.core.repositories.MessageRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
+import com.dienxoaychieu.chat.core.repositories.RoomInviteRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ public class RoomDeleteGroupService implements IDelete<RoomResponse, Long> {
 
     private final RoomRepository roomRepository;
     private final RoomDetailRepository roomDetailRepository;
+    private final RoomInviteRepository roomInviteRepository;
     private final MessageRepository messageRepository;
     private final IQueryRoom roomQueryService;
     private final IBaseUserService userQueryService;
@@ -51,6 +53,7 @@ public class RoomDeleteGroupService implements IDelete<RoomResponse, Long> {
 
         messageRepository.clearReplyToByRoomId(roomId);
         messageRepository.deleteAllByRoomId(roomId);
+        roomInviteRepository.deleteAllByRoomId(roomId);
 
         roomRepository.delete(room);
 

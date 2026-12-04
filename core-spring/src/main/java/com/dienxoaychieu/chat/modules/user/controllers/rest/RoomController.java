@@ -29,8 +29,8 @@ public class RoomController {
     private final IUpdate<RoomResponse, RoomUpdateNameRequest> roomUpdateNameService;
     private final IUpdate<RoomResponse, RoomUpdateBgRequest> roomUpdateBgService;
     private final IUpdate<RoomResponse, RoomUpdateAvtRequest> roomUpdateAvtService;
+    private final IUpdate<RoomResponse, RoomUpdateApprovalRequest> roomUpdateApprovalService;
     private final IUpdate<RoomMemberResponse, RoomUpdateIsMutedRequest> roomUpdateIsMutedService;
-    private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
 
     private final IDelete<RoomResponse, Long> roomDeleteGroupService;
 
@@ -121,6 +121,15 @@ public class RoomController {
         return ResponseEntity.ok(SuccessResponse.success("Cập nhật ảnh bìa thành công", result));
     }
 
+    // Cập nhật cấu hình yêu cầu duyệt thành viên khi tham gia qua link mời
+    @PatchMapping("/approval")
+    public ResponseEntity<SuccessResponse<RoomResponse>> updateRoomApproval(
+            @Valid @RequestBody RoomUpdateApprovalRequest request
+    ) {
+        RoomResponse updatedRoom = roomUpdateApprovalService.update(request);
+        return ResponseEntity.ok(SuccessResponse.success("Cập nhật chế độ duyệt thành viên thành công", updatedRoom));
+    }
+
     @PatchMapping("/mute")
     public ResponseEntity<SuccessResponse<RoomMemberResponse>> updateRoomMuteStatus(@Valid @RequestBody RoomUpdateIsMutedRequest request) {
         RoomMemberResponse updatedMember = roomUpdateIsMutedService.update(request);
@@ -131,13 +140,5 @@ public class RoomController {
     public ResponseEntity<SuccessResponse<RoomResponse>> deleteRoomGroup(@PathVariable Long roomId) {
         RoomResponse deletedRoom = roomDeleteGroupService.delete(roomId);
         return ResponseEntity.ok(SuccessResponse.success("Giải tán nhóm thành công", deletedRoom));
-    }
-
-    @PatchMapping("/read")
-    public ResponseEntity<SuccessResponse<RoomMemberResponse>> updateLastReadMessage(
-            @Valid @RequestBody RoomUpdateLastMsgDtRequest request
-    ) {
-        RoomMemberResponse updatedMember = roomUpdateLastMsgDtService.update(request);
-        return ResponseEntity.ok(SuccessResponse.success("Cập nhật trạng thái đã đọc thành công", updatedMember));
     }
 }
