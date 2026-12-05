@@ -1,44 +1,37 @@
-# Tài liệu Backend & API
+# Tài liệu Backend & API (`docs/`)
 
-Mỗi controller và thành phần realtime có một tài liệu riêng, tóm tắt mục đích, endpoint và cấu trúc dữ liệu:
+Tổng hợp tài liệu ngắn gọn cho toàn bộ 17 API controller (`/api/v1/**`), luồng realtime Redis/WebSocket và kiến trúc mã nguồn của `core-spring`.
 
-## 1. API Người dùng (User — `modules/user`)
-- [Xác thực](auth.md)
-- [Người dùng](users.md)
-- [Danh bạ](contacts.md)
-- [Phòng trò chuyện](rooms.md)
-- [Thành viên phòng](room-members.md)
-- [Tin nhắn](messages.md)
-- [Thông báo](notifications.md)
-- [Trạng thái đang nhập (Typing)](chat-typing.md)
-- [Sự kiện WebSocket (Tổng quan)](websocket.md)
-- [Sự kiện thời gian thực (Chi tiết)](realtime-events.md)
+## 1. API Người dùng (`modules/user`)
+- [Xác thực (`AuthController`)](auth.md)
+- [Hồ sơ & tìm kiếm người dùng (`UserController`)](users.md)
+- [Danh bạ & bạn bè (`ContactController`)](contacts.md)
+- [Phòng trò chuyện (`RoomController`)](rooms.md)
+- [Thành viên phòng (`RoomMemberController`)](room-members.md)
+- [Link mời nhóm (`RoomInviteController`)](room-invites.md)
+- [Ghim tin nhắn (`RoomPinController`)](room-pins.md)
+- [Tin nhắn (`MessageController`)](messages.md)
+- [Thông báo & kết bạn (`NotificationController`)](notifications.md)
+- [Trạng thái trực tuyến (`PresenceController`)](presence.md)
+- [Báo cáo vi phạm (`ReportController`)](reports.md)
 
-## 2. API Quản trị (Admin / Dev — `modules/admin`)
-- [Thống kê tổng quan (Dashboard)](admin-dashboard.md)
-- [Quản lý người dùng](admin-user.md)
-- [Kiểm duyệt nội dung AI & Từ khóa cấm](admin-moderation.md)
-- [Thông báo hệ thống](admin-notification.md)
+## 2. API Quản trị (`modules/admin`)
+> Yêu cầu vai trò `ADMIN` hoặc `DEV` (riêng đổi role người dùng yêu cầu `DEV`).
 
-## 3. Kiến trúc hệ thống & Cấu trúc mã nguồn
-- [Cấu trúc thư mục Backend](tree.md)
-- **Phân lớp trong `core-spring/` (`com.dienxoaychieu.chat`):**
-  - `config/`: Cấu hình ứng dụng (`AppProperties`, `ModelMapperConfig`, `OpenApiConfig`, `RedisConfig`, `WebConfig`, `WebSocketConfig`).
-  - `security/`: `SecurityConfig`, `JwtAuthenticationFilter`, `JwtService`, `UserDetailsServiceImpl`, `WebSocketAuthInterceptor`.
-  - `common/`: `constants/`, `converters/`, `dtos/` (`SuccessResponse`, `ErrorResponse`), `enums/`, `interfaces/`, `utils/`, `validators/`.
-  - `core/`: Phần lõi dùng chung (`entities/`, `converters/`, `repositories/`, `exceptions/`, `interfaces/`, `services/`, `websocket/`, `broker/`).
-  - `modules/user/` & `modules/admin/`: Tách biệt hoàn toàn theo vai trò, không phụ thuộc chéo giữa hai module.
-- **Kiến trúc Hybrid Realtime (Nginx + Spring Boot + Redis + Go Gateway):**
-  - **Nginx Gateway (`/`)**: Định tuyến `/api/**`, `/uploads/**`, `/swagger-ui/**`, `/v3/api-docs/**` tới Spring Boot (`:8080`), và `/ws` tới Go Realtime Gateway (`:8081`, hoặc chuyển về Spring Boot nếu bật `spring-ws-enabled`).
-  - **Feature Flags (`application.properties`):**
-    - `app.realtime.spring-ws-enabled` (mặc định `true` khi chạy lẻ backend): Bật/tắt STOMP WebSocket nội bộ của Spring Boot.
-    - `app.realtime.go-broker-enabled` (mặc định `false` khi chạy lẻ, `true` trong Docker Compose): Bật/tắt cầu nối Redis (`RedisOutboundPublisher`, `RedisInboundConsumer`, `RedisPresenceService`) giao tiếp với Go Realtime Gateway.
+- [Thống kê Dashboard (`AdminDashboardController`)](admin-dashboard.md)
+- [Quản lý người dùng (`AdminUserController`)](admin-user.md)
+- [Quản lý phòng chat (`AdminRoomController`)](admin-room.md)
+- [Kiểm duyệt & từ khóa cấm (`AdminModerationController`)](admin-moderation.md)
+- [Thông báo hệ thống (`AdminNotificationController`)](admin-notification.md)
+- [Nhật ký kiểm toán (`AdminAuditLogController`)](admin-audit.md)
 
----
+## 3. Realtime & Kiến trúc
+- [Kết nối WebSocket & cầu nối Redis](websocket.md)
+- [Danh sách sự kiện Realtime (`RealtimeEvents`)](realtime-events.md)
+- [Trạng thái đang nhập (`Typing`)](chat-typing.md)
+- [Cấu trúc thư mục mã nguồn](tree.md)
 
-## Quy ước chung
-
-- **Base URL:** Các API REST dùng tiền tố `/api/v1`.
-- **Xác thực:** Trừ các endpoint xác thực công khai (`/api/v1/auth/register`, `/login`, `/refresh`, `/password/...`), request cần gửi access token trong header `Authorization: Bearer <access-token>`.
-- **Phân quyền Admin:** Các endpoint `/api/v1/admin/**` yêu cầu tài khoản có vai trò `ADMIN` hoặc `DEV` (riêng cập nhật vai trò người dùng yêu cầu `DEV`).
-- **Định dạng phản hồi:** Mọi response thành công đều được bọc trong `SuccessResponse` (`status`, `message`, `data`, `timestamp`), và lỗi được trả về qua `ErrorResponse` (`status`, `error`, `message`, `details`, `timestamp`).
+## Quy ước API chung
+- **Base path:** `/api/v1/**`
+- **Phản hồi chuẩn:** `SuccessResponse<T>` (`status`, `message`, `data`, `timestamp`) và `ErrorResponse` (`status`, `error`, `message`, `details`, `timestamp`).
+- **Swagger UI:** `/swagger-ui.html` (OpenAPI JSON tại `/v3/api-docs`).

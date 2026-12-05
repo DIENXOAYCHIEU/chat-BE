@@ -1,52 +1,17 @@
 # NotificationController (`/api/v1/notifications`)
 
-## 1. Gửi / Thu hồi lời mời kết bạn
-- **Endpoints:**
-  - `POST /api/v1/notifications/friend-requests/{targetUserId}` (Gửi lời mời)
-  - `DELETE /api/v1/notifications/friend-requests/{targetUserId}` (Thu hồi lời mời)
-- **Response (`201 Created`):**
-```json
-{
-  "status": 201,
-  "message": "Đã gửi lời mời kết bạn",
-  "data": { "id": 30, "type": "FRIEND_REQUEST", "status": "PENDING" }
-}
-```
+Quản lý thông báo cá nhân và luồng gửi/thu hồi/phản hồi lời mời kết bạn. Yêu cầu `Bearer Token`.
 
-## 2. Phản hồi lời mời kết bạn
-- **Endpoint:** `PATCH /api/v1/notifications/friend-requests/respond`
-- **Request:**
-```json
-{
-  "notificationId": 30,
-  "status": "ACCEPTED"
-}
-```
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Phản hồi lời mời kết bạn thành công",
-  "data": { "id": 30, "status": "ACCEPTED" }
-}
-```
+## Endpoints
 
-## 3. Lấy danh sách thông báo / Lời mời đã gửi / Số chưa đọc
-- **Endpoints:**
-  - `GET /api/v1/notifications?type=SYSTEM&page=0&size=20`
-  - `GET /api/v1/notifications/friend-requests/sent-ids` -> `data: [2, 5, 8]`
-  - `GET /api/v1/notifications/unread-count` -> `data: {"unreadCount": 4}`
-
-## 4. Đánh dấu đã đọc / Xóa thông báo
-- **Endpoints:**
-  - `PATCH /api/v1/notifications/{notificationId}/read`
-  - `PATCH /api/v1/notifications/read-all`
-  - `DELETE /api/v1/notifications/{notificationId}`
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Đã đánh dấu tất cả thông báo là đã đọc",
-  "data": null
-}
-```
+| Method | Endpoint | Mô tả | Dữ liệu chính |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/friend-requests/{targetUserId}` | Gửi lời mời kết bạn tới người dùng | Path: `targetUserId` |
+| `DELETE` | `/friend-requests/{targetUserId}` | Thu hồi lời mời kết bạn đã gửi | Path: `targetUserId` |
+| `PATCH` | `/friend-requests/respond` | Chấp nhận hoặc từ chối lời mời kết bạn (`ACCEPTED`/`REJECTED`) | Body: `notificationId`, `status` |
+| `GET` | `/friend-requests/sent-ids` | Lấy danh sách ID người dùng đã gửi lời mời đang chờ | — |
+| `GET` | `/` | Lấy danh sách thông báo của người dùng hiện tại | Query: `type` (`NotificationTypeEnum`), `page`, `size` |
+| `GET` | `/unread-count` | Đếm số lượng thông báo chưa đọc | — |
+| `PATCH` | `/{notificationId}/read` | Đánh dấu đã đọc một thông báo | Path: `notificationId` |
+| `PATCH` | `/read-all` | Đánh dấu đã đọc toàn bộ thông báo và đồng bộ realtime | — |
+| `DELETE` | `/{notificationId}` | Xóa một thông báo khỏi hộp thư cá nhân | Path: `notificationId` |

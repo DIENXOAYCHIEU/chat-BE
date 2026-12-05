@@ -1,75 +1,20 @@
 # MessageController (`/api/v1/messages`)
 
-## 1. Gửi tin nhắn văn bản
-- **Endpoint:** `POST /api/v1/messages` (`application/json`)
-- **Request:**
-```json
-{
-  "roomId": 10,
-  "type": "TEXT",
-  "content": "Chào cả nhóm!",
-  "replyToId": null
-}
-```
-- **Response (`201 Created`):**
-```json
-{
-  "status": 201,
-  "message": "Gửi tin nhắn thành công",
-  "data": {
-    "id": 101,
-    "roomId": 10,
-    "senderId": 1,
-    "senderName": "Nguyễn Văn A",
-    "type": "TEXT",
-    "content": "Chào cả nhóm!",
-    "createdAt": "2026-12-01T22:30:00"
-  }
-}
-```
+Gửi tin nhắn (văn bản/tệp đính kèm), truy vấn, tìm kiếm, chỉnh sửa, thả cảm xúc, chuyển tiếp và thu hồi tin nhắn. Yêu cầu `Bearer Token`.
 
-## 2. Gửi tin nhắn đính kèm tệp (Ảnh / Video / File)
-- **Endpoint:** `POST /api/v1/messages` (`multipart/form-data`)
-- **Form Fields:** `roomId`, `type` (`IMAGE`/`FILE`), `content`, `file` (MultipartFile)
-- **Response (`201 Created`):**
-```json
-{
-  "status": 201,
-  "message": "Gửi tin nhắn thành công",
-  "data": {
-    "id": 102,
-    "roomId": 10,
-    "type": "IMAGE",
-    "fileUrl": "/uploads/photo.png"
-  }
-}
-```
+## Endpoints
 
-## 3. Lấy lịch sử tin nhắn & Tìm kiếm tin nhắn trong phòng
-- **Endpoints:**
-  - `GET /api/v1/messages/room/{roomId}?page=0&size=20`
-  - `GET /api/v1/messages/room/{roomId}/search?keyword=chào&page=0&size=20`
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Lấy danh sách tin nhắn thành công",
-  "data": {
-    "content": [
-      { "id": 101, "senderName": "Nguyễn Văn A", "content": "Chào cả nhóm!", "isDeleted": false }
-    ],
-    "totalElements": 1
-  }
-}
-```
+| Method | Endpoint | Mô tả | Dữ liệu chính |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/` | Gửi tin nhắn văn bản (`application/json`) | Body: `roomId`, `type`, `content`, `replyToId`, `mentionedUserIds` |
+| `POST` | `/` | Gửi tin nhắn kèm tệp (`multipart/form-data`) | Form: `roomId`, `type` (`IMAGE`/`VIDEO`/`AUDIO`/`FILE`), `content`, `fileUrl` (`MultipartFile`), `replyToId`, `mentionedUserIds` |
+| `GET` | `/room/{roomId}` | Lấy lịch sử tin nhắn trong phòng (có phân trang) | Query: `page`, `size` |
+| `GET` | `/room/{roomId}/search` | Tìm kiếm tin nhắn văn bản theo từ khóa trong phòng | Query: `keyword`, `page`, `size` |
+| `PATCH` | `/{messageId}` | Chỉnh sửa nội dung tin nhắn văn bản trong thời hạn cho phép | Body: `content`, `mentionedUserIds` |
+| `POST` | `/{messageId}/reactions` | Thả hoặc gỡ biểu tượng cảm xúc trên tin nhắn | Body: `emoji` |
+| `POST` | `/{messageId}/forward` | Chuyển tiếp tin nhắn sang một hoặc nhiều phòng đích | Body: `targetRoomIds` |
+| `DELETE` | `/{messageId}` | Thu hồi (xóa mềm) tin nhắn và phát sự kiện realtime | Path: `messageId` |
 
-## 4. Thu hồi tin nhắn
-- **Endpoint:** `DELETE /api/v1/messages/{messageId}`
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Thu hồi tin nhắn thành công",
-  "data": { "id": 101, "content": "Tin nhắn đã bị thu hồi", "isDeleted": true }
-}
-```
+## Lưu ý
+- Tin nhắn được quét từ khóa cấm đồng bộ trước khi lưu và đẩy sang Redis Stream để worker AI chấm điểm bất đồng bộ.
+- Người gửi được sửa/thu hồi trong thời hạn cho phép; `ADMIN` phòng có thể thu hồi tin nhắn bất kỳ lúc nào.

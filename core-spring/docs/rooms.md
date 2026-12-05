@@ -1,78 +1,23 @@
 # RoomController (`/api/v1/rooms`)
 
-## 1. Tạo phòng trò chuyện (1-1 hoặc Nhóm)
-- **Endpoint:** `POST /api/v1/rooms`
-- **Request:**
-```json
-{
-  "name": "Nhóm Dự Án",
-  "type": "GROUP",
-  "memberIds": [2, 3]
-}
-```
-- **Response (`201 Created`):**
-```json
-{
-  "status": 201,
-  "message": "Tạo phòng trò chuyện thành công",
-  "data": {
-    "id": 10,
-    "name": "Nhóm Dự Án",
-    "type": "GROUP",
-    "unreadCount": 0,
-    "members": [
-      { "userId": 1, "username": "nguyenvana", "role": "ADMIN" },
-      { "userId": 2, "username": "tranvanb", "role": "MEMBER" }
-    ]
-  }
-}
-```
+Tạo, truy vấn, cập nhật thông tin phòng trò chuyện (1-1 và nhóm), cài đặt thông báo, trạng thái đã đọc và giải tán nhóm. Yêu cầu `Bearer Token`.
 
-## 2. Lấy danh sách phòng & Tìm kiếm phòng
-- **Endpoints:**
-  - `GET /api/v1/rooms?page=0&size=20`
-  - `GET /api/v1/rooms/private?page=0&size=20`
-  - `GET /api/v1/rooms/group?page=0&size=20`
-  - `GET /api/v1/rooms/search?keyword=Dự Án&page=0&size=20`
-  - `GET /api/v1/rooms/{roomId}`
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Lấy danh sách phòng thành công",
-  "data": {
-    "content": [
-      { "id": 10, "name": "Nhóm Dự Án", "type": "GROUP", "unreadCount": 3 }
-    ],
-    "totalElements": 1
-  }
-}
-```
+## Endpoints
 
-## 3. Cập nhật tên / ảnh đại diện / ảnh bìa phòng
-- **Endpoints:**
-  - `PATCH /api/v1/rooms/name` -> `{"roomId": 10, "name": "Tên Mới"}`
-  - `PATCH /api/v1/rooms/avatar` (`multipart/form-data`: `roomId`, `avatar`)
-  - `PATCH /api/v1/rooms/background` (`multipart/form-data`: `roomId`, `background`)
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Cập nhật tên phòng thành công",
-  "data": { "id": 10, "name": "Tên Mới" }
-}
-```
-
-## 4. Tắt thông báo / Đánh dấu đã đọc / Giải tán nhóm
-- **Endpoints:**
-  - `PATCH /api/v1/rooms/mute` -> `{"roomId": 10, "isMuted": true, "mutedUntil": "2026-12-02T10:00:00"}`
-  - `PATCH /api/v1/rooms/read` -> `{"roomId": 10, "lastReadMessageId": 150}`
-  - `DELETE /api/v1/rooms/{roomId}`
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Cập nhật trạng thái đã đọc thành công",
-  "data": { "userId": 1, "lastReadMessageId": 150 }
-}
-```
+| Method | Endpoint | Mô tả | Dữ liệu chính |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/` | Tạo phòng 1-1 (`PRIVATE`) hoặc phòng nhóm (`GROUP`) | Body: `name`, `type`, `memberIds`, `requireApproval` |
+| `GET` | `/` | Lấy danh sách phòng chat của người dùng hiện tại | Query: `page`, `size` |
+| `GET` | `/private` | Lấy danh sách phòng chat 1-1 (`PRIVATE`) | Query: `page`, `size` |
+| `GET` | `/group` | Lấy danh sách phòng chat nhóm (`GROUP`) | Query: `page`, `size` |
+| `GET` | `/search` | Tìm kiếm phòng chat theo từ khóa | Query: `keyword`, `page`, `size` |
+| `GET` | `/{roomId}` | Xem chi tiết thông tin phòng chat | Path: `roomId` |
+| `PATCH` | `/name` | Đổi tên phòng chat nhóm | Body: `roomId`, `name` |
+| `PATCH` | `/avatar` | Cập nhật ảnh đại diện phòng nhóm | `multipart/form-data`: `roomId`, `avatar` |
+| `PATCH` | `/background` | Cập nhật ảnh bìa phòng chat | `multipart/form-data`: `roomId`, `background` |
+| `PATCH` | `/approval` | Bật/tắt chế độ duyệt thành viên khi vào qua link mời | Body: `roomId`, `requireApproval` |
+| `PATCH` | `/mute` | Khóa/mở khóa quyền nhắn tin của thành viên trong nhóm (ADMIN) | Body: `roomId`, `targetUserId`, `isMuted`, `mutedUntil` |
+| `PATCH` | `/{roomId}/notifications` | Người dùng tự tắt/bật thông báo cho phòng hiện tại | Body: `muted`, `mutedUntil` |
+| `PATCH` | `/{roomId}/read` | Đánh dấu đã đọc tin nhắn và thông báo của phòng | Body: `lastReadMessageId` |
+| `GET` | `/{roomId}/attachments` | Lấy kho media, tệp đính kèm hoặc liên kết trong phòng | Query: `type` (`IMAGE`, `VIDEO`, `AUDIO`, `FILE`, `MEDIA`, `LINK`), `page`, `size` |
+| `DELETE` | `/{roomId}` | Giải tán phòng chat nhóm | Path: `roomId` |

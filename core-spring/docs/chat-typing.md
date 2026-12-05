@@ -1,19 +1,8 @@
 # Trạng thái đang nhập tin nhắn (Typing Indicator)
 
-Hệ thống hỗ trợ gửi tín hiệu đang nhập qua **Spring STOMP** (khi `app.realtime.spring-ws-enabled=true`) hoặc qua **Go Realtime Gateway** (khi `app.realtime.go-broker-enabled=true`).
+Luồng trạng thái đang nhập đi qua **Go Realtime Gateway (`/ws`)** và cầu nối Redis `chat:inbound` / `chat:outbound`.
 
-## 1. Chế độ Spring STOMP (`ChatTypingController`)
-- **Client gửi tới (Destination):** `/app/rooms/{roomId}/typing`
-- **Client lắng nghe (Topic):** `/topic/rooms.{roomId}`
-- **Client Payload (`TypingRequest`):**
-```json
-{
-  "typing": true
-}
-```
-
-## 2. Chế độ Go Realtime Gateway (`/ws`)
-- **Client gửi JSON Frame:**
+## 1. Client gửi qua WebSocket (`/ws`)
 ```json
 {
   "type": "TYPING",
@@ -23,9 +12,10 @@ Hệ thống hỗ trợ gửi tín hiệu đang nhập qua **Spring STOMP** (khi
   }
 }
 ```
-> Ở chế độ này, Go Realtime Gateway kiểm tra quyền thành viên qua cache Redis (`room:members:{roomId}`) và phát trực tiếp tới các socket trong phòng mà không cần đi vòng qua Spring Boot.
+> `InboundTypingHandler` xử lý sự kiện `TYPING_START` / `TYPING_STOP` từ Redis Stream `chat:inbound`, kiểm tra thành viên phòng (`BaseRoomService.validateMemberInRoom`) và phát qua `MessageRealtimeHelper`.
 
-## 3. Payload Server Broadcast (`TYPING_START` / `TYPING_STOP`)
+## 2. Server Broadcast (`TYPING_START` / `TYPING_STOP`)
+- **Kênh đích:** `/topic/rooms.{roomId}`
 ```json
 {
   "event": "TYPING_START",
@@ -34,6 +24,6 @@ Hệ thống hỗ trợ gửi tín hiệu đang nhập qua **Spring STOMP** (khi
     "userId": 1,
     "name": "Nguyễn Văn A"
   },
-  "timestamp": "2026-12-01T22:45:00"
+  "timestamp": "2026-12-05T12:00:00"
 }
 ```

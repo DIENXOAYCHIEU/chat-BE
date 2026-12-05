@@ -1,71 +1,16 @@
 # RoomMemberController (`/api/v1/rooms`)
 
-## 1. Lấy danh sách thành viên phòng
-- **Endpoint:** `GET /api/v1/rooms/{roomId}/members`
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Lấy danh sách thành viên thành công",
-  "data": [
-    { "userId": 1, "username": "nguyenvana", "name": "Nguyễn Văn A", "role": "ADMIN" }
-  ]
-}
-```
+Quản lý thành viên phòng chat, lời mời trực tiếp vào nhóm, hàng đợi xét duyệt và phân quyền trong nhóm. Yêu cầu `Bearer Token`.
 
-## 2. Mời thêm thành viên / Xóa thành viên khỏi nhóm
-- **Endpoints:**
-  - `PATCH /api/v1/rooms/members/add`
-  - `PATCH /api/v1/rooms/members/remove`
-- **Request:**
-```json
-{
-  "roomId": 10,
-  "memberIds": [4, 5]
-}
-```
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Đã gửi lời mời tham gia nhóm",
-  "data": { "id": 10, "name": "Nhóm Dự Án" }
-}
-```
+## Endpoints
 
-## 3. Phản hồi lời mời vào nhóm
-- **Endpoint:** `PATCH /api/v1/rooms/members/respond`
-- **Request:**
-```json
-{
-  "notificationId": 25,
-  "status": "ACCEPTED"
-}
-```
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Phản hồi lời mời vào nhóm thành công",
-  "data": { "id": 25, "status": "ACCEPTED" }
-}
-```
-
-## 4. Phân quyền thành viên trong nhóm
-- **Endpoint:** `PATCH /api/v1/rooms/role`
-- **Request:**
-```json
-{
-  "roomId": 10,
-  "targetUserId": 2,
-  "role": "MODERATOR"
-}
-```
-- **Response (`200 OK`):**
-```json
-{
-  "status": 200,
-  "message": "Cập nhật vai trò thành viên thành công",
-  "data": { "userId": 2, "role": "MODERATOR" }
-}
-```
+| Method | Endpoint | Mô tả | Dữ liệu chính |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/{roomId}/members` | Lấy danh sách thành viên chính thức (`APPROVED`) | Path: `roomId` |
+| `GET` | `/{roomId}/members/pending` | Lấy hàng đợi yêu cầu tham gia (`PENDING`, dành cho ADMIN) | Path: `roomId` |
+| `PATCH` | `/members/add` | Gửi lời mời trực tiếp người dùng vào nhóm | Body: `roomId`, `memberIds` |
+| `PATCH` | `/members/remove` | Xóa thành viên khỏi nhóm hoặc tự rời nhóm | Body: `roomId`, `memberIds` |
+| `PATCH` | `/members/respond` | Phản hồi lời mời trực tiếp vào nhóm (`ACCEPTED`/`REJECTED`) | Body: `notificationId`, `status` |
+| `PATCH` | `/members/approval` | Duyệt hoặc từ chối yêu cầu tham gia nhóm đang chờ | Body: `roomId`, `targetUserId`, `status` |
+| `DELETE` | `/{roomId}/members/pending` | Người dùng tự hủy yêu cầu tham gia đang chờ duyệt | Path: `roomId` |
+| `PATCH` | `/role` | Thay đổi vai trò thành viên (`ADMIN`/`MEMBER`) | Body: `roomId`, `targetUserId`, `role` |
