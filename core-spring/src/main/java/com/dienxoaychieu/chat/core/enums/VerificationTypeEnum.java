@@ -14,9 +14,4 @@ public enum VerificationTypeEnum {
     VerificationTypeEnum(String description) {
         this.description = description;
     }
-
-    @Override
-    public String toString() {
-        return this.description;
-    }
 }

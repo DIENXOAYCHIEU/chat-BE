@@ -1,19 +1,18 @@
 package com.dienxoaychieu.chat.modules.user.services.auth;
 
-import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.exceptions.InvalidCredentialsException;
-import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.interfaces.IVerification;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.AuthResult;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.ForgotPasswordRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.LoginRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.LoginResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.RegisterRequest;
-import com.dienxoaychieu.chat.modules.user.dtos.auth.ResetPasswordRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.auth.VerifyEmailRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
 import com.dienxoaychieu.chat.modules.user.mappers.AuthMapper;
@@ -26,7 +25,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// Xử lý nghiệp vụ đăng ký, xác thực OTP, đăng nhập, cấp token và thiết lập mật khẩu
+// Xử lý nghiệp vụ đăng ký, xác thực OTP, đăng nhập, cấp token và phiên người dùng
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -37,8 +36,6 @@ public class AuthService {
     private final ICreate<User, RegisterRequest> userCreateService;
 
     private final IVerification registerVerificationService;
-    private final IVerification setPasswordVerificationService;
-
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final AuthMapper authMapper;
@@ -128,27 +125,6 @@ public class AuthService {
         return userMapper.toUserDto(user);
     }
 
-    // Gửi mã OTP thiết lập mật khẩu lần đầu cho tài khoản đang đăng nhập
-    @Transactional
-    public void sendSetPasswordOtp(String username) {
-        User user = baseUserService.findByUsername(username);
-        setPasswordVerificationService.sendOtp(user);
-    }
-
-    // Xác thực OTP và thiết lập mật khẩu lần đầu
-    @Transactional
-    public void setPassword(String username, ResetPasswordRequest request) {
-        if (!request.getPassword().equals(request.getConfirmed())) {
-            throw new BadRequestException("Mật khẩu xác nhận không khớp.");
-        }
-
-        User user = baseUserService.findByUsername(username);
-        setPasswordVerificationService.verifyOtp(user, request.getOtp());
-
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        userRepository.save(user);
-    }
-
     // Sinh cặp Access Token & Refresh Token mới, cập nhật thời gian hoạt động và lưu DB
     private AuthResult issueTokensAndSave(User user) {
         String accessToken = jwtService.generateToken(user);
@@ -156,7 +132,7 @@ public class AuthService {
 
         user.setRefreshToken(refreshToken);
         user.setRefreshTokenExpiry(
-            LocalDateTime.now().plus(jwtService.getRefreshExpiration())
+                LocalDateTime.now().plus(jwtService.getRefreshExpiration())
         );
         user.setLastActiveAt(LocalDateTime.now());
         userRepository.save(user);

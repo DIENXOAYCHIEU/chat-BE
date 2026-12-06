@@ -9,11 +9,10 @@ import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.MessageRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
-import com.dienxoaychieu.chat.modules.user.mappers.MessageMapper;
 import com.dienxoaychieu.chat.modules.user.helpers.message.MessageReactionHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.message.MessageSummaryHelper;
+import com.dienxoaychieu.chat.modules.user.mappers.MessageMapper;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -39,6 +38,7 @@ public class MessageQueryService {
     private final BaseUserService baseUserService;
     private final MessageMapper messageMapper;
     private final MessageReactionHelper messageReactionHelper;
+    private final MessageSummaryHelper messageSummaryHelper;
     public Message findEntityById(Long messageId) {
         return baseMessageService.findEntityById(messageId);
     }
@@ -102,43 +102,13 @@ public class MessageQueryService {
         return responsePage;
     }
     public long countUnreadMessages(Long roomId, Long lastReadMessageId, Long userId) {
-        if (lastReadMessageId == null) {
-            return messageRepository.countAllUnreadMessages(roomId, userId);
-        }
-        return messageRepository.countUnreadMessages(roomId, lastReadMessageId, userId);
+        return messageSummaryHelper.countUnreadMessages(roomId, lastReadMessageId, userId);
     }
     public Map<Long, Long> getUnreadCountMapByRoomIds(List<Long> roomIds, Long userId) {
-        if (roomIds == null || roomIds.isEmpty()) {
-            return Collections.emptyMap();
-        }
-
-        return messageRepository.countUnreadMessagesByRoomIds(roomIds, userId)
-                .stream()
-                .collect(Collectors.toMap(
-                        row -> ((Number) row[0]).longValue(),
-                        row -> ((Number) row[1]).longValue()
-                ));
+        return messageSummaryHelper.getUnreadCountMapByRoomIds(roomIds, userId);
     }
     public Map<Long, MessageResponse> getMessageResponseMapByIds(Collection<Long> messageIds) {
-        if (messageIds == null || messageIds.isEmpty()) {
-            return Collections.emptyMap();
-        }
-
-        Set<Long> uniqueIds = messageIds.stream()
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        if (uniqueIds.isEmpty()) {
-            return Collections.emptyMap();
-        }
-
-        return messageRepository.findAllByIdsWithDetails(uniqueIds)
-                .stream()
-                .map(messageMapper::toMessageResponse)
-                .collect(Collectors.toMap(
-                        MessageResponse::getId,
-                        Function.identity()
-                ));
+        return messageSummaryHelper.getMessageResponseMapByIds(messageIds);
     }
 
     private MessageTypeEnum parseAttachmentType(String rawType) {

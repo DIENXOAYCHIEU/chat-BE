@@ -1,5 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum NotificationStatusEnum {
     NONE("Không yêu cầu"),
     PENDING("Đang chờ xác nhận"),
@@ -12,10 +15,5 @@ public enum NotificationStatusEnum {
 
     NotificationStatusEnum(String description) {
         this.description = description;
-    }
-
-    @Override
-    public String toString() {
-        return this.description;
     }
 }

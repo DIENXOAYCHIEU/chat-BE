@@ -1,5 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum NotificationTargetEnum {
     SPECIFIC("Người dùng cụ thể"),
     ALL("Toàn bộ người dùng"),
@@ -9,10 +12,5 @@ public enum NotificationTargetEnum {
 
     NotificationTargetEnum(String description) {
         this.description = description;
-    }
-
-    @Override
-    public String toString() {
-        return this.description;
     }
 }

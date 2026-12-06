@@ -2,7 +2,7 @@ package com.dienxoaychieu.chat.modules.user.handlers.message;
 
 import com.dienxoaychieu.chat.core.broker.BrokerConstants;
 import com.dienxoaychieu.chat.core.broker.InboundBrokerEvent;
-import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
+import com.dienxoaychieu.chat.core.broker.RoomMemberCacheService;
 import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
 import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageCreateRequest;
@@ -20,7 +20,7 @@ import tools.jackson.databind.JsonNode;
 public class InboundMessageHandler {
 
     private final ICreate<MessageResponse, MessageCreateRequest> messageCreateService;
-    private final RedisPresenceService redisPresenceService;
+    private final RoomMemberCacheService roomMemberCacheService;
 
     @EventListener
     public void handle(InboundBrokerEvent brokerEvent) {
@@ -47,7 +47,7 @@ public class InboundMessageHandler {
                 .build();
 
         messageCreateService.create(request);
-        redisPresenceService.syncRoomMembers(roomId);
+        roomMemberCacheService.syncRoomMembers(roomId);
     }
 
     private List<Long> parseMentionedUserIds(JsonNode node) {

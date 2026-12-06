@@ -1,5 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum ModerationStatusEnum {
     PENDING("Chờ xử lý"),
     CONFIRMED("Đã xác nhận vi phạm"),
@@ -9,10 +12,5 @@ public enum ModerationStatusEnum {
 
     ModerationStatusEnum(String description) {
         this.description = description;
-    }
-
-    @Override
-    public String toString() {
-        return this.description;
     }
 }

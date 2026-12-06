@@ -1,39 +1,41 @@
 package com.dienxoaychieu.chat.modules.user.controllers.v1;
 
 import com.dienxoaychieu.chat.core.dtos.SuccessResponse;
-import com.dienxoaychieu.chat.core.interfaces.IUpdate;
-import com.dienxoaychieu.chat.config.AppProperties;
-import com.dienxoaychieu.chat.modules.user.dtos.auth.*;
+import com.dienxoaychieu.chat.core.properties.AppProperties;
+import com.dienxoaychieu.chat.core.properties.JwtProperties;
+import com.dienxoaychieu.chat.modules.user.dtos.auth.AuthResult;
+import com.dienxoaychieu.chat.modules.user.dtos.auth.ForgotPasswordRequest;
+import com.dienxoaychieu.chat.modules.user.dtos.auth.LoginRequest;
+import com.dienxoaychieu.chat.modules.user.dtos.auth.LoginResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.auth.RegisterRequest;
+import com.dienxoaychieu.chat.modules.user.dtos.auth.VerifyEmailRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.user.UserDto;
 import com.dienxoaychieu.chat.modules.user.services.auth.AuthService;
-import com.dienxoaychieu.chat.security.JwtService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-// Tiếp nhận API xác thực tài khoản, đăng nhập, làm mới token và mật khẩu
+// Tiếp nhận API đăng ký, xác thực tài khoản, đăng nhập, làm mới token và phiên hiện tại
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthController {
 
-    private final AuthService authService;
-    private final JwtService jwtService;
-    private final AppProperties appProperties;
-
-    @Qualifier("userForgotPasswordService")
-    private final IUpdate<String, ForgotPasswordRequest> forgotPasswordService;
-
-    @Qualifier("userResetPasswordService")
-    private final IUpdate<String, ResetPasswordRequest> resetPasswordService;
-
     private static final String REFRESH_COOKIE_NAME = "refreshToken";
+
+    private final AuthService authService;
+    private final JwtProperties jwtProperties;
+    private final AppProperties appProperties;
 
     // Đăng ký tài khoản mới và gửi mã OTP xác thực qua email
     @PostMapping("/register")
@@ -54,7 +56,7 @@ public class AuthController {
         AuthResult result = authService.verifyRegistrationEmail(request);
         ResponseCookie cookie = buildRefreshCookie(
                 result.refreshToken(),
-                jwtService.getRefreshExpiration().toSeconds()
+                jwtProperties.getRefreshExpiration().toSeconds()
         );
 
         return ResponseEntity
@@ -80,7 +82,7 @@ public class AuthController {
         AuthResult result = authService.login(request);
         ResponseCookie cookie = buildRefreshCookie(
                 result.refreshToken(),
-                jwtService.getRefreshExpiration().toSeconds()
+                jwtProperties.getRefreshExpiration().toSeconds()
         );
 
         return ResponseEntity
@@ -97,7 +99,7 @@ public class AuthController {
         AuthResult result = authService.refreshToken(refreshToken);
         ResponseCookie cookie = buildRefreshCookie(
                 result.refreshToken(),
-                jwtService.getRefreshExpiration().toSeconds()
+                jwtProperties.getRefreshExpiration().toSeconds()
         );
 
         return ResponseEntity
@@ -127,43 +129,6 @@ public class AuthController {
                 .ok()
                 .header(HttpHeaders.SET_COOKIE, cleanCookie.toString())
                 .body(SuccessResponse.ok("Đăng xuất thành công"));
-    }
-
-    // Yêu cầu gửi mã OTP quên mật khẩu
-    @PostMapping("/password/forgot")
-    public ResponseEntity<SuccessResponse<Void>> forgotPassword(
-            @Valid @RequestBody ForgotPasswordRequest request
-    ) {
-        String message = forgotPasswordService.update(request);
-        return ResponseEntity.ok(SuccessResponse.ok(message));
-    }
-
-    // Xác thực OTP và đặt lại mật khẩu mới
-    @PostMapping("/password/reset")
-    public ResponseEntity<SuccessResponse<Void>> resetPassword(
-            @Valid @RequestBody ResetPasswordRequest request
-    ) {
-        String message = resetPasswordService.update(request);
-        return ResponseEntity.ok(SuccessResponse.ok(message));
-    }
-
-    // Yêu cầu gửi mã OTP thiết lập mật khẩu lần đầu (cho tài khoản đang đăng nhập)
-    @PostMapping("/password/set/otp")
-    public ResponseEntity<SuccessResponse<Void>> sendSetPasswordOtp(
-            Authentication authentication
-    ) {
-        authService.sendSetPasswordOtp(authentication.getName());
-        return ResponseEntity.ok(SuccessResponse.ok("Mã xác thực OTP đã được gửi tới email của bạn."));
-    }
-
-    // Xác thực OTP và thiết lập mật khẩu lần đầu
-    @PostMapping("/password/set")
-    public ResponseEntity<SuccessResponse<Void>> setPassword(
-            Authentication authentication,
-            @Valid @RequestBody ResetPasswordRequest request
-    ) {
-        authService.setPassword(authentication.getName(), request);
-        return ResponseEntity.ok(SuccessResponse.ok("Thiết lập mật khẩu thành công."));
     }
 
     private ResponseCookie buildRefreshCookie(String token, long maxAgeSeconds) {

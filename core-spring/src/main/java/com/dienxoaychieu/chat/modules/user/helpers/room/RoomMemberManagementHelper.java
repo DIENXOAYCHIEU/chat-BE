@@ -1,18 +1,15 @@
 package com.dienxoaychieu.chat.modules.user.helpers.room;
 
-import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
-import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
+import com.dienxoaychieu.chat.core.broker.RoomMemberCacheService;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
-import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
-import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
-import com.dienxoaychieu.chat.modules.user.helpers.room.RoomNotificationHelper;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -20,28 +17,16 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-// Hỗ trợ kiểm tra quyền admin, mời/xóa thành viên và đồng bộ thành viên lên Redis
+// Hỗ trợ mời/xóa/duyệt thành viên trong phòng và đồng bộ danh sách thành viên lên Redis
 @Component
 @RequiredArgsConstructor
 public class RoomMemberManagementHelper {
 
     private final RoomDetailRepository roomDetailRepository;
-    private final BaseRoomService baseRoomService;
     private final BaseUserService userQueryService;
     private final RoomNotificationHelper roomNotificationHelper;
-    private final RedisPresenceService redisPresenceService;
-
-    // Kiểm tra phòng là nhóm và người thực hiện phải là ADMIN đang hoạt động
-    public RoomDetail validateGroupAdmin(Room room, Long userId, String actionForbiddenMessage) {
-        if (room.getType() != RoomTypeEnum.GROUP) {
-            throw new BadRequestException("Tính năng này chỉ áp dụng cho phòng chat nhóm.");
-        }
-        RoomDetail member = baseRoomService.findMemberDetail(room.getId(), userId);
-        if (member.getRole() != MemberRoleEnum.ADMIN) {
-            throw new ForbiddenException(actionForbiddenMessage);
-        }
-        return member;
-    }
+    private final RoomMemberCacheService roomMemberCacheService;
+    private final RoomMemberValidator roomMemberValidator;
 
     // 1. Gửi lời mời vào nhóm (chưa thêm thành viên ngay, đợi đối phương đồng ý)
     public List<RoomDetail> inviteMembers(Room room, User currentUser, List<Long> addMemberIds) {
@@ -81,8 +66,8 @@ public class RoomMemberManagementHelper {
             throw new BadRequestException("Danh sách thành viên cần xóa không được trống.");
         }
 
-        validateCanRemoveOthers(removeIds, currentUser.getId(), currentMember.getRole());
-        validateAdminCanLeave(room.getId(), currentUser.getId(), currentMember.getRole(), removeIds);
+        roomMemberValidator.validateCanRemoveOthers(removeIds, currentUser.getId(), currentMember.getRole());
+        roomMemberValidator.validateAdminCanLeave(room.getId(), currentUser.getId(), currentMember.getRole(), removeIds);
 
         List<User> removedUsers = roomDetailRepository.findAllByRoomIdWithUser(room.getId()).stream()
                 .map(RoomDetail::getUser)
@@ -92,7 +77,7 @@ public class RoomMemberManagementHelper {
         removeIds.forEach(userId ->
                 roomDetailRepository.deleteByRoomIdAndUserIdAndStatus(room.getId(), userId, MemberStatusEnum.APPROVED)
         );
-        redisPresenceService.syncRoomMembers(room.getId());
+        roomMemberCacheService.syncRoomMembers(room.getId());
         roomNotificationHelper.notifyMembersRemoved(room, currentUser, removedUsers);
 
         return roomDetailRepository.findAllByRoomIdWithUser(room.getId());
@@ -114,7 +99,7 @@ public class RoomMemberManagementHelper {
 
         RoomDetail saved = roomDetailRepository.save(detail);
         if (targetStatus == MemberStatusEnum.APPROVED) {
-            redisPresenceService.syncRoomMembers(room.getId());
+            roomMemberCacheService.syncRoomMembers(room.getId());
         }
         return saved;
     }
@@ -136,33 +121,5 @@ public class RoomMemberManagementHelper {
 
     private Set<Long> toIdSet(List<Long> ids) {
         return ids == null ? new HashSet<>() : new HashSet<>(ids);
-    }
-
-    private void validateCanRemoveOthers(Set<Long> removeIds, Long currentUserId, MemberRoleEnum currentRole) {
-        boolean removingOthers = removeIds.stream().anyMatch(userId -> !userId.equals(currentUserId));
-        if (removingOthers && currentRole != MemberRoleEnum.ADMIN) {
-            throw new BadRequestException("Chỉ quản trị viên (ADMIN) mới có quyền xóa thành viên khác khỏi nhóm.");
-        }
-    }
-
-    private void validateAdminCanLeave(
-            Long roomId,
-            Long currentUserId,
-            MemberRoleEnum currentRole,
-            Set<Long> removeIds
-    ) {
-        if (!removeIds.contains(currentUserId) || currentRole != MemberRoleEnum.ADMIN) {
-            return;
-        }
-
-        long adminCount = roomDetailRepository.countByRoomIdAndRoleAndStatus(
-                roomId, MemberRoleEnum.ADMIN, MemberStatusEnum.APPROVED
-        );
-        long totalMembers = roomDetailRepository.countByRoomIdAndStatus(roomId, MemberStatusEnum.APPROVED);
-        if (adminCount <= 1 && totalMembers > 1) {
-            throw new BadRequestException(
-                    "Bạn là quản trị viên duy nhất, hãy chuyển quyền ADMIN cho người khác trước khi rời nhóm."
-            );
-        }
     }
 }

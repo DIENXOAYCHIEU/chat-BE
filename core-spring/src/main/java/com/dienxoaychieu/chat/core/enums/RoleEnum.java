@@ -1,5 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum RoleEnum {
     DEV("Nhà phát triển"),
     ADMIN("Quản trị viên"),
@@ -11,10 +14,4 @@ public enum RoleEnum {
     RoleEnum(String description) {
         this.description = description;
     }
-
-    @Override
-    public String toString() {
-        return this.description;
-    }
-
 }

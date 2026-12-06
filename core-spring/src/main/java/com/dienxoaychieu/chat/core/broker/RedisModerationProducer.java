@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.broker;
 
-import com.dienxoaychieu.chat.config.AppProperties;
+import com.dienxoaychieu.chat.core.properties.AppProperties;
 import com.dienxoaychieu.chat.core.entities.Message;
 import java.util.HashMap;
 import java.util.Map;

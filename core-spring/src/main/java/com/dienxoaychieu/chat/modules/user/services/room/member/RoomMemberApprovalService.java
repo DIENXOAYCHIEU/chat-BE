@@ -4,7 +4,7 @@ import com.dienxoaychieu.chat.modules.user.validators.RoomLockValidator;
 import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
 import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.core.interfaces.IUpdate;
-import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
+import com.dienxoaychieu.chat.core.broker.RoomMemberCacheService;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
@@ -16,10 +16,9 @@ import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomMemberApprovalRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
-import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
 import com.dienxoaychieu.chat.modules.user.helpers.room.RoomNotificationHelper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,9 +30,9 @@ public class RoomMemberApprovalService implements IUpdate<RoomMemberResponse, Ro
     private final RoomDetailRepository roomDetailRepository;
     private final BaseRoomService baseRoomService;
     private final BaseUserService baseUserService;
-    private final RoomMemberManagementHelper memberManagementHelper;
+    private final RoomMemberValidator roomMemberValidator;
     private final RoomNotificationHelper roomNotificationHelper;
-    private final RedisPresenceService redisPresenceService;
+    private final RoomMemberCacheService roomMemberCacheService;
     private final RoomMapper roomMapper;
     private final RoomLockValidator roomLockValidator;
 
@@ -49,7 +48,7 @@ public class RoomMemberApprovalService implements IUpdate<RoomMemberResponse, Ro
         Room room = baseRoomService.findEntityById(request.getRoomId());
 
         roomLockValidator.validate(room);
-        memberManagementHelper.validateGroupAdmin(
+        roomMemberValidator.validateGroupAdmin(
                 room, admin.getId(), "Chỉ quản trị viên (ADMIN) mới có quyền duyệt thành viên."
         );
 
@@ -68,7 +67,7 @@ public class RoomMemberApprovalService implements IUpdate<RoomMemberResponse, Ro
 
         RoomDetail savedDetail = roomDetailRepository.save(targetDetail);
         if (request.getStatus() == MemberStatusEnum.APPROVED) {
-            redisPresenceService.syncRoomMembers(room.getId());
+            roomMemberCacheService.syncRoomMembers(room.getId());
         }
 
         roomNotificationHelper.notifyJoinRequestDecision(room, admin, savedDetail.getUser(), request.getStatus());

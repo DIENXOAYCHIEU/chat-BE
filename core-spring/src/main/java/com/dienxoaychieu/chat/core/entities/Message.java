@@ -1,7 +1,6 @@
 package com.dienxoaychieu.chat.core.entities;
 
 import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
-import com.dienxoaychieu.chat.core.converters.LongListConverter;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -62,8 +61,9 @@ public class Message {
     @JoinColumn(name = "reply_to_id")
     private Message replyTo;
 
-    @Convert(converter = LongListConverter.class)
-    @Column(name = "mentioned_user_ids", length = 1000)
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "message_mentioned_users", joinColumns = @JoinColumn(name = "message_id"))
+    @Column(name = "user_id")
     @Builder.Default
     private List<Long> mentionedUserIds = new ArrayList<>();
 

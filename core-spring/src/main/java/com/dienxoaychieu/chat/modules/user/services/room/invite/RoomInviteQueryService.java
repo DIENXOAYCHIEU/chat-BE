@@ -16,10 +16,9 @@ import com.dienxoaychieu.chat.core.repositories.RoomInviteRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInvitePreviewResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomInviteMapper;
-import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +32,7 @@ public class RoomInviteQueryService {
     private final RoomDetailRepository roomDetailRepository;
     private final BaseRoomService baseRoomService;
     private final BaseUserService baseUserService;
-    private final RoomMemberManagementHelper memberManagementHelper;
+    private final RoomMemberValidator roomMemberValidator;
     private final RoomInviteMapper roomInviteMapper;
     private final RoomLockValidator roomLockValidator;
 
@@ -64,7 +63,7 @@ public class RoomInviteQueryService {
         User currentUser = baseUserService.getCurrentUser();
         Room room = baseRoomService.findEntityById(roomId);
 
-        memberManagementHelper.validateGroupAdmin(
+        roomMemberValidator.validateGroupAdmin(
                 room, currentUser.getId(), "Chỉ quản trị viên (ADMIN) mới có quyền xem danh sách link mời."
         );
 

@@ -7,7 +7,7 @@ import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
-import com.dienxoaychieu.chat.modules.user.services.message.MessageQueryService;
+import com.dienxoaychieu.chat.modules.user.helpers.message.MessageSummaryHelper;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
 import java.util.Collection;
 import java.util.Collections;
@@ -15,35 +15,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import org.springframework.context.annotation.Lazy;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 // Bổ sung số tin chưa đọc và tin nhắn cuối khi dựng RoomResponse
 @Component
+@RequiredArgsConstructor
 public class RoomResponseHelper {
 
     private final RoomDetailRepository roomDetailRepository;
-    private final MessageQueryService messageQueryService;
+    private final MessageSummaryHelper messageSummaryHelper;
     private final RoomMapper roomMapper;
     private final RedisPresenceService redisPresenceService;
-
-    public RoomResponseHelper(
-            RoomDetailRepository roomDetailRepository,
-            @Lazy MessageQueryService messageQueryService,
-            RoomMapper roomMapper,
-            RedisPresenceService redisPresenceService
-    ) {
-        this.roomDetailRepository = roomDetailRepository;
-        this.messageQueryService = messageQueryService;
-        this.roomMapper = roomMapper;
-        this.redisPresenceService = redisPresenceService;
-    }
 
     // Chuyển đổi Room sang RoomResponse kèm thành viên, số tin nhắn chưa đọc và trạng thái online
     public RoomResponse toRoomResponse(Room room, Long currentUserId) {
         List<RoomDetail> details = roomDetailRepository.findAllByRoomIdWithUser(room.getId());
-        Map<Long, Long> unreadMap = messageQueryService.getUnreadCountMapByRoomIds(
+        Map<Long, Long> unreadMap = messageSummaryHelper.getUnreadCountMapByRoomIds(
                 List.of(room.getId()), currentUserId
         );
 
@@ -79,8 +68,8 @@ public class RoomResponseHelper {
                 .stream()
                 .collect(Collectors.groupingBy(d -> d.getRoom().getId()));
 
-        Map<Long, Long> unreadCountMap = messageQueryService.getUnreadCountMapByRoomIds(allRoomIds, currentUserId);
-        Map<Long, MessageResponse> lastMessageMap = messageQueryService.getMessageResponseMapByIds(lastMessageIds);
+        Map<Long, Long> unreadCountMap = messageSummaryHelper.getUnreadCountMapByRoomIds(allRoomIds, currentUserId);
+        Map<Long, MessageResponse> lastMessageMap = messageSummaryHelper.getMessageResponseMapByIds(lastMessageIds);
 
         Page<RoomResponse> resultPage = roomPage.map(room -> roomMapper.toRoomResponse(
                 room,
@@ -127,7 +116,7 @@ public class RoomResponseHelper {
             return null;
         }
 
-        return messageQueryService.getMessageResponseMapByIds(List.of(room.getLastMessageId()))
+        return messageSummaryHelper.getMessageResponseMapByIds(List.of(room.getLastMessageId()))
                 .get(room.getLastMessageId());
     }
 }

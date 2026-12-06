@@ -1,5 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum ModerationTargetTypeEnum {
     MESSAGE("Tin nhắn"),
     USER("Người dùng"),
@@ -9,10 +12,5 @@ public enum ModerationTargetTypeEnum {
 
     ModerationTargetTypeEnum(String description) {
         this.description = description;
-    }
-
-    @Override
-    public String toString() {
-        return this.description;
     }
 }

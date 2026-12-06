@@ -1,5 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum MessageTypeEnum {
     TEXT("Văn bản"),
     IMAGE("Hình ảnh"),
@@ -14,10 +17,4 @@ public enum MessageTypeEnum {
     MessageTypeEnum(String description) {
         this.description = description;
     }
-
-    @Override
-    public String toString() {
-        return this.description;
-    }
-
 }

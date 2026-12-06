@@ -10,7 +10,7 @@ import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomInviteRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteRevokeRequest;
-import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +23,7 @@ public class RoomInviteRevokeService implements IDelete<Void, RoomInviteRevokeRe
     private final RoomInviteRepository roomInviteRepository;
     private final BaseRoomService baseRoomService;
     private final BaseUserService baseUserService;
-    private final RoomMemberManagementHelper memberManagementHelper;
+    private final RoomMemberValidator roomMemberValidator;
 
     // Thu hồi (vô hiệu hóa) một link mời hiện có của phòng chat nhóm (chỉ ADMIN)
     @Override
@@ -32,7 +32,7 @@ public class RoomInviteRevokeService implements IDelete<Void, RoomInviteRevokeRe
         User currentUser = baseUserService.getCurrentUser();
         Room room = baseRoomService.findEntityById(request.getRoomId());
 
-        memberManagementHelper.validateGroupAdmin(
+        roomMemberValidator.validateGroupAdmin(
                 room, currentUser.getId(), "Chỉ quản trị viên (ADMIN) mới có quyền thu hồi link mời."
         );
 

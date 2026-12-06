@@ -1,5 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum ViolationCategoryEnum {
     SPAM("Tin rác / Quảng cáo"),
     HATE_SPEECH("Ngôn từ thù ghét / Xúc phạm"),
@@ -13,10 +16,5 @@ public enum ViolationCategoryEnum {
 
     ViolationCategoryEnum(String description) {
         this.description = description;
-    }
-
-    @Override
-    public String toString() {
-        return this.description;
     }
 }

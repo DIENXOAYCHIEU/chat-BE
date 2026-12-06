@@ -9,10 +9,9 @@ import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomUpdateApprovalRequest;
-import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
 import com.dienxoaychieu.chat.modules.user.helpers.room.RoomResponseHelper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +23,7 @@ public class RoomUpdateApprovalService implements IUpdate<RoomResponse, RoomUpda
     private final RoomRepository roomRepository;
     private final BaseRoomService baseRoomService;
     private final BaseUserService baseUserService;
-    private final RoomMemberManagementHelper memberManagementHelper;
+    private final RoomMemberValidator roomMemberValidator;
     private final RoomResponseHelper roomResponseHelper;
     private final RoomLockValidator roomLockValidator;
 
@@ -36,7 +35,7 @@ public class RoomUpdateApprovalService implements IUpdate<RoomResponse, RoomUpda
         Room room = baseRoomService.findEntityById(request.getRoomId());
 
         roomLockValidator.validate(room);
-        memberManagementHelper.validateGroupAdmin(
+        roomMemberValidator.validateGroupAdmin(
                 room, currentUser.getId(), "Chỉ quản trị viên (ADMIN) mới có quyền thay đổi cài đặt duyệt thành viên."
         );
 

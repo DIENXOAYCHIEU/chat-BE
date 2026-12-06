@@ -2,6 +2,7 @@ package com.dienxoaychieu.chat.security;
 
 import com.dienxoaychieu.chat.core.enums.RoleEnum;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.core.properties.JwtProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -9,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Date;
 import javax.crypto.SecretKey;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,14 +19,10 @@ public class JwtService {
     private final Duration expiration;
     private final Duration refreshExpiration;
 
-    public JwtService(
-            @Value("${jwt.secret}") String secret,
-            @Value("${jwt.expiration}") Duration expiration,
-            @Value("${jwt.refresh-expiration}") Duration refreshExpiration
-    ) {
-        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-        this.expiration = expiration;
-        this.refreshExpiration = refreshExpiration;
+    public JwtService(JwtProperties jwtProperties) {
+        this.secretKey = Keys.hmacShaKeyFor(jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8));
+        this.expiration = jwtProperties.getExpiration();
+        this.refreshExpiration = jwtProperties.getRefreshExpiration();
     }
 
     // Tạo Access Token chứa userId, username, email và vai trò

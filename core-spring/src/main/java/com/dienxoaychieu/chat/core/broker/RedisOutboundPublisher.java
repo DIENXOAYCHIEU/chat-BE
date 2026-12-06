@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.broker;
 
-import com.dienxoaychieu.chat.config.AppProperties;
+import com.dienxoaychieu.chat.core.properties.AppProperties;
 import com.dienxoaychieu.chat.core.realtime.RealtimePushEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

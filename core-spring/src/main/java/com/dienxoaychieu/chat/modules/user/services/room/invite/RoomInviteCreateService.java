@@ -12,11 +12,10 @@ import com.dienxoaychieu.chat.core.repositories.RoomInviteRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteCreateRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomInviteMapper;
-import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +30,7 @@ public class RoomInviteCreateService implements ICreate<RoomInviteResponse, Room
     private final RoomInviteRepository roomInviteRepository;
     private final BaseRoomService baseRoomService;
     private final BaseUserService baseUserService;
-    private final RoomMemberManagementHelper memberManagementHelper;
+    private final RoomMemberValidator roomMemberValidator;
     private final RoomInviteMapper roomInviteMapper;
     private final SecureRandom secureRandom;
     private final RoomLockValidator roomLockValidator;
@@ -50,7 +49,7 @@ public class RoomInviteCreateService implements ICreate<RoomInviteResponse, Room
         Room room = baseRoomService.findEntityById(request.getRoomId());
 
         roomLockValidator.validate(room);
-        memberManagementHelper.validateGroupAdmin(
+        roomMemberValidator.validateGroupAdmin(
                 room, currentUser.getId(), "Chỉ quản trị viên (ADMIN) mới có quyền tạo link mời tham gia nhóm."
         );
 

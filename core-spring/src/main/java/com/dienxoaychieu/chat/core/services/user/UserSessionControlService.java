@@ -6,7 +6,7 @@ import com.dienxoaychieu.chat.core.realtime.RealtimeDestinations;
 import com.dienxoaychieu.chat.core.realtime.RealtimeEventPublisher;
 import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import com.dienxoaychieu.chat.core.realtime.RealtimePayload;
-import com.dienxoaychieu.chat.security.JwtService;
+import com.dienxoaychieu.chat.core.properties.JwtProperties;
 import java.time.Duration;
 import java.util.Date;
 import java.util.Map;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 public class UserSessionControlService {
 
     private final StringRedisTemplate stringRedisTemplate;
-    private final JwtService jwtService;
+    private final JwtProperties jwtProperties;
     private final RealtimeEventPublisher realtimeEventPublisher;
 
     // Đưa userId/username vào danh sách thu hồi tạm thời trên Redis và gửi FORCE_DISCONNECT tới realtime-go
@@ -30,7 +30,7 @@ public class UserSessionControlService {
             return;
         }
 
-        Duration ttl = jwtService.getExpiration();
+        Duration ttl = jwtProperties.getExpiration();
         String revokedAtMillis = String.valueOf(System.currentTimeMillis());
 
         try {

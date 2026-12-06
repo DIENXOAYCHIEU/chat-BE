@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.security;
 
-import com.dienxoaychieu.chat.config.AppProperties;
+import com.dienxoaychieu.chat.core.properties.AppProperties;
 import java.security.SecureRandom;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

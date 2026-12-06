@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.user.helpers.notification;
 
-import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
-import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
-import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
@@ -25,7 +25,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-// Tạo/gộp thông báo tin nhắn mới, nhắc tên (@Mention) và đánh dấu đã đọc theo phòng
+// Tạo/gộp thông báo tin nhắn mới theo phòng và đánh dấu đã đọc khi mở phòng
 @Component
 @RequiredArgsConstructor
 public class NotificationMessageHelper {
@@ -40,6 +40,7 @@ public class NotificationMessageHelper {
     private final NotificationRecipientRepository recipientRepository;
     private final NotificationMapper notificationMapper;
     private final NotificationRealtimeHelper realtimeHelper;
+    private final NotificationMentionHelper notificationMentionHelper;
 
     // Tạo mới hoặc gộp thông báo tin nhắn / nhắc tên (@Mention) theo phòng chat và tôn trọng cấu hình tắt thông báo cá nhân
     @Transactional
@@ -80,7 +81,7 @@ public class NotificationMessageHelper {
                 .filter(user -> !mentionSet.contains(user.getId()))
                 .toList();
 
-        dispatchMentionNotifications(sender, roomId, title, mentionContent, mentionedRecipients);
+        notificationMentionHelper.dispatchMentionNotifications(sender, roomId, title, mentionContent, mentionedRecipients);
         dispatchGroupedMessageNotifications(sender, roomId, title, standardContent, standardRecipients);
     }
 
@@ -95,41 +96,6 @@ public class NotificationMessageHelper {
         if (updatedRows > 0) {
             realtimeHelper.sendRoomMessagesRead(user.getUsername(), roomId);
         }
-    }
-
-    private void dispatchMentionNotifications(
-            User sender,
-            Long roomId,
-            String title,
-            String mentionContent,
-            List<User> mentionedRecipients
-    ) {
-        if (mentionedRecipients.isEmpty()) {
-            return;
-        }
-
-        Notification mentionNotification = notificationRepository.save(
-                Notification.builder()
-                        .sender(sender)
-                        .targetType(NotificationTargetEnum.SPECIFIC)
-                        .type(NotificationTypeEnum.MENTION)
-                        .status(NotificationStatusEnum.NONE)
-                        .title(title)
-                        .content(mentionContent)
-                        .roomId(roomId)
-                        .build()
-        );
-
-        List<NotificationRecipient> savedStates = recipientRepository.saveAll(
-                mentionedRecipients.stream()
-                        .map(user -> NotificationRecipient.builder()
-                                .notification(mentionNotification)
-                                .recipient(user)
-                                .build())
-                        .toList()
-        );
-
-        savedStates.forEach(state -> sendNotification(state, RealtimeEvents.NEW_NOTIFICATION));
     }
 
     private void dispatchGroupedMessageNotifications(
@@ -201,16 +167,11 @@ public class NotificationMessageHelper {
         savedNewStates.forEach(state -> sendNotification(state, RealtimeEvents.NEW_NOTIFICATION));
     }
 
-    // Chuyển đổi DTO và đẩy sự kiện thông báo realtime tới người nhận
     private void sendNotification(NotificationRecipient state, String event) {
-        NotificationResponse response = notificationMapper.toNotificationResponse(
-                state.getNotification(),
-                state
-        );
+        NotificationResponse response = notificationMapper.toNotificationResponse(state.getNotification(), state);
         realtimeHelper.sendToUser(state.getRecipient().getUsername(), event, response);
     }
 
-    // Cắt ngắn nội dung xem trước tin nhắn nếu vượt quá giới hạn ký tự
     private String truncate(String content) {
         return content.length() <= MAX_NOTIFICATION_CONTENT_LENGTH
                 ? content

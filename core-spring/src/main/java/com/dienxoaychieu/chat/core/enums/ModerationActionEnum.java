@@ -1,5 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
+import lombok.Getter;
+
+@Getter
 public enum ModerationActionEnum {
     NONE("Không áp dụng hình phạt"),
     WARN_USER("Gửi thông báo cảnh cáo"),
@@ -11,10 +14,5 @@ public enum ModerationActionEnum {
 
     ModerationActionEnum(String description) {
         this.description = description;
-    }
-
-    @Override
-    public String toString() {
-        return this.description;
     }
 }

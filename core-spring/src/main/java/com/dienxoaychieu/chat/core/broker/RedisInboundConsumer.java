@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.core.broker;
 
-import com.dienxoaychieu.chat.config.AppProperties;
+import com.dienxoaychieu.chat.core.properties.AppProperties;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import java.util.List;

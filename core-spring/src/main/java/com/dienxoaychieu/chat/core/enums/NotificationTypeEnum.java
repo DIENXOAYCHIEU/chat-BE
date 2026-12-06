@@ -1,7 +1,8 @@
 package com.dienxoaychieu.chat.core.enums;
 
-import java.util.Arrays;
+import lombok.Getter;
 
+@Getter
 public enum NotificationTypeEnum {
     FRIEND_REQUEST("Lời mời kết bạn"),
     FRIEND_ACCEPTED("Chấp nhận kết bạn"),
@@ -15,18 +16,5 @@ public enum NotificationTypeEnum {
 
     NotificationTypeEnum(String description) {
         this.description = description;
-    }
-
-    public static NotificationTypeEnum fromValue(String value) {
-        return Arrays.stream(values())
-                .filter(e -> e.name().equalsIgnoreCase(value.trim())
-                        || e.description.equalsIgnoreCase(value.trim()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Loại thông báo không hợp lệ: " + value));
-    }
-
-    @Override
-    public String toString() {
-        return this.description;
     }
 }

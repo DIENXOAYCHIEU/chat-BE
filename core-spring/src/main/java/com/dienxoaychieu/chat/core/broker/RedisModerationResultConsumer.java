@@ -4,7 +4,7 @@ import com.dienxoaychieu.chat.core.enums.ModerationActionEnum;
 import com.dienxoaychieu.chat.core.enums.ModerationStatusEnum;
 import com.dienxoaychieu.chat.core.enums.ModerationTargetTypeEnum;
 import com.dienxoaychieu.chat.core.enums.ViolationCategoryEnum;
-import com.dienxoaychieu.chat.config.AppProperties;
+import com.dienxoaychieu.chat.core.properties.AppProperties;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.ModerationAlert;
 import com.dienxoaychieu.chat.core.repositories.MessageRepository;
