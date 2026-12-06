@@ -1,0 +1,109 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: chat-mysql
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MYSQL_DATABASE: ${DB:-chat_db}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Vui long khai bao DB_PASSWORD trong .env}
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - chat-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: chat-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - chat-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./core-spring
+      dockerfile: Dockerfile
+    container_name: chat-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_HOST: mysql
+      REDIS_HOST: redis
+    expose:
+      - "8080"
+    volumes:
+      - backend_uploads:/app/uploads
+    networks:
+      - chat-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  realtime-gateway:
+    build:
+      context: ./realtime-go
+      dockerfile: Dockerfile
+    container_name: chat-realtime-gateway
+    restart: unless-stopped
+    environment:
+      REDIS_HOST: redis
+    expose:
+      - "8081"
+    networks:
+      - chat-network
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8081/readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  nginx:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: chat-nginx-gateway
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    networks:
+      - chat-network
+    depends_on:
+      backend:
+        condition: service_started
+      realtime-gateway:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  redis_data:
+  backend_uploads:
+
+networks:
+  chat-network:
+    driver: bridge
