@@ -13,8 +13,6 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-const roomDestinationPrefix = "/topic/rooms."
-
 type OutboundSubscriber struct {
 	redis      *redis.Client
 	channel    string
@@ -92,16 +90,23 @@ func (s *OutboundSubscriber) handleMessage(ctx context.Context, raw string) {
 	}
 
 	if !event.Broadcast {
-		if len(event.Usernames) > 0 {
-			s.hub.SendToUsers(event.Usernames, payloadBytes)
+		if len(event.Usernames) == 0 {
+			return
 		}
+		if event.Destination == domain.DestUserControl && event.Payload.Event == domain.RealtimeEventForceDisconnect {
+			for _, username := range event.Usernames {
+				s.hub.DisconnectUser(username, payloadBytes)
+			}
+			return
+		}
+		s.hub.SendToUsers(event.Usernames, payloadBytes)
 		return
 	}
 
-	if strings.HasPrefix(event.Destination, roomDestinationPrefix) {
-		rawRoomID := strings.TrimPrefix(event.Destination, roomDestinationPrefix)
-		roomID, err := strconv.ParseInt(rawRoomID, 10, 64)
-		if err == nil {
+	if strings.HasPrefix(event.Destination, domain.DestRoomMessagesPrefix) {
+		rawRoomID := strings.TrimPrefix(event.Destination, domain.DestRoomMessagesPrefix)
+		roomID, parseErr := strconv.ParseInt(rawRoomID, 10, 64)
+		if parseErr == nil {
 			members, memErr := s.roomReader.GetRoomMembers(ctx, roomID)
 			if memErr == nil && len(members) > 0 {
 				s.hub.SendToUsers(members, payloadBytes)

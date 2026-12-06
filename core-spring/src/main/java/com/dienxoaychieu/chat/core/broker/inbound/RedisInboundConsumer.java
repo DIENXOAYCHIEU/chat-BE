@@ -1,9 +1,11 @@
-package com.dienxoaychieu.chat.core.broker;
+package com.dienxoaychieu.chat.core.broker.inbound;
 
-import com.dienxoaychieu.chat.core.properties.AppProperties;
+import com.dienxoaychieu.chat.core.broker.BrokerConstants;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.core.properties.AppProperties;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -46,9 +48,9 @@ public class RedisInboundConsumer implements StreamListener<String, MapRecord<St
                 return;
             }
 
-            String eventName = envelope.payload().event().trim().toUpperCase();
-            if (!BrokerConstants.SUPPORTED_INBOUND_EVENTS.contains(eventName)) {
-                log.warn("Không hỗ trợ loại inbound event: {}", eventName);
+            Optional<InboundEventType> eventType = InboundEventType.fromRaw(envelope.payload().event());
+            if (eventType.isEmpty()) {
+                log.warn("Không hỗ trợ loại inbound event: {}", envelope.payload().event());
                 return;
             }
 
@@ -56,7 +58,7 @@ public class RedisInboundConsumer implements StreamListener<String, MapRecord<St
             baseUserService.validateAndAutoUnlockIfExpired(user);
 
             InboundBrokerEvent brokerEvent = new InboundBrokerEvent(
-                    user, envelope.roomId(), eventName, envelope.payload().data()
+                    user, envelope.roomId(), eventType.get(), envelope.payload().data()
             );
             runAsUser(user, () -> eventPublisher.publishEvent(brokerEvent));
         } catch (Exception ex) {

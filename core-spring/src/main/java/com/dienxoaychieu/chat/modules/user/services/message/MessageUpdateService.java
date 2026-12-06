@@ -4,7 +4,7 @@ import com.dienxoaychieu.chat.modules.user.validators.RoomLockValidator;
 import com.dienxoaychieu.chat.core.constants.AppConstants;
 import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
 import com.dienxoaychieu.chat.core.interfaces.IUpdate;
-import com.dienxoaychieu.chat.core.broker.RedisModerationProducer;
+import com.dienxoaychieu.chat.core.broker.moderation.RedisModerationProducer;
 import com.dienxoaychieu.chat.core.entities.BannedWord;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.Room;

@@ -1,8 +1,8 @@
-package com.dienxoaychieu.chat.core.broker.handlers;
+package com.dienxoaychieu.chat.core.broker.inbound.handlers;
 
-import com.dienxoaychieu.chat.core.broker.BrokerConstants;
-import com.dienxoaychieu.chat.core.broker.InboundBrokerEvent;
-import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
+import com.dienxoaychieu.chat.core.broker.inbound.InboundBrokerEvent;
+import com.dienxoaychieu.chat.core.broker.inbound.InboundEventType;
+import com.dienxoaychieu.chat.core.broker.presence.RedisPresenceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,7 @@ public class InboundPingHandler {
 
     @EventListener
     public void handle(InboundBrokerEvent brokerEvent) {
-        if (!BrokerConstants.EVENT_PING.equals(brokerEvent.event())) {
+        if (!brokerEvent.is(InboundEventType.PING)) {
             return;
         }
         redisPresenceService.touchPresence(brokerEvent.user().getUsername());

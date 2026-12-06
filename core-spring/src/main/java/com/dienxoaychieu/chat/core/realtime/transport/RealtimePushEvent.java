@@ -1,7 +1,8 @@
-package com.dienxoaychieu.chat.core.realtime;
+package com.dienxoaychieu.chat.core.realtime.transport;
 
 import java.util.List;
 
+// Sự kiện outbound đầy đủ đẩy từ Spring Boot sang Redis Pub/Sub (chat:outbound)
 public record RealtimePushEvent(
         String destination,
         List<String> usernames,

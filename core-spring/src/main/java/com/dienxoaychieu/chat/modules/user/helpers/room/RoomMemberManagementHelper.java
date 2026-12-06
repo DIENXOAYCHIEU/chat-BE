@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.user.helpers.room;
 
-import com.dienxoaychieu.chat.core.broker.RoomMemberCacheService;
+import com.dienxoaychieu.chat.core.broker.room.RoomMemberCacheService;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;

@@ -15,19 +15,23 @@ const (
 )
 
 type Client struct {
-	Username     string
-	Role         string
-	conn         *websocket.Conn
-	hub          *Hub
-	handler      *Handler
-	send         chan []byte
-	pingInterval time.Duration
-	log          *slog.Logger
-	closeOnce    sync.Once
-	onDisconnect func(client *Client)
+	UserID        int64
+	Username      string
+	Role          string
+	conn          *websocket.Conn
+	hub           *Hub
+	handler       *Handler
+	send          chan []byte
+	pingInterval  time.Duration
+	log           *slog.Logger
+	mu            sync.Mutex
+	closed        bool
+	connCloseOnce sync.Once
+	onDisconnect  func(client *Client)
 }
 
 func NewClient(
+	userID int64,
 	username string,
 	role string,
 	conn *websocket.Conn,
@@ -38,6 +42,7 @@ func NewClient(
 	onDisconnect func(client *Client),
 ) *Client {
 	return &Client{
+		UserID:       userID,
 		Username:     username,
 		Role:         role,
 		conn:         conn,
@@ -51,6 +56,12 @@ func NewClient(
 }
 
 func (c *Client) Enqueue(msg []byte) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if c.closed {
+		return
+	}
 	select {
 	case c.send <- msg:
 	default:
@@ -58,9 +69,34 @@ func (c *Client) Enqueue(msg []byte) {
 	}
 }
 
+// CloseGracefully gửi bản tin cuối (ví dụ FORCE_DISCONNECT) trước khi đóng kênh gửi để WritePump xả hết rồi tự ngắt kết nối
+func (c *Client) CloseGracefully(finalMsg []byte) {
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return
+	}
+	if len(finalMsg) > 0 {
+		select {
+		case c.send <- finalMsg:
+		default:
+			c.log.Warn("client send buffer full during graceful close", "username", c.Username)
+		}
+	}
+	c.closed = true
+	close(c.send)
+	c.mu.Unlock()
+}
+
 func (c *Client) Close() {
-	c.closeOnce.Do(func() {
+	c.mu.Lock()
+	if !c.closed {
+		c.closed = true
 		close(c.send)
+	}
+	c.mu.Unlock()
+
+	c.connCloseOnce.Do(func() {
 		_ = c.conn.Close()
 	})
 }

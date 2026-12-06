@@ -7,6 +7,8 @@ type FrameType string
 const (
 	FrameMessage     FrameType = "MESSAGE"
 	FrameTyping      FrameType = "TYPING"
+	FrameTypingStart FrameType = "TYPING_START"
+	FrameTypingStop  FrameType = "TYPING_STOP"
 	FrameReadReceipt FrameType = "READ_RECEIPT"
 	FramePing        FrameType = "PING"
 	FramePong        FrameType = "PONG"
@@ -15,7 +17,7 @@ const (
 	FrameError       FrameType = "ERROR"
 )
 
-// ClientFrame là gói tin JSON nhận từ WebSocket client
+// ClientFrame là gói tin JSON nhận từ WebSocket client (/ws)
 type ClientFrame struct {
 	Type        FrameType       `json:"type"`
 	RoomID      *int64          `json:"roomId,omitempty"`
@@ -25,10 +27,4 @@ type ClientFrame struct {
 
 type TypingPayload struct {
 	Typing bool `json:"typing"`
-}
-
-type TypingBroadcastData struct {
-	RoomID int64  `json:"roomId"`
-	UserID int64  `json:"userId,omitempty"`
-	Name   string `json:"name"`
 }

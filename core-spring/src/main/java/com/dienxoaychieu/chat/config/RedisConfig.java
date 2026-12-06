@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.config;
 
-import com.dienxoaychieu.chat.core.broker.RedisInboundConsumer;
-import com.dienxoaychieu.chat.core.broker.RedisModerationResultConsumer;
-import com.dienxoaychieu.chat.core.broker.RedisPresenceListener;
+import com.dienxoaychieu.chat.core.broker.inbound.RedisInboundConsumer;
+import com.dienxoaychieu.chat.core.broker.moderation.RedisModerationResultConsumer;
+import com.dienxoaychieu.chat.core.broker.presence.RedisPresenceListener;
 import com.dienxoaychieu.chat.core.properties.AppProperties;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;

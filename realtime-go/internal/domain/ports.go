@@ -1,20 +1,29 @@
 package domain
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
-// EventPublisher đẩy sự kiện từ client vào message broker (Redis Stream)
+// EventPublisher đẩy sự kiện từ client vào message broker (Redis Stream chat:inbound)
 type EventPublisher interface {
 	PublishInbound(ctx context.Context, event InboundClientEvent) error
 }
 
-// PresenceStore lưu và đồng bộ trạng thái Online/Offline trên Redis
+// PresenceStore lưu và đồng bộ trạng thái Online/Offline trên Redis (presence:online, presence:last_seen:*)
 type PresenceStore interface {
 	SetOnline(ctx context.Context, username string) error
+	TouchPresence(ctx context.Context, username string) error
 	SetOffline(ctx context.Context, username string) error
 }
 
-// RoomMembershipReader đọc danh sách thành viên phòng (cache từ Spring Boot)
+// RoomMembershipReader đọc danh sách thành viên phòng (cache từ Spring Boot trên room:members:*)
 type RoomMembershipReader interface {
 	GetRoomMembers(ctx context.Context, roomID int64) ([]string, error)
 	IsMember(ctx context.Context, roomID int64, username string) (bool, error)
+}
+
+// TokenBlacklistReader kiểm tra Access Token đã bị thu hồi trên Redis hay chưa (auth:blacklist:*)
+type TokenBlacklistReader interface {
+	IsTokenRevoked(ctx context.Context, userID int64, username string, issuedAt time.Time) (bool, error)
 }

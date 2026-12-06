@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.modules.user.helpers.room;
 
-import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
+import com.dienxoaychieu.chat.core.broker.presence.PresenceSnapshot;
+import com.dienxoaychieu.chat.core.broker.presence.RedisPresenceService;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
@@ -97,9 +98,9 @@ public class RoomResponseHelper {
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
-        Map<String, RedisPresenceService.PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
+        Map<String, PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
         for (RoomMemberResponse member : members) {
-            RedisPresenceService.PresenceSnapshot snapshot = presenceMap.get(member.getUsername());
+            PresenceSnapshot snapshot = presenceMap.get(member.getUsername());
             if (snapshot != null) {
                 member.setIsOnline(snapshot.online());
                 if (snapshot.lastSeen() != null) {

@@ -70,6 +70,22 @@ func (h *Hub) Unregister(client *Client) bool {
 	return false
 }
 
+// DisconnectUser gửi thông điệp cuối (như FORCE_DISCONNECT) và đóng toàn bộ socket đang mở của user
+func (h *Hub) DisconnectUser(username string, finalPayload []byte) {
+	shard := h.shardFor(username)
+	shard.mu.RLock()
+	conns := shard.users[username]
+	targets := make([]*Client, 0, len(conns))
+	for client := range conns {
+		targets = append(targets, client)
+	}
+	shard.mu.RUnlock()
+
+	for _, client := range targets {
+		client.CloseGracefully(finalPayload)
+	}
+}
+
 func (h *Hub) SubscribeRoom(username string, roomID int64) {
 	h.roomMu.Lock()
 	defer h.roomMu.Unlock()

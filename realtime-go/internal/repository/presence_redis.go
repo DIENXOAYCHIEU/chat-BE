@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	onlineUsersKey    = "presence:online"
-	lastSeenKeyPrefix = "presence:last_seen:"
+	onlineUsersKey       = "presence:online"
+	lastSeenKeyPrefix    = "presence:last_seen:"
+	localDateTimeLayout  = "2006-01-02T15:04:05.999999999"
 )
 
 type PresenceRedisRepository struct {
@@ -27,25 +28,36 @@ func NewPresenceRedisRepository(redis *redis.Client, presenceChannel string) *Pr
 }
 
 func (r *PresenceRedisRepository) SetOnline(ctx context.Context, username string) error {
-	now := time.Now().Format(time.RFC3339)
-	pipe := r.redis.Pipeline()
-	pipe.SAdd(ctx, onlineUsersKey, username)
-	pipe.Set(ctx, lastSeenKeyPrefix+username, now, 0)
-	if _, err := pipe.Exec(ctx); err != nil {
+	now := time.Now().Format(localDateTimeLayout)
+	if err := r.writePresenceState(ctx, username, true, now); err != nil {
 		return err
 	}
 	return r.publishPresence(ctx, username, true, now)
 }
 
+func (r *PresenceRedisRepository) TouchPresence(ctx context.Context, username string) error {
+	now := time.Now().Format(localDateTimeLayout)
+	return r.writePresenceState(ctx, username, true, now)
+}
+
 func (r *PresenceRedisRepository) SetOffline(ctx context.Context, username string) error {
-	now := time.Now().Format(time.RFC3339)
-	pipe := r.redis.Pipeline()
-	pipe.SRem(ctx, onlineUsersKey, username)
-	pipe.Set(ctx, lastSeenKeyPrefix+username, now, 0)
-	if _, err := pipe.Exec(ctx); err != nil {
+	now := time.Now().Format(localDateTimeLayout)
+	if err := r.writePresenceState(ctx, username, false, now); err != nil {
 		return err
 	}
 	return r.publishPresence(ctx, username, false, now)
+}
+
+func (r *PresenceRedisRepository) writePresenceState(ctx context.Context, username string, online bool, lastSeen string) error {
+	pipe := r.redis.Pipeline()
+	if online {
+		pipe.SAdd(ctx, onlineUsersKey, username)
+	} else {
+		pipe.SRem(ctx, onlineUsersKey, username)
+	}
+	pipe.Set(ctx, lastSeenKeyPrefix+username, lastSeen, 0)
+	_, err := pipe.Exec(ctx)
+	return err
 }
 
 func (r *PresenceRedisRepository) publishPresence(ctx context.Context, username string, online bool, lastActiveAt string) error {

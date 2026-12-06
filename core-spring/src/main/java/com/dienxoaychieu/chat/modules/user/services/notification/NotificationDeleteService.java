@@ -5,7 +5,7 @@ import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.NotificationRealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.modules.user.helpers.notification.NotificationRealtimeHelper;
@@ -44,7 +44,7 @@ public class NotificationDeleteService implements IDelete<Void, Long> {
         recipientRepository.save(state);
         realtimeHelper.sendToUser(
                 currentUser.getUsername(),
-                RealtimeEvents.NOTIFICATION_DELETED,
+                NotificationRealtimeEvents.NOTIFICATION_DELETED,
                 notificationMapper.toNotificationResponse(notification, state)
         );
         return null;

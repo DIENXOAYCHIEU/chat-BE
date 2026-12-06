@@ -9,7 +9,7 @@ import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.NotificationRealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationRespondRequest;
@@ -72,7 +72,7 @@ public class NotificationFriendRespondService implements IUpdate<NotificationRes
         if (notification.getSender() != null) {
             realtimeHelper.sendToUser(
                     notification.getSender().getUsername(),
-                    RealtimeEvents.NOTIFICATION_UPDATED,
+                    NotificationRealtimeEvents.NOTIFICATION_UPDATED,
                     response
             );
         }

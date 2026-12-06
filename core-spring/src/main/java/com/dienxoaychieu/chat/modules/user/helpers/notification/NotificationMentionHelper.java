@@ -6,7 +6,7 @@ import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
 import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.NotificationRealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
@@ -59,7 +59,7 @@ public class NotificationMentionHelper {
 
         savedStates.forEach(state -> {
             NotificationResponse response = notificationMapper.toNotificationResponse(state.getNotification(), state);
-            realtimeHelper.sendToUser(state.getRecipient().getUsername(), RealtimeEvents.NEW_NOTIFICATION, response);
+            realtimeHelper.sendToUser(state.getRecipient().getUsername(), NotificationRealtimeEvents.NEW_NOTIFICATION, response);
         });
     }
 }

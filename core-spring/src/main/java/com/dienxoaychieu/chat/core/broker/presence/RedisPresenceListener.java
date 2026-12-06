@@ -1,4 +1,4 @@
-package com.dienxoaychieu.chat.core.broker;
+package com.dienxoaychieu.chat.core.broker.presence;
 
 import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ public class RedisPresenceListener implements MessageListener {
         String body = new String(message.getBody(), StandardCharsets.UTF_8);
         try {
             JsonNode root = objectMapper.readTree(body);
-            String username = root.path("username").asText("");
+            String username = root.path("username").asString("");
             if (username.isBlank()) {
                 return;
             }

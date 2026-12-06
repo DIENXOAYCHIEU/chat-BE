@@ -1,10 +1,11 @@
-package com.dienxoaychieu.chat.core.broker;
+package com.dienxoaychieu.chat.core.broker.presence;
 
-import com.dienxoaychieu.chat.core.realtime.PresenceUpdate;
+import com.dienxoaychieu.chat.core.broker.BrokerConstants;
 import com.dienxoaychieu.chat.core.realtime.RealtimeDestinations;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEventPublisher;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
-import com.dienxoaychieu.chat.core.realtime.RealtimePayload;
+import com.dienxoaychieu.chat.core.realtime.events.PresenceRealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.PresenceUpdate;
+import com.dienxoaychieu.chat.core.realtime.transport.RealtimeEventPublisher;
+import com.dienxoaychieu.chat.core.realtime.transport.RealtimePayload;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -30,8 +31,6 @@ public class RedisPresenceService {
     private final UserRepository userRepository;
     private final RealtimeEventPublisher realtimeEventPublisher;
 
-    public record PresenceSnapshot(boolean online, LocalDateTime lastSeen) {}
-
     public void markOnline(String username) {
         LocalDateTime now = LocalDateTime.now();
         boolean wasOffline = !isOnline(username);
@@ -44,7 +43,7 @@ public class RedisPresenceService {
                     realtimeEventPublisher.broadcast(
                             RealtimeDestinations.PRESENCE,
                             RealtimePayload.of(
-                                    RealtimeEvents.USER_ONLINE,
+                                    PresenceRealtimeEvents.USER_ONLINE,
                                     new PresenceUpdate(user.getId(), username, true, now)
                             )
                     )
@@ -64,7 +63,7 @@ public class RedisPresenceService {
             realtimeEventPublisher.broadcast(
                     RealtimeDestinations.PRESENCE,
                     RealtimePayload.of(
-                            RealtimeEvents.USER_OFFLINE,
+                            PresenceRealtimeEvents.USER_OFFLINE,
                             new PresenceUpdate(user.getId(), username, false, now)
                     )
             );

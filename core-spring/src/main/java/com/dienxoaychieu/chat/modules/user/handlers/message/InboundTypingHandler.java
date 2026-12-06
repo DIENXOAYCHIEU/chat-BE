@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.user.handlers.message;
 
-import com.dienxoaychieu.chat.core.broker.BrokerConstants;
-import com.dienxoaychieu.chat.core.broker.InboundBrokerEvent;
+import com.dienxoaychieu.chat.core.broker.inbound.InboundBrokerEvent;
+import com.dienxoaychieu.chat.core.broker.inbound.InboundEventType;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
 import com.dienxoaychieu.chat.modules.user.dtos.message.TypingEventPayload;
@@ -20,9 +20,8 @@ public class InboundTypingHandler {
 
     @EventListener
     public void handle(InboundBrokerEvent brokerEvent) {
-        String event = brokerEvent.event();
-        if (!BrokerConstants.EVENT_TYPING_START.equals(event)
-                && !BrokerConstants.EVENT_TYPING_STOP.equals(event)) {
+        if (!brokerEvent.is(InboundEventType.TYPING_START)
+                && !brokerEvent.is(InboundEventType.TYPING_STOP)) {
             return;
         }
         Long roomId = brokerEvent.roomId();
@@ -31,7 +30,7 @@ public class InboundTypingHandler {
         }
         User user = brokerEvent.user();
         baseRoomService.validateMemberInRoom(roomId, user.getId());
-        boolean isTyping = BrokerConstants.EVENT_TYPING_START.equals(event);
+        boolean isTyping = brokerEvent.is(InboundEventType.TYPING_START);
 
         TypingEventPayload eventPayload = new TypingEventPayload(roomId, user.getId(), user.getName());
         messageRealtimeHelper.sendTypingStatus(roomId, isTyping, eventPayload);

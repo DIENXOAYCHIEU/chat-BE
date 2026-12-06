@@ -1,7 +1,8 @@
-package com.dienxoaychieu.chat.core.broker;
+package com.dienxoaychieu.chat.core.broker.outbound;
 
 import com.dienxoaychieu.chat.core.properties.AppProperties;
-import com.dienxoaychieu.chat.core.realtime.RealtimePushEvent;
+import com.dienxoaychieu.chat.core.realtime.transport.RealtimeOutboundTransport;
+import com.dienxoaychieu.chat.core.realtime.transport.RealtimePushEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -11,15 +12,17 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
+// Phát sự kiện RealtimePushEvent lên kênh Redis Pub/Sub chat:outbound sau khi transaction commit
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class RedisOutboundPublisher {
+public class RedisOutboundPublisher implements RealtimeOutboundTransport {
 
     private final StringRedisTemplate stringRedisTemplate;
     private final ObjectMapper objectMapper;
     private final AppProperties appProperties;
 
+    @Override
     public void publish(RealtimePushEvent event) {
         if (TransactionSynchronizationManager.isSynchronizationActive()
                 && TransactionSynchronizationManager.isActualTransactionActive()) {

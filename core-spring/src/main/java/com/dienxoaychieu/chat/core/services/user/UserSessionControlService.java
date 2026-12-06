@@ -2,11 +2,11 @@ package com.dienxoaychieu.chat.core.services.user;
 
 import com.dienxoaychieu.chat.core.broker.BrokerConstants;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.realtime.RealtimeDestinations;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEventPublisher;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
-import com.dienxoaychieu.chat.core.realtime.RealtimePayload;
 import com.dienxoaychieu.chat.core.properties.JwtProperties;
+import com.dienxoaychieu.chat.core.realtime.RealtimeDestinations;
+import com.dienxoaychieu.chat.core.realtime.events.ControlRealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.transport.RealtimeEventPublisher;
+import com.dienxoaychieu.chat.core.realtime.transport.RealtimePayload;
 import java.time.Duration;
 import java.util.Date;
 import java.util.Map;
@@ -60,7 +60,7 @@ public class UserSessionControlService {
                 user.getUsername(),
                 RealtimeDestinations.USER_CONTROL,
                 RealtimePayload.of(
-                        RealtimeEvents.FORCE_DISCONNECT,
+                        ControlRealtimeEvents.FORCE_DISCONNECT,
                         Map.of(
                                 "userId", user.getId() != null ? user.getId() : 0L,
                                 "username", user.getUsername(),

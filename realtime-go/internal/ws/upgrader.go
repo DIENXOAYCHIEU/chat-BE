@@ -15,6 +15,7 @@ import (
 type Upgrader struct {
 	upgrader     websocket.Upgrader
 	verifier     *auth.JWTVerifier
+	blacklist    domain.TokenBlacklistReader
 	hub          *Hub
 	handler      *Handler
 	presence     domain.PresenceStore
@@ -25,6 +26,7 @@ type Upgrader struct {
 func NewUpgrader(
 	allowedOrigins []string,
 	verifier *auth.JWTVerifier,
+	blacklist domain.TokenBlacklistReader,
 	hub *Hub,
 	handler *Handler,
 	presence domain.PresenceStore,
@@ -33,6 +35,7 @@ func NewUpgrader(
 ) *Upgrader {
 	u := &Upgrader{
 		verifier:     verifier,
+		blacklist:    blacklist,
 		hub:          hub,
 		handler:      handler,
 		presence:     presence,
@@ -61,6 +64,22 @@ func (u *Upgrader) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if u.blacklist != nil {
+		var issuedAt time.Time
+		if claims.IssuedAt != nil {
+			issuedAt = claims.IssuedAt.Time
+		}
+		checkCtx, cancelCheck := context.WithTimeout(r.Context(), 2*time.Second)
+		revoked, checkErr := u.blacklist.IsTokenRevoked(checkCtx, claims.UserID, claims.Subject, issuedAt)
+		cancelCheck()
+		if checkErr != nil {
+			u.log.Warn("failed to check token blacklist, skipping", "username", claims.Subject, "error", checkErr)
+		} else if revoked {
+			http.Error(w, "Unauthorized: token has been revoked", http.StatusUnauthorized)
+			return
+		}
+	}
+
 	conn, err := u.upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		u.log.Warn("websocket upgrade failed", "error", err)
@@ -68,6 +87,7 @@ func (u *Upgrader) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	client := NewClient(
+		claims.UserID,
 		claims.Subject,
 		claims.Role,
 		conn,

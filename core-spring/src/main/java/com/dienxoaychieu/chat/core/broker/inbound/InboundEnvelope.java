@@ -1,8 +1,9 @@
-package com.dienxoaychieu.chat.core.broker;
+package com.dienxoaychieu.chat.core.broker.inbound;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.databind.JsonNode;
 
+// Envelope JSON nhận từ Redis Stream chat:inbound
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record InboundEnvelope(
         String eventId,

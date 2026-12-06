@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.user.handlers.room;
 
-import com.dienxoaychieu.chat.core.broker.BrokerConstants;
-import com.dienxoaychieu.chat.core.broker.InboundBrokerEvent;
+import com.dienxoaychieu.chat.core.broker.inbound.InboundBrokerEvent;
+import com.dienxoaychieu.chat.core.broker.inbound.InboundEventType;
 import com.dienxoaychieu.chat.core.interfaces.IUpdate;
 import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomUpdateLastMsgDtRequest;
@@ -19,7 +19,7 @@ public class InboundReadReceiptHandler {
 
     @EventListener
     public void handle(InboundBrokerEvent brokerEvent) {
-        if (!BrokerConstants.EVENT_READ_RECEIPT.equals(brokerEvent.event())) {
+        if (!brokerEvent.is(InboundEventType.READ_RECEIPT)) {
             return;
         }
         Long roomId = brokerEvent.roomId();

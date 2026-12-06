@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.core.services.notification;
 
 import com.dienxoaychieu.chat.core.realtime.RealtimeDestinations;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.NotificationRealtimeEvents;
 import com.dienxoaychieu.chat.core.services.realtime.BaseRealtimeService;
 import java.util.Collection;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +14,7 @@ public abstract class BaseNotificationRealtimeService<N> {
 
     // Gửi thông báo mới realtime tới một người dùng cụ thể
     public void sendToUser(String username, N notification) {
-        sendToUser(username, RealtimeEvents.NEW_NOTIFICATION, notification);
+        sendToUser(username, NotificationRealtimeEvents.NEW_NOTIFICATION, notification);
     }
 
     // Gửi thông báo realtime tới một người dùng kèm tên sự kiện tùy chỉnh
@@ -27,7 +27,7 @@ public abstract class BaseNotificationRealtimeService<N> {
         baseRealtimeService.sendToUsers(
                 usernames,
                 RealtimeDestinations.USER_NOTIFICATIONS,
-                RealtimeEvents.NEW_NOTIFICATION,
+                NotificationRealtimeEvents.NEW_NOTIFICATION,
                 notification
         );
     }
@@ -36,7 +36,7 @@ public abstract class BaseNotificationRealtimeService<N> {
     public void sendToAll(N notification) {
         baseRealtimeService.broadcast(
                 RealtimeDestinations.GLOBAL_NOTIFICATIONS,
-                RealtimeEvents.NEW_NOTIFICATION,
+                NotificationRealtimeEvents.NEW_NOTIFICATION,
                 notification
         );
     }
@@ -46,7 +46,7 @@ public abstract class BaseNotificationRealtimeService<N> {
         baseRealtimeService.sendToUser(
                 username,
                 RealtimeDestinations.USER_NOTIFICATIONS,
-                RealtimeEvents.NOTIFICATIONS_READ_ALL,
+                NotificationRealtimeEvents.NOTIFICATIONS_READ_ALL,
                 unreadCountPayload
         );
     }
@@ -56,7 +56,7 @@ public abstract class BaseNotificationRealtimeService<N> {
         baseRealtimeService.sendToUser(
                 username,
                 RealtimeDestinations.USER_NOTIFICATIONS,
-                RealtimeEvents.ROOM_MESSAGE_NOTIFICATIONS_READ,
+                NotificationRealtimeEvents.ROOM_MESSAGE_NOTIFICATIONS_READ,
                 roomId
         );
     }
@@ -66,7 +66,7 @@ public abstract class BaseNotificationRealtimeService<N> {
         baseRealtimeService.sendToUser(
                 username,
                 RealtimeDestinations.USER_NOTIFICATIONS,
-                RealtimeEvents.NOTIFICATION_DELETED,
+                NotificationRealtimeEvents.NOTIFICATION_DELETED,
                 payload
         );
     }
@@ -76,7 +76,7 @@ public abstract class BaseNotificationRealtimeService<N> {
         baseRealtimeService.sendToUsers(
                 usernames,
                 RealtimeDestinations.USER_NOTIFICATIONS,
-                RealtimeEvents.NOTIFICATION_DELETED,
+                NotificationRealtimeEvents.NOTIFICATION_DELETED,
                 payload
         );
     }
@@ -85,7 +85,7 @@ public abstract class BaseNotificationRealtimeService<N> {
     public void sendNotificationDeletedToAll(Object payload) {
         baseRealtimeService.broadcast(
                 RealtimeDestinations.GLOBAL_NOTIFICATIONS,
-                RealtimeEvents.NOTIFICATION_DELETED,
+                NotificationRealtimeEvents.NOTIFICATION_DELETED,
                 payload
         );
     }

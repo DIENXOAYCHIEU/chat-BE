@@ -5,7 +5,7 @@ import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.NotificationRealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
@@ -49,7 +49,7 @@ public class NotificationFriendCancelService implements IDelete<Void, Long> {
         notificationRepository.hardDeleteById(notification.getId());
 
         // 3. Thông báo real-time để người nhận gỡ lời mời khỏi giao diện
-        realtimeHelper.sendToUser(targetUser.getUsername(), RealtimeEvents.NOTIFICATION_DELETED, response);
+        realtimeHelper.sendToUser(targetUser.getUsername(), NotificationRealtimeEvents.NOTIFICATION_DELETED, response);
 
         return null;
     }

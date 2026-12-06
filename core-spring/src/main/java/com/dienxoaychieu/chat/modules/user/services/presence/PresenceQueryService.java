@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.modules.user.services.presence;
 
-import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
+import com.dienxoaychieu.chat.core.broker.presence.PresenceSnapshot;
+import com.dienxoaychieu.chat.core.broker.presence.RedisPresenceService;
 import com.dienxoaychieu.chat.core.entities.Contact;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
@@ -83,13 +84,13 @@ public class PresenceQueryService {
                 .distinct()
                 .toList();
 
-        Map<String, RedisPresenceService.PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
+        Map<String, PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
         return users.stream()
                 .map(user -> toResponse(user, presenceMap.get(user.getUsername())))
                 .toList();
     }
 
-    private UserPresenceResponse toResponse(User user, RedisPresenceService.PresenceSnapshot snapshot) {
+    private UserPresenceResponse toResponse(User user, PresenceSnapshot snapshot) {
         boolean online = snapshot != null && snapshot.online();
         LocalDateTime lastSeen = (snapshot != null && snapshot.lastSeen() != null)
                 ? snapshot.lastSeen()

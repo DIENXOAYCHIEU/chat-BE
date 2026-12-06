@@ -7,7 +7,7 @@ import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.core.enums.NotificationTargetEnum;
 import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.NotificationRealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
@@ -163,8 +163,8 @@ public class NotificationMessageHelper {
         }
         List<NotificationRecipient> savedNewStates = recipientRepository.saveAll(newStates);
 
-        updatedStates.forEach(state -> sendNotification(state, RealtimeEvents.NOTIFICATION_UPDATED));
-        savedNewStates.forEach(state -> sendNotification(state, RealtimeEvents.NEW_NOTIFICATION));
+        updatedStates.forEach(state -> sendNotification(state, NotificationRealtimeEvents.NOTIFICATION_UPDATED));
+        savedNewStates.forEach(state -> sendNotification(state, NotificationRealtimeEvents.NEW_NOTIFICATION));
     }
 
     private void sendNotification(NotificationRecipient state, String event) {

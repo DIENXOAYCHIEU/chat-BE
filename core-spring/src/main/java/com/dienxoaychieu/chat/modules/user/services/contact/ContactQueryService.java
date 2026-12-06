@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.modules.user.services.contact;
 
-import com.dienxoaychieu.chat.core.broker.RedisPresenceService;
+import com.dienxoaychieu.chat.core.broker.presence.PresenceSnapshot;
+import com.dienxoaychieu.chat.core.broker.presence.RedisPresenceService;
 import com.dienxoaychieu.chat.core.entities.Contact;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
@@ -102,9 +103,9 @@ public class ContactQueryService {
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
-        Map<String, RedisPresenceService.PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
+        Map<String, PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
         for (ContactResponse contact : contacts) {
-            RedisPresenceService.PresenceSnapshot snapshot = presenceMap.get(contact.getUsername());
+            PresenceSnapshot snapshot = presenceMap.get(contact.getUsername());
             if (snapshot != null) {
                 contact.setOnline(snapshot.online());
                 if (snapshot.lastSeen() != null) {

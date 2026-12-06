@@ -1,6 +1,7 @@
 package config
 
 import (
+	"net"
 	"os"
 	"strings"
 	"time"
@@ -42,7 +43,7 @@ func Load() Config {
 	return Config{
 		Port:            getEnv("PORT", getEnv("GO_GATEWAY_PORT", "8081")),
 		JWTSecret:       getEnv("JWT_SECRET", "SECRET_KEY_123456789_SECRET_KEY_123456789"),
-		RedisAddr:       getEnv("REDIS_ADDR", "localhost:6379"),
+		RedisAddr:       resolveRedisAddr(),
 		RedisPassword:   os.Getenv("REDIS_PASSWORD"),
 		PingInterval:    pingInterval,
 		AllowedOrigins:  origins,
@@ -51,6 +52,15 @@ func Load() Config {
 		InboundStream:   getEnv("REDIS_STREAM_INBOUND", "chat:inbound"),
 		PresenceChannel: getEnv("REDIS_CHANNEL_PRESENCE", "chat:presence"),
 	}
+}
+
+func resolveRedisAddr() string {
+	if addr := strings.TrimSpace(os.Getenv("REDIS_ADDR")); addr != "" {
+		return addr
+	}
+	host := getEnv("REDIS_HOST", "localhost")
+	port := getEnv("REDIS_PORT", "6379")
+	return net.JoinHostPort(host, port)
 }
 
 func getEnv(key, fallback string) string {

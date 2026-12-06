@@ -5,7 +5,7 @@ import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.entities.NotificationRecipient;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
-import com.dienxoaychieu.chat.core.realtime.RealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.NotificationRealtimeEvents;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
@@ -45,7 +45,7 @@ public class NotificationMarkReadService implements IUpdate<NotificationResponse
 
         NotificationResponse response = notificationMapper.toNotificationResponse(notification, state);
         if (statusChanged) {
-            realtimeHelper.sendToUser(currentUser.getUsername(), RealtimeEvents.NOTIFICATION_READ, response);
+            realtimeHelper.sendToUser(currentUser.getUsername(), NotificationRealtimeEvents.NOTIFICATION_READ, response);
         }
         return response;
     }

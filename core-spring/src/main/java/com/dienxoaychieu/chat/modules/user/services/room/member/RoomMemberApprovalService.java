@@ -4,7 +4,7 @@ import com.dienxoaychieu.chat.modules.user.validators.RoomLockValidator;
 import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
 import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.core.interfaces.IUpdate;
-import com.dienxoaychieu.chat.core.broker.RoomMemberCacheService;
+import com.dienxoaychieu.chat.core.broker.room.RoomMemberCacheService;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;

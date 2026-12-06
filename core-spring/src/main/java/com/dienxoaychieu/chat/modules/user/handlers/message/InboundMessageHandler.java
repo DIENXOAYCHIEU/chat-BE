@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.user.handlers.message;
 
-import com.dienxoaychieu.chat.core.broker.BrokerConstants;
-import com.dienxoaychieu.chat.core.broker.InboundBrokerEvent;
-import com.dienxoaychieu.chat.core.broker.RoomMemberCacheService;
+import com.dienxoaychieu.chat.core.broker.inbound.InboundBrokerEvent;
+import com.dienxoaychieu.chat.core.broker.inbound.InboundEventType;
+import com.dienxoaychieu.chat.core.broker.room.RoomMemberCacheService;
 import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
 import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageCreateRequest;
@@ -24,7 +24,7 @@ public class InboundMessageHandler {
 
     @EventListener
     public void handle(InboundBrokerEvent brokerEvent) {
-        if (!BrokerConstants.EVENT_MESSAGE.equals(brokerEvent.event())) {
+        if (!brokerEvent.is(InboundEventType.MESSAGE)) {
             return;
         }
         Long roomId = brokerEvent.roomId();

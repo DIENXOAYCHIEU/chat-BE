@@ -22,12 +22,22 @@ func main() {
 	redisClient := broker.NewRedisClient(cfg.RedisAddr, cfg.RedisPassword)
 	presenceRepo := repository.NewPresenceRedisRepository(redisClient, cfg.PresenceChannel)
 	roomCacheRepo := repository.NewRoomCacheRedisRepository(redisClient)
+	tokenBlacklistRepo := repository.NewTokenBlacklistRedisRepository(redisClient)
 
 	inboundPub := broker.NewInboundPublisher(redisClient, cfg.InboundStream)
 	hub := ws.NewHub()
 	handler := ws.NewHandler(hub, inboundPub, presenceRepo, roomCacheRepo, log)
 	verifier := auth.NewJWTVerifier(cfg.JWTSecret)
-	upgrader := ws.NewUpgrader(cfg.AllowedOrigins, verifier, hub, handler, presenceRepo, cfg.PingInterval, log)
+	upgrader := ws.NewUpgrader(
+		cfg.AllowedOrigins,
+		verifier,
+		tokenBlacklistRepo,
+		hub,
+		handler,
+		presenceRepo,
+		cfg.PingInterval,
+		log,
+	)
 
 	workerCtx, cancelWorkers := context.WithCancel(context.Background())
 	outboundSub := broker.NewOutboundSubscriber(redisClient, cfg.OutboundChannel, hub, roomCacheRepo, log)

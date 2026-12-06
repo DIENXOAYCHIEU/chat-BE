@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.core.services.realtime;
 
-import com.dienxoaychieu.chat.core.realtime.RealtimeEventPublisher;
-import com.dienxoaychieu.chat.core.realtime.RealtimePayload;
+import com.dienxoaychieu.chat.core.realtime.transport.RealtimeEventPublisher;
+import com.dienxoaychieu.chat.core.realtime.transport.RealtimePayload;
 import java.util.Collection;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

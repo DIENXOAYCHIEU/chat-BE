@@ -1,12 +1,13 @@
-package com.dienxoaychieu.chat.core.broker;
+package com.dienxoaychieu.chat.core.broker.moderation;
 
+import com.dienxoaychieu.chat.core.broker.BrokerConstants;
+import com.dienxoaychieu.chat.core.entities.Message;
+import com.dienxoaychieu.chat.core.entities.ModerationAlert;
 import com.dienxoaychieu.chat.core.enums.ModerationActionEnum;
 import com.dienxoaychieu.chat.core.enums.ModerationStatusEnum;
 import com.dienxoaychieu.chat.core.enums.ModerationTargetTypeEnum;
 import com.dienxoaychieu.chat.core.enums.ViolationCategoryEnum;
 import com.dienxoaychieu.chat.core.properties.AppProperties;
-import com.dienxoaychieu.chat.core.entities.Message;
-import com.dienxoaychieu.chat.core.entities.ModerationAlert;
 import com.dienxoaychieu.chat.core.repositories.MessageRepository;
 import com.dienxoaychieu.chat.core.repositories.ModerationAlertRepository;
 import java.util.Map;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+// Nhận kết quả chấm điểm từ AI Worker trên Redis Stream moderation:results và tạo ModerationAlert
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -31,7 +33,6 @@ public class RedisModerationResultConsumer implements StreamListener<String, Map
     private final MessageRepository messageRepository;
     private final ModerationAlertRepository moderationAlertRepository;
 
-    // Nhận kết quả chấm điểm từ worker AI trên Redis Stream và sinh ModerationAlert nếu vượt ngưỡng
     @Override
     @Transactional
     public void onMessage(MapRecord<String, String, String> record) {

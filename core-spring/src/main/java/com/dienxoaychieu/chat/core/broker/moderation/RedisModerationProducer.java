@@ -1,7 +1,8 @@
-package com.dienxoaychieu.chat.core.broker;
+package com.dienxoaychieu.chat.core.broker.moderation;
 
-import com.dienxoaychieu.chat.core.properties.AppProperties;
+import com.dienxoaychieu.chat.core.broker.BrokerConstants;
 import com.dienxoaychieu.chat.core.entities.Message;
+import com.dienxoaychieu.chat.core.properties.AppProperties;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tools.jackson.databind.ObjectMapper;
 
+// Đẩy tin nhắn sang Redis Stream moderation:tasks cho AI Moderation Worker xử lý bất đồng bộ
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -22,7 +24,6 @@ public class RedisModerationProducer {
     private final ObjectMapper objectMapper;
     private final AppProperties appProperties;
 
-    // Đẩy tin nhắn vào Redis Stream sau khi commit DB để worker AI chấm điểm bất đồng bộ
     public void enqueueForAiModeration(Message message) {
         if (message == null || message.getId() == null) {
             return;

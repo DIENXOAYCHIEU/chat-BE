@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.user.helpers.message;
 
-import com.dienxoaychieu.chat.core.broker.RedisModerationProducer;
+import com.dienxoaychieu.chat.core.broker.moderation.RedisModerationProducer;
 import com.dienxoaychieu.chat.core.entities.BannedWord;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.Room;
