@@ -4,7 +4,7 @@ import com.dienxoaychieu.chat.core.broker.BrokerConstants;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.properties.AppProperties;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
-import java.util.List;
+import com.dienxoaychieu.chat.security.SecurityContextHelper;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,9 +12,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.connection.stream.MapRecord;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.stream.StreamListener;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
@@ -60,26 +57,16 @@ public class RedisInboundConsumer implements StreamListener<String, MapRecord<St
             InboundBrokerEvent brokerEvent = new InboundBrokerEvent(
                     user, envelope.roomId(), eventType.get(), envelope.payload().data()
             );
-            runAsUser(user, () -> eventPublisher.publishEvent(brokerEvent));
+            SecurityContextHelper.runAsUser(
+                    user.getUsername(),
+                    user.getRole(),
+                    () -> eventPublisher.publishEvent(brokerEvent)
+            );
         } catch (Exception ex) {
             log.error("Lỗi xử lý sự kiện từ Redis Stream {} (recordId={}): {}",
                     streamKey, record.getId(), ex.getMessage(), ex);
         } finally {
             stringRedisTemplate.opsForStream().acknowledge(streamKey, group, record.getId());
-        }
-    }
-
-    private void runAsUser(User user, Runnable action) {
-        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
-                user.getUsername(),
-                null,
-                List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
-        );
-        SecurityContextHolder.getContext().setAuthentication(auth);
-        try {
-            action.run();
-        } finally {
-            SecurityContextHolder.clearContext();
         }
     }
 }

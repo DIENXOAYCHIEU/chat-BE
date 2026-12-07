@@ -25,7 +25,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-// Tạo/gộp thông báo tin nhắn mới theo phòng và đánh dấu đã đọc khi mở phòng
 @Component
 @RequiredArgsConstructor
 public class NotificationMessageHelper {
@@ -42,7 +41,6 @@ public class NotificationMessageHelper {
     private final NotificationRealtimeHelper realtimeHelper;
     private final NotificationMentionHelper notificationMentionHelper;
 
-    // Tạo mới hoặc gộp thông báo tin nhắn / nhắc tên (@Mention) theo phòng chat và tôn trọng cấu hình tắt thông báo cá nhân
     @Transactional
     public void notifyNewMessage(
             User sender,
@@ -56,10 +54,6 @@ public class NotificationMessageHelper {
             return;
         }
 
-        Set<Long> mentionSet = mentionedUserIds != null
-                ? new HashSet<>(mentionedUserIds)
-                : Collections.emptySet();
-
         List<User> recipients = roomDetails.stream()
                 .filter(detail -> detail.getUser() != null && !detail.getUser().getId().equals(sender.getId()))
                 .filter(detail -> !detail.isNotificationsSilenced())
@@ -69,29 +63,25 @@ public class NotificationMessageHelper {
             return;
         }
 
-        String title = roomName != null && !roomName.isBlank() ? roomName : sender.getName();
+        Set<Long> mentionSet = mentionedUserIds != null ? new HashSet<>(mentionedUserIds) : Collections.emptySet();
+        String title = (roomName != null && !roomName.isBlank()) ? roomName : sender.getName();
         String safePreview = previewContent != null ? previewContent : "";
-        String standardContent = truncate(sender.getName() + ": " + safePreview);
-        String mentionContent = truncate(sender.getName() + " đã nhắc đến bạn: " + safePreview);
 
-        List<User> mentionedRecipients = recipients.stream()
-                .filter(user -> mentionSet.contains(user.getId()))
-                .toList();
-        List<User> standardRecipients = recipients.stream()
-                .filter(user -> !mentionSet.contains(user.getId()))
-                .toList();
+        Map<Boolean, List<User>> partitioned = recipients.stream()
+                .collect(Collectors.partitioningBy(user -> mentionSet.contains(user.getId())));
 
-        notificationMentionHelper.dispatchMentionNotifications(sender, roomId, title, mentionContent, mentionedRecipients);
-        dispatchGroupedMessageNotifications(sender, roomId, title, standardContent, standardRecipients);
+        notificationMentionHelper.dispatchMentionNotifications(
+                sender, roomId, title, truncate(sender.getName() + " đã nhắc đến bạn: " + safePreview), partitioned.get(true)
+        );
+        dispatchGroupedMessageNotifications(
+                sender, roomId, title, truncate(sender.getName() + ": " + safePreview), partitioned.get(false)
+        );
     }
 
-    // Tự động đánh dấu đã đọc toàn bộ thông báo NEW_MESSAGE và MENTION của một phòng khi user mở phòng chat
     @Transactional
     public void markRoomMessagesAsRead(User user, Long roomId) {
         int updatedRows = recipientRepository.markRoomMessageNotificationsAsRead(
-                user.getId(),
-                ROOM_MESSAGE_NOTIFICATION_TYPES,
-                roomId
+                user.getId(), ROOM_MESSAGE_NOTIFICATION_TYPES, roomId
         );
         if (updatedRows > 0) {
             realtimeHelper.sendRoomMessagesRead(user.getUsername(), roomId);
@@ -99,11 +89,7 @@ public class NotificationMessageHelper {
     }
 
     private void dispatchGroupedMessageNotifications(
-            User sender,
-            Long roomId,
-            String title,
-            String content,
-            List<User> recipients
+            User sender, Long roomId, String title, String content, List<User> recipients
     ) {
         if (recipients.isEmpty()) {
             return;
@@ -111,60 +97,49 @@ public class NotificationMessageHelper {
 
         Map<Long, NotificationRecipient> unreadByRecipient = recipientRepository
                 .findUnreadMessageStatesByRoom(
-                        roomId,
-                        NotificationTypeEnum.NEW_MESSAGE,
-                        recipients.stream().map(User::getId).toList()
+                        roomId, NotificationTypeEnum.NEW_MESSAGE, recipients.stream().map(User::getId).toList()
                 )
                 .stream()
-                .collect(Collectors.toMap(
-                        state -> state.getRecipient().getId(),
-                        Function.identity(),
-                        (first, ignored) -> first
-                ));
+                .collect(Collectors.toMap(s -> s.getRecipient().getId(), Function.identity(), (first, ignored) -> first));
 
         List<NotificationRecipient> updatedStates = new ArrayList<>();
-        List<Notification> existingNotifications = new ArrayList<>();
-        List<User> newNotificationRecipients = new ArrayList<>();
-        List<Notification> newNotifications = new ArrayList<>();
+        List<NotificationRecipient> newStates = new ArrayList<>();
 
         for (User recipient : recipients) {
             NotificationRecipient existingState = unreadByRecipient.get(recipient.getId());
             if (existingState != null) {
-                Notification existingNotification = existingState.getNotification();
-                existingNotification.setSender(sender);
-                existingNotification.setTitle(title);
-                existingNotification.setContent(content);
-                existingNotifications.add(existingNotification);
+                Notification notification = existingState.getNotification();
+                notification.setSender(sender);
+                notification.setTitle(title);
+                notification.setContent(content);
                 updatedStates.add(existingState);
-                continue;
+            } else {
+                Notification newNoti = buildMessageNotification(sender, roomId, title, content);
+                newStates.add(NotificationRecipient.builder().notification(newNoti).recipient(recipient).build());
             }
-
-            newNotifications.add(Notification.builder()
-                    .sender(sender)
-                    .targetType(NotificationTargetEnum.SPECIFIC)
-                    .type(NotificationTypeEnum.NEW_MESSAGE)
-                    .status(NotificationStatusEnum.NONE)
-                    .title(title)
-                    .content(content)
-                    .roomId(roomId)
-                    .build());
-            newNotificationRecipients.add(recipient);
         }
 
-        notificationRepository.saveAll(existingNotifications);
-        List<Notification> savedNotifications = notificationRepository.saveAll(newNotifications);
-
-        List<NotificationRecipient> newStates = new ArrayList<>();
-        for (int index = 0; index < savedNotifications.size(); index++) {
-            newStates.add(NotificationRecipient.builder()
-                    .notification(savedNotifications.get(index))
-                    .recipient(newNotificationRecipients.get(index))
-                    .build());
+        if (!updatedStates.isEmpty()) {
+            notificationRepository.saveAll(updatedStates.stream().map(NotificationRecipient::getNotification).toList());
+            updatedStates.forEach(state -> sendNotification(state, NotificationRealtimeEvents.NOTIFICATION_UPDATED));
         }
-        List<NotificationRecipient> savedNewStates = recipientRepository.saveAll(newStates);
 
-        updatedStates.forEach(state -> sendNotification(state, NotificationRealtimeEvents.NOTIFICATION_UPDATED));
-        savedNewStates.forEach(state -> sendNotification(state, NotificationRealtimeEvents.NEW_NOTIFICATION));
+        if (!newStates.isEmpty()) {
+            notificationRepository.saveAll(newStates.stream().map(NotificationRecipient::getNotification).toList());
+            recipientRepository.saveAll(newStates).forEach(state -> sendNotification(state, NotificationRealtimeEvents.NEW_NOTIFICATION));
+        }
+    }
+
+    private Notification buildMessageNotification(User sender, Long roomId, String title, String content) {
+        return Notification.builder()
+                .sender(sender)
+                .targetType(NotificationTargetEnum.SPECIFIC)
+                .type(NotificationTypeEnum.NEW_MESSAGE)
+                .status(NotificationStatusEnum.NONE)
+                .title(title)
+                .content(content)
+                .roomId(roomId)
+                .build();
     }
 
     private void sendNotification(NotificationRecipient state, String event) {

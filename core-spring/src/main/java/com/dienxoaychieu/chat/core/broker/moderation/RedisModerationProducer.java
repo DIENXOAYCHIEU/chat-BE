@@ -3,12 +3,10 @@ package com.dienxoaychieu.chat.core.broker.moderation;
 import com.dienxoaychieu.chat.core.broker.BrokerConstants;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.properties.AppProperties;
-import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -29,31 +27,22 @@ public class RedisModerationProducer {
             return;
         }
 
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("messageId", message.getId());
-        payload.put("roomId", message.getRoom() != null ? message.getRoom().getId() : null);
-        payload.put("senderId", message.getSender() != null ? message.getSender().getId() : null);
-        payload.put("senderUsername", message.getSender() != null ? message.getSender().getUsername() : null);
-        payload.put("type", message.getType().name());
-        payload.put("content", message.getContent());
-        payload.put("fileUrl", message.getFileUrl());
-        payload.put("createdAt", message.getCreatedAt() != null ? message.getCreatedAt().toString() : null);
+        ModerationTaskPayload payload = ModerationTaskPayload.from(message);
 
         if (TransactionSynchronizationManager.isSynchronizationActive()
                 && TransactionSynchronizationManager.isActualTransactionActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    sendAsync(payload);
+                    sendToStream(payload);
                 }
             });
             return;
         }
-        sendAsync(payload);
+        sendToStream(payload);
     }
 
-    @Async
-    protected void sendAsync(Map<String, Object> payload) {
+    private void sendToStream(ModerationTaskPayload payload) {
         String streamKey = appProperties.getModeration().getStream().getTasks();
         try {
             String json = objectMapper.writeValueAsString(payload);
@@ -61,10 +50,10 @@ public class RedisModerationProducer {
                     streamKey,
                     Map.of(BrokerConstants.STREAM_FIELD_PAYLOAD, json)
             );
-            log.debug("Đã đẩy tin nhắn {} lên Redis Stream kiểm duyệt AI [{}]", payload.get("messageId"), streamKey);
+            log.debug("Đã đẩy tin nhắn {} lên Redis Stream kiểm duyệt AI [{}]", payload.messageId(), streamKey);
         } catch (Exception ex) {
             log.warn("Không thể đẩy tin nhắn {} sang Redis Stream AI ({}): {}",
-                    payload.get("messageId"), streamKey, ex.getMessage());
+                    payload.messageId(), streamKey, ex.getMessage());
         }
     }
 }

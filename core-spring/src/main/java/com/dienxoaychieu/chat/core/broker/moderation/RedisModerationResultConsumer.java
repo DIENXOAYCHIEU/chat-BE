@@ -17,8 +17,6 @@ import org.springframework.data.redis.connection.stream.MapRecord;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.stream.StreamListener;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 // Nhận kết quả chấm điểm từ AI Worker trên Redis Stream moderation:results và tạo ModerationAlert
@@ -34,48 +32,20 @@ public class RedisModerationResultConsumer implements StreamListener<String, Map
     private final ModerationAlertRepository moderationAlertRepository;
 
     @Override
-    @Transactional
     public void onMessage(MapRecord<String, String, String> record) {
         String streamKey = appProperties.getModeration().getStream().getResults();
         String group = appProperties.getModeration().getStream().getGroup();
 
         try {
-            JsonNode root = extractPayload(record.getValue());
-            if (root == null || !root.hasNonNull("messageId")) {
+            ModerationResultPayload result = parsePayload(record.getValue());
+            if (result.messageId() == null || !result.isViolated(appProperties.getModeration().getAiFlagThreshold())) {
                 return;
             }
 
-            long messageId = root.path("messageId").asLong();
-            double score = root.path("aiConfidenceScore").asDouble(0.0);
-            boolean flagged = root.path("flagged").asBoolean(false)
-                    || score >= appProperties.getModeration().getAiFlagThreshold();
-            if (!flagged) {
-                return;
-            }
+            messageRepository.findById(result.messageId())
+                    .filter(msg -> msg.getSender() != null)
+                    .ifPresent(msg -> saveAlert(msg, result));
 
-            Message message = messageRepository.findById(messageId).orElse(null);
-            if (message == null || message.getSender() == null) {
-                return;
-            }
-
-            ViolationCategoryEnum category = parseCategory(root.path("category").asText("OTHER"));
-            String aiSummary = root.hasNonNull("aiSummary")
-                    ? root.path("aiSummary").asText()
-                    : "AI phát hiện dấu hiệu vi phạm (" + category.name() + ")";
-
-            ModerationAlert alert = ModerationAlert.builder()
-                    .targetType(ModerationTargetTypeEnum.MESSAGE)
-                    .targetId(message.getId())
-                    .offender(message.getSender())
-                    .room(message.getRoom())
-                    .category(category)
-                    .aiConfidenceScore(score)
-                    .aiSummary(aiSummary)
-                    .flaggedContent(message.getContent() != null ? message.getContent() : message.getFileUrl())
-                    .status(ModerationStatusEnum.PENDING)
-                    .actionTaken(ModerationActionEnum.NONE)
-                    .build();
-            moderationAlertRepository.save(alert);
         } catch (Exception ex) {
             log.error("Lỗi xử lý kết quả kiểm duyệt AI từ Redis Stream {} (recordId={}): {}",
                     streamKey, record.getId(), ex.getMessage(), ex);
@@ -84,22 +54,28 @@ public class RedisModerationResultConsumer implements StreamListener<String, Map
         }
     }
 
-    private JsonNode extractPayload(Map<String, String> values) throws Exception {
+    private ModerationResultPayload parsePayload(Map<String, String> values) throws Exception {
         String rawPayload = values.get(BrokerConstants.STREAM_FIELD_PAYLOAD);
-        if (rawPayload != null && !rawPayload.isBlank()) {
-            return objectMapper.readTree(rawPayload);
-        }
-        return objectMapper.valueToTree(values);
+        String json = (rawPayload != null && !rawPayload.isBlank())
+                ? rawPayload
+                : objectMapper.writeValueAsString(values);
+        return objectMapper.readValue(json, ModerationResultPayload.class);
     }
 
-    private ViolationCategoryEnum parseCategory(String rawCategory) {
-        if (rawCategory == null || rawCategory.isBlank()) {
-            return ViolationCategoryEnum.OTHER;
-        }
-        try {
-            return ViolationCategoryEnum.valueOf(rawCategory.trim().toUpperCase());
-        } catch (IllegalArgumentException ex) {
-            return ViolationCategoryEnum.OTHER;
-        }
+    private void saveAlert(Message message, ModerationResultPayload result) {
+        ViolationCategoryEnum category = result.resolvedCategory();
+        ModerationAlert alert = ModerationAlert.builder()
+                .targetType(ModerationTargetTypeEnum.MESSAGE)
+                .targetId(message.getId())
+                .offender(message.getSender())
+                .room(message.getRoom())
+                .category(category)
+                .aiConfidenceScore(result.aiConfidenceScore())
+                .aiSummary(result.resolvedSummary(category))
+                .flaggedContent(message.getContent() != null ? message.getContent() : message.getFileUrl())
+                .status(ModerationStatusEnum.PENDING)
+                .actionTaken(ModerationActionEnum.NONE)
+                .build();
+        moderationAlertRepository.save(alert);
     }
 }
