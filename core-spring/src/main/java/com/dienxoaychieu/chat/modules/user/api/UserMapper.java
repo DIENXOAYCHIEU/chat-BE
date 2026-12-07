@@ -1,0 +1,22 @@
+package com.dienxoaychieu.chat.modules.user.api;
+
+import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
+import com.dienxoaychieu.chat.modules.user.domain.User;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.stereotype.Component;
+
+// Chuyển đổi thực thể User và RegisterRequest sang DTO/entity
+@Component
+@RequiredArgsConstructor
+public class UserMapper {
+
+    private final ModelMapper modelMapper;
+
+    public UserDto toUserDto(User user) {
+        if (user == null) {
+            return null;
+        }
+        return modelMapper.map(user, UserDto.class);
+    }
+}

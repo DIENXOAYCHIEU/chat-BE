@@ -1,0 +1,63 @@
+package com.dienxoaychieu.chat.modules.notification.application;
+
+import com.dienxoaychieu.chat.modules.notification.api.NotificationMapper;
+import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationResponse;
+import com.dienxoaychieu.chat.modules.notification.domain.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipient;
+import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.NotificationRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.NotificationStatusEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.NotificationTargetEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.NotificationTypeEnum;
+import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
+import com.dienxoaychieu.chat.modules.user.application.FriendRequestValidator;
+import com.dienxoaychieu.chat.modules.user.domain.User;
+import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Tạo và gửi thông báo lời mời kết bạn mới
+@Service("notificationFriendCreateService")
+@RequiredArgsConstructor
+public class NotificationFriendCreateService implements ICreate<NotificationResponse, Long> {
+
+    private final NotificationRepository notificationRepository;
+    private final NotificationRecipientRepository recipientRepository;
+    private final UserQueryService baseUserService;
+    private final NotificationMapper notificationMapper;
+    private final FriendRequestValidator friendRequestValidator;
+    private final NotificationRealtimeHelper realtimeHelper;
+
+    // Kiểm tra điều kiện hợp lệ, tạo thông báo lời mời kết bạn và đẩy realtime tới người nhận
+    @Override
+    @Transactional
+    public NotificationResponse create(Long targetUserId) {
+        User currentUser = baseUserService.getCurrentUser();
+        User targetUser = baseUserService.findById(targetUserId);
+
+        friendRequestValidator.validateEligibility(currentUser.getId(), targetUserId);
+
+        Notification notification = Notification.builder()
+                .sender(currentUser)
+                .targetType(NotificationTargetEnum.SPECIFIC)
+                .type(NotificationTypeEnum.FRIEND_REQUEST)
+                .status(NotificationStatusEnum.PENDING)
+                .title("Lời mời kết bạn")
+                .content(currentUser.getName() + " đã gửi cho bạn lời mời kết bạn.")
+                .build();
+
+        Notification savedNotification = notificationRepository.save(notification);
+
+        NotificationRecipient recipientRecord = NotificationRecipient.builder()
+                .notification(savedNotification)
+                .recipient(targetUser)
+                .build();
+
+        NotificationRecipient savedRecipient = recipientRepository.save(recipientRecord);
+
+        NotificationResponse response = notificationMapper.toNotificationResponse(savedNotification, savedRecipient);
+        realtimeHelper.sendToUser(targetUser.getUsername(), response);
+        return response;
+    }
+}

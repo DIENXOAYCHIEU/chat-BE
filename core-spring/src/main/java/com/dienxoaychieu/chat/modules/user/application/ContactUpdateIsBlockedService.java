@@ -1,0 +1,39 @@
+package com.dienxoaychieu.chat.modules.user.application;
+
+import com.dienxoaychieu.chat.modules.user.api.ContactMapper;
+import com.dienxoaychieu.chat.modules.user.api.dto.ContactBlockRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.ContactResponse;
+import com.dienxoaychieu.chat.modules.user.domain.Contact;
+import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
+import com.dienxoaychieu.chat.modules.user.domain.User;
+import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Cập nhật trạng thái chặn hoặc bỏ chặn một liên hệ
+@Service("contactUpdateIsBlockedService")
+@RequiredArgsConstructor
+public class ContactUpdateIsBlockedService implements IUpdate<ContactResponse, ContactBlockRequest> {
+
+    private final ContactRepository contactRepository;
+    private final ContactQueryService contactQueryService;
+    private final UserQueryService baseUserService;
+    private final ContactMapper contactMapper;
+
+    // Cập nhật trạng thái chặn người liên hệ (tự động gỡ yêu thích nếu chặn)
+    @Override
+    @Transactional
+    public ContactResponse update(ContactBlockRequest request) {
+        User currentUser = baseUserService.getCurrentUser();
+        Contact contact = contactQueryService.findActiveContact(currentUser.getId(), request.getTargetUserId());
+
+        contact.setBlocked(request.getIsBlocked());
+
+        if (Boolean.TRUE.equals(request.getIsBlocked())) {
+            contact.setFavorite(false);
+        }
+
+        return contactMapper.toContactResponse(contactRepository.save(contact));
+    }
+}

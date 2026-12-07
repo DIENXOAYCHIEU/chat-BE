@@ -18,7 +18,7 @@ func TestRouterDocsAndMetricsDevMode(t *testing.T) {
 
 	tmpContracts := t.TempDir()
 	_ = os.WriteFile(filepath.Join(tmpContracts, "inbound-client-event.json"), []byte(`{"title":"InboundEnvelope"}`), 0o644)
-	_ = os.WriteFile(filepath.Join(tmpContracts, "socket-events.ts"), []byte(`export interface WebSocketPayload {}`), 0o644)
+	_ = os.WriteFile(filepath.Join(tmpContracts, "realtime-events.ts"), []byte(`export interface WebSocketPayload {}`), 0o644)
 
 	handler := NewRouter(nil, nil, RouterOptions{
 		EnableDocs:   true,
@@ -56,11 +56,11 @@ func TestRouterDocsAndMetricsDevMode(t *testing.T) {
 		t.Fatalf("expected contract file list, got code=%d body=%q", recList.Code, recList.Body.String())
 	}
 
-	reqTS := httptest.NewRequest(http.MethodGet, "/docs/ws/contracts/socket-events.ts", nil)
+	reqTS := httptest.NewRequest(http.MethodGet, "/docs/ws/contracts/realtime-events.ts", nil)
 	recTS := httptest.NewRecorder()
 	handler.ServeHTTP(recTS, reqTS)
 	if recTS.Code != http.StatusOK || !strings.Contains(recTS.Body.String(), "WebSocketPayload") {
-		t.Fatalf("expected socket-events.ts, got code=%d body=%q", recTS.Code, recTS.Body.String())
+		t.Fatalf("expected realtime-events.ts, got code=%d body=%q", recTS.Code, recTS.Body.String())
 	}
 
 	// 4. /metrics trả về Prometheus metrics
@@ -81,7 +81,7 @@ func TestRouterDocsDisabledInProduction(t *testing.T) {
 		Metrics:    metrics.New(),
 	})
 
-	for _, path := range []string{"/docs/ws", "/docs/ws/", "/docs/ws/asyncapi.json", "/docs/ws/contracts", "/docs/ws/contracts/socket-events.ts"} {
+	for _, path := range []string{"/docs/ws", "/docs/ws/", "/docs/ws/asyncapi.json", "/docs/ws/contracts", "/docs/ws/contracts/realtime-events.ts"} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)

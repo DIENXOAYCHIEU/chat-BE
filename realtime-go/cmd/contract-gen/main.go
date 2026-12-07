@@ -69,6 +69,71 @@ func newSchemaReflector() *jsonschema.Reflector {
 	return r
 }
 
+func newWebSocketCatalogReflector() *jsonschema.Reflector {
+	rawMessageType := reflect.TypeOf(json.RawMessage{})
+	r := &jsonschema.Reflector{
+		ExpandedStruct:            true,
+		DoNotReference:            true,
+		AllowAdditionalProperties: true,
+		Mapper: func(t reflect.Type) *jsonschema.Schema {
+			if t == rawMessageType {
+				// Trả về schema mở (z.any()) để hỗ trợ data: object | number | null
+				return &jsonschema.Schema{}
+			}
+			return nil
+		},
+	}
+	_ = r.AddGoComments("github.com/dienxoaychieu/chat/realtime-gateway", "./internal/domain")
+	return r
+}
+
+// applyPointerNullability tự động cho phép giá trị null đối với các field con trỏ (*T) trong Go struct.
+func applyPointerNullability(schema *jsonschema.Schema, t reflect.Type) {
+	if schema == nil || t == nil {
+		return
+	}
+	for t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	if t.Kind() != reflect.Struct || schema.Properties == nil {
+		return
+	}
+
+	for i := 0; i < t.NumField(); i++ {
+		sf := t.Field(i)
+		jsonTag := sf.Tag.Get("json")
+		if jsonTag == "-" {
+			continue
+		}
+		jsonName := strings.Split(jsonTag, ",")[0]
+		if jsonName == "" {
+			jsonName = sf.Name
+		}
+
+		propSchema, ok := schema.Properties.Get(jsonName)
+		if !ok || propSchema == nil {
+			continue
+		}
+
+		if sf.Type.Kind() == reflect.Pointer {
+			// Bọc anyOf với null để json-schema-to-zod sinh z.union([..., z.null()]) gọn nhẹ
+			if len(propSchema.OneOf) == 0 && len(propSchema.AnyOf) == 0 && propSchema.Type != "" {
+				clone := *propSchema
+				schema.Properties.Set(jsonName, &jsonschema.Schema{
+					AnyOf: []*jsonschema.Schema{
+						&clone,
+						{Type: "null"},
+					},
+				})
+			}
+		} else if sf.Type.Kind() == reflect.Struct {
+			applyPointerNullability(propSchema, sf.Type)
+		} else if sf.Type.Kind() == reflect.Slice && sf.Type.Elem().Kind() == reflect.Struct && propSchema.Items != nil {
+			applyPointerNullability(propSchema.Items, sf.Type.Elem())
+		}
+	}
+}
+
 func generateJSONSchemas(contractsDirsRaw, presenceOut string) error {
 	reflector := newSchemaReflector()
 
@@ -128,26 +193,33 @@ func generateJSONSchemas(contractsDirsRaw, presenceOut string) error {
 		}
 	}
 
-	// Xuất thêm catalog schema tổng hợp cho toàn bộ payload WebSocket
+	// Xuất thêm catalog schema tổng hợp cho toàn bộ payload WebSocket (tự động xử lý pointer -> nullable cho json-schema-to-zod)
+	catalogReflector := newWebSocketCatalogReflector()
+	reflectForCatalog := func(sample any) *jsonschema.Schema {
+		s := catalogReflector.Reflect(sample)
+		applyPointerNullability(s, reflect.TypeOf(sample))
+		return s
+	}
+
 	catalog := map[string]any{
 		"$schema":     "https://json-schema.org/draft/2020-12/schema",
 		"title":       "WebSocketEventCatalog",
 		"version":     domain.EventContractVersion,
 		"description": "Danh mục toàn bộ cấu trúc payload sự kiện WebSocket sinh tự động từ internal/domain",
 		"definitions": map[string]any{
-			"WebSocketPayload":               reflector.Reflect(&domain.WebSocketPayload{}),
-			"InboundMessagePayload":          reflector.Reflect(&domain.InboundMessagePayload{}),
-			"InboundReadReceiptPayload":      reflector.Reflect(&domain.InboundReadReceiptPayload{}),
-			"MessagePayload":                 reflector.Reflect(&domain.MessagePayload{}),
-			"MessageReactionEventPayload":    reflector.Reflect(&domain.MessageReactionEventPayload{}),
-			"PinnedMessagePayload":           reflector.Reflect(&domain.PinnedMessagePayload{}),
-			"MessageUnpinnedPayload":         reflector.Reflect(&domain.MessageUnpinnedPayload{}),
-			"TypingEventPayload":             reflector.Reflect(&domain.TypingEventPayload{}),
-			"NotificationPayload":            reflector.Reflect(&domain.NotificationPayload{}),
-			"NotificationUnreadCountPayload": reflector.Reflect(&domain.NotificationUnreadCountPayload{}),
-			"PresenceUpdatePayload":          reflector.Reflect(&domain.PresenceUpdatePayload{}),
-			"ForceDisconnectPayload":         reflector.Reflect(&domain.ForceDisconnectPayload{}),
-			"ErrorPayload":                   reflector.Reflect(&domain.ErrorPayload{}),
+			"WebSocketPayload":               reflectForCatalog(&domain.WebSocketPayload{}),
+			"InboundMessagePayload":          reflectForCatalog(&domain.InboundMessagePayload{}),
+			"InboundReadReceiptPayload":      reflectForCatalog(&domain.InboundReadReceiptPayload{}),
+			"MessagePayload":                 reflectForCatalog(&domain.MessagePayload{}),
+			"MessageReactionEventPayload":    reflectForCatalog(&domain.MessageReactionEventPayload{}),
+			"PinnedMessagePayload":           reflectForCatalog(&domain.PinnedMessagePayload{}),
+			"MessageUnpinnedPayload":         reflectForCatalog(&domain.MessageUnpinnedPayload{}),
+			"TypingEventPayload":             reflectForCatalog(&domain.TypingEventPayload{}),
+			"NotificationPayload":            reflectForCatalog(&domain.NotificationPayload{}),
+			"NotificationUnreadCountPayload": reflectForCatalog(&domain.NotificationUnreadCountPayload{}),
+			"PresenceUpdatePayload":          reflectForCatalog(&domain.PresenceUpdatePayload{}),
+			"ForceDisconnectPayload":         reflectForCatalog(&domain.ForceDisconnectPayload{}),
+			"ErrorPayload":                   reflectForCatalog(&domain.ErrorPayload{}),
 		},
 	}
 

@@ -1,0 +1,34 @@
+package com.dienxoaychieu.chat.modules.user.application;
+
+import com.dienxoaychieu.chat.modules.user.api.UserMapper;
+import com.dienxoaychieu.chat.modules.user.api.dto.UpdateProfileRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
+import com.dienxoaychieu.chat.modules.user.domain.User;
+import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
+import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// Cập nhật thông tin hồ sơ cá nhân của người dùng
+@Service("userUpdateProfileService")
+@RequiredArgsConstructor
+public class UserUpdateProfileService implements IUpdate<UserDto, UpdateProfileRequest> {
+
+    private final UserQueryService baseUserService;
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+
+    // Cập nhật tên hiển thị và tiểu sử của người dùng đang đăng nhập
+    @Override
+    @Transactional
+    public UserDto update(UpdateProfileRequest request) {
+        User currentUser = baseUserService.getCurrentUser();
+
+        currentUser.setName(request.getName().trim());
+        currentUser.setBio(request.getBio() != null && !request.getBio().isBlank() ? request.getBio().trim() : null);
+
+        User updatedUser = userRepository.save(currentUser);
+        return userMapper.toUserDto(updatedUser);
+    }
+}

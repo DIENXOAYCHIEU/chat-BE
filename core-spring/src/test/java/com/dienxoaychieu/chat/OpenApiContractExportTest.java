@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.dienxoaychieu.chat.config.OpenApiConfig;
-import com.dienxoaychieu.chat.core.dtos.ErrorCode;
-import com.dienxoaychieu.chat.core.exceptions.GlobalExceptionHandler;
+import com.dienxoaychieu.chat.shared.config.OpenApiConfig;
+import com.dienxoaychieu.chat.shared.web.ErrorCode;
+import com.dienxoaychieu.chat.shared.web.GlobalExceptionHandler;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.lang.reflect.Constructor;
 import java.nio.charset.StandardCharsets;

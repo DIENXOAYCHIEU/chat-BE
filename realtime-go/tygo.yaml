@@ -1,6 +1,6 @@
 packages:
   - path: "github.com/dienxoaychieu/chat/realtime-gateway/internal/domain"
-    output_path: "../contracts/realtime/socket-events.ts"
+    output_path: "../contracts/realtime/realtime-events.ts"
     exclude_files:
       - "ports.go"
     indent: "  "
