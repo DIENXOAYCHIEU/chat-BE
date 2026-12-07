@@ -90,4 +90,8 @@ public class User {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    public String getDisplayName() {
+        return (name != null && !name.isBlank()) ? name : username;
+    }
 }

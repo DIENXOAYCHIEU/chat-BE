@@ -16,14 +16,14 @@ import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.validators.MessageFileValidator;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageCreateRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
+import com.dienxoaychieu.chat.modules.user.helpers.message.MessageDispatchContext;
 import com.dienxoaychieu.chat.modules.user.helpers.message.MessageDispatchHelper;
+import com.dienxoaychieu.chat.modules.user.helpers.message.MessageMentionHelper;
 import com.dienxoaychieu.chat.modules.user.mappers.MessageMapper;
 import com.dienxoaychieu.chat.modules.user.services.room.RoomQueryService;
-import java.util.Collections;
+import com.dienxoaychieu.chat.modules.user.validators.MessageAccessValidator;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +44,8 @@ public class MessageCreateService implements ICreate<MessageResponse, MessageCre
     private final MessageFileValidator messageFileValidator;
     private final ContentModerationService contentModerationService;
     private final MessageDispatchHelper messageDispatchHelper;
+    private final MessageAccessValidator messageAccessValidator;
+    private final MessageMentionHelper messageMentionHelper;
 
     // Tạo tin nhắn mới, kiểm tra tệp/từ cấm và điều phối thông báo + realtime
     @Override
@@ -51,55 +53,86 @@ public class MessageCreateService implements ICreate<MessageResponse, MessageCre
     public MessageResponse create(MessageCreateRequest request) {
         User currentUser = userQueryService.getCurrentUser();
         Room room = roomQueryService.findEntityById(request.getRoomId());
-        messageDispatchHelper.validateRoomAccess(
+        messageAccessValidator.validateRoomAccess(
                 room, currentUser, "Bạn đang bị tạm khóa quyền gửi tin nhắn trong phòng này."
         );
 
         MultipartFile uploadedFile = request.getFileUrl();
         boolean hasFile = uploadedFile != null && !uploadedFile.isEmpty();
-        String trimmedContent = request.getContent() != null ? request.getContent().trim() : null;
-        boolean hasText = trimmedContent != null && !trimmedContent.isEmpty();
-
-        if (!hasText && !hasFile) {
-            throw new BadRequestException("Tin nhắn phải có nội dung văn bản hoặc tệp đính kèm.");
-        }
+        String trimmedContent = trimAndValidateContent(request.getContent(), hasFile);
 
         MessageTypeEnum resolvedType = resolveMessageType(request.getType(), hasFile);
         Message replyToMessage = resolveReplyTo(request.getReplyToId(), room.getId());
-
         Optional<BannedWord> softBannedWord = contentModerationService.checkBannedWordsSync(
                 trimmedContent, currentUser, room
         );
 
+        List<RoomDetail> roomDetails = roomDetailRepository.findAllByRoomIdWithUser(room.getId());
+        List<Long> validMentions = messageMentionHelper.filterValidMentions(
+                request.getMentionedUserIds(), roomDetails, currentUser.getId()
+        );
+
+        Message message = buildMessageEntity(
+                request, room, currentUser, resolvedType, trimmedContent, replyToMessage, validMentions
+        );
+        attachFileIfPresent(message, uploadedFile, hasFile, resolvedType);
+
+        Message savedMessage = messageRepository.save(message);
+        return messageDispatchHelper.dispatchSavedMessage(
+                MessageDispatchContext.builder()
+                        .savedMessage(savedMessage)
+                        .room(room)
+                        .currentUser(currentUser)
+                        .softBannedWord(softBannedWord)
+                        .roomDetails(roomDetails)
+                        .validMentions(validMentions)
+                        .previewText(notificationPreview(savedMessage))
+                        .build()
+        );
+    }
+
+    private String trimAndValidateContent(String rawContent, boolean hasFile) {
+        String trimmedContent = rawContent != null ? rawContent.trim() : null;
+        boolean hasText = trimmedContent != null && !trimmedContent.isEmpty();
+        if (!hasText && !hasFile) {
+            throw new BadRequestException("Tin nhắn phải có nội dung văn bản hoặc tệp đính kèm.");
+        }
+        return trimmedContent;
+    }
+
+    private Message buildMessageEntity(
+            MessageCreateRequest request,
+            Room room,
+            User currentUser,
+            MessageTypeEnum resolvedType,
+            String trimmedContent,
+            Message replyToMessage,
+            List<Long> validMentions
+    ) {
         Message message = messageMapper.toMessageEntity(request);
         message.setRoom(room);
         message.setSender(currentUser);
         message.setType(resolvedType);
         message.setContent(trimmedContent);
         message.setReplyTo(replyToMessage);
-
-        if (hasFile) {
-            String detectedMime = messageFileValidator.validateAndDetectMime(uploadedFile, resolvedType);
-            message.setFileUrl(fileStorage.uploadFile(uploadedFile, "messages"));
-            message.setFileName(uploadedFile.getOriginalFilename());
-            message.setFileSize(uploadedFile.getSize());
-            message.setMimeType(detectedMime);
-        }
-
-        List<RoomDetail> roomDetails = roomDetailRepository.findAllByRoomIdWithUser(room.getId());
-        List<Long> validMentions = filterValidMentions(request.getMentionedUserIds(), roomDetails, currentUser.getId());
         message.setMentionedUserIds(validMentions);
+        return message;
+    }
 
-        Message savedMessage = messageRepository.save(message);
-        return messageDispatchHelper.dispatchSavedMessage(
-                savedMessage,
-                room,
-                currentUser,
-                softBannedWord,
-                roomDetails,
-                validMentions,
-                notificationPreview(savedMessage)
-        );
+    private void attachFileIfPresent(
+            Message message,
+            MultipartFile uploadedFile,
+            boolean hasFile,
+            MessageTypeEnum resolvedType
+    ) {
+        if (!hasFile) {
+            return;
+        }
+        String detectedMime = messageFileValidator.validateAndDetectMime(uploadedFile, resolvedType);
+        message.setFileUrl(fileStorage.uploadFile(uploadedFile, "messages"));
+        message.setFileName(uploadedFile.getOriginalFilename());
+        message.setFileSize(uploadedFile.getSize());
+        message.setMimeType(detectedMime);
     }
 
     private MessageTypeEnum resolveMessageType(MessageTypeEnum requestedType, boolean hasFile) {
@@ -118,25 +151,6 @@ public class MessageCreateService implements ICreate<MessageResponse, MessageCre
             throw new BadRequestException("Không thể trả lời tin nhắn từ phòng chat khác.");
         }
         return replyTo;
-    }
-
-    private List<Long> filterValidMentions(
-            List<Long> requestedMentionIds,
-            List<RoomDetail> roomDetails,
-            Long senderId
-    ) {
-        if (requestedMentionIds == null || requestedMentionIds.isEmpty()) {
-            return Collections.emptyList();
-        }
-        Set<Long> memberIds = roomDetails.stream()
-                .filter(detail -> detail.getUser() != null && !detail.getUser().getId().equals(senderId))
-                .map(detail -> detail.getUser().getId())
-                .collect(Collectors.toSet());
-
-        return requestedMentionIds.stream()
-                .filter(memberIds::contains)
-                .distinct()
-                .toList();
     }
 
     private String notificationPreview(Message message) {

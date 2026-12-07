@@ -89,13 +89,10 @@ public class MessageReactionHelper {
     }
 
     private MessageReactionSummary.ReactionUserDto toReactionUser(User user) {
-        String displayName = (user.getName() != null && !user.getName().isBlank())
-                ? user.getName()
-                : user.getUsername();
         return MessageReactionSummary.ReactionUserDto.builder()
                 .userId(user.getId())
                 .username(user.getUsername())
-                .name(displayName)
+                .name(user.getDisplayName())
                 .avatar(user.getAvatar())
                 .build();
     }

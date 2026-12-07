@@ -11,6 +11,7 @@ import com.dienxoaychieu.chat.core.repositories.ContactRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -25,12 +26,13 @@ public class NotificationContactHelper {
     private final NotificationRealtimeHelper realtimeHelper;
 
     public void establishMutualFriendship(User accepter, User originalSender) {
-        upsertFriendContact(accepter, originalSender);
-        upsertFriendContact(originalSender, accepter);
+        Contact accepterContact = prepareFriendContact(accepter, originalSender);
+        Contact senderContact = prepareFriendContact(originalSender, accepter);
+        contactRepository.saveAll(List.of(accepterContact, senderContact));
         sendFriendAcceptedNotification(accepter, originalSender);
     }
 
-    private void upsertFriendContact(User owner, User targetUser) {
+    private Contact prepareFriendContact(User owner, User targetUser) {
         Contact contact = contactRepository.findAnyContact(owner.getId(), targetUser.getId())
                 .orElseGet(() -> Contact.builder()
                         .owner(owner)
@@ -40,21 +42,17 @@ public class NotificationContactHelper {
         contact.setFriend(true);
         contact.setBlocked(false);
         contact.setDeletedAt(null);
-        contactRepository.save(contact);
+        return contact;
     }
 
     private void sendFriendAcceptedNotification(User accepter, User originalSender) {
-        String accepterName = (accepter.getName() != null && !accepter.getName().isBlank())
-                ? accepter.getName()
-                : accepter.getUsername();
-
         Notification acceptedNoti = Notification.builder()
                 .sender(accepter)
                 .targetType(NotificationTargetEnum.SPECIFIC)
                 .type(NotificationTypeEnum.FRIEND_ACCEPTED)
                 .status(NotificationStatusEnum.NONE)
                 .title("Chấp nhận kết bạn")
-                .content(accepterName + " đã chấp nhận lời mời kết bạn của bạn.")
+                .content(accepter.getDisplayName() + " đã chấp nhận lời mời kết bạn của bạn.")
                 .build();
 
         Notification saved = notificationRepository.save(acceptedNoti);

@@ -43,33 +43,47 @@ public class ModerationWarningHelper {
         int threshold = Math.max(1, appProperties.getModeration().getAutoLockWarningThreshold());
         int autoLockDays = Math.max(1, appProperties.getModeration().getAutoLockDays());
 
-        String detailNote = (request.getAdminNote() != null && !request.getAdminNote().isBlank())
-                ? request.getAdminNote()
-                : alert.getCategory().name();
-
         boolean shouldAutoLock = confirmedViolations >= threshold
                 && offender.getRole() == RoleEnum.USER
                 && !offender.isLocked();
 
-        String warningContent = shouldAutoLock
+        String warningContent = buildWarningContent(alert, request, confirmedViolations, threshold, autoLockDays, shouldAutoLock);
+        sendOfficialWarningNotification(currentAdmin, offender, warningContent);
+
+        if (shouldAutoLock) {
+            autoLockOffender(offender, confirmedViolations, autoLockDays);
+        }
+    }
+
+    private String buildWarningContent(
+            ModerationAlert alert,
+            ModerationResolveRequest request,
+            long confirmedViolations,
+            int threshold,
+            int autoLockDays,
+            boolean shouldAutoLock
+    ) {
+        String detailNote = (request.getAdminNote() != null && !request.getAdminNote().isBlank())
+                ? request.getAdminNote()
+                : alert.getCategory().name();
+
+        return shouldAutoLock
                 ? "Tài khoản của bạn đã nhận cảnh cáo vi phạm (" + detailNote
                         + "). Tổng số lần vi phạm: " + confirmedViolations + "/" + threshold
                         + ". Hệ thống đã tự động khóa tài khoản trong " + autoLockDays + " ngày."
                 : "Bạn nhận được cảnh cáo chính thức về hành vi vi phạm (" + detailNote
                         + "). Số lần vi phạm hiện tại: " + confirmedViolations + "/" + threshold
                         + ". Nếu vượt ngưỡng, tài khoản sẽ bị tự động khóa.";
+    }
 
-        sendOfficialWarningNotification(currentAdmin, offender, warningContent);
-
-        if (shouldAutoLock) {
-            String autoLockReason = "Tự động khóa " + autoLockDays
-                    + " ngày do vượt ngưỡng cảnh cáo vi phạm (" + confirmedViolations + " lần)";
-            moderationAccountLockHelper.lockUserAccount(
-                    offender,
-                    autoLockReason,
-                    LocalDateTime.now().plusDays(autoLockDays)
-            );
-        }
+    private void autoLockOffender(User offender, long confirmedViolations, int autoLockDays) {
+        String autoLockReason = "Tự động khóa " + autoLockDays
+                + " ngày do vượt ngưỡng cảnh cáo vi phạm (" + confirmedViolations + " lần)";
+        moderationAccountLockHelper.lockUserAccount(
+                offender,
+                autoLockReason,
+                LocalDateTime.now().plusDays(autoLockDays)
+        );
     }
 
     private void sendOfficialWarningNotification(User admin, User offender, String content) {

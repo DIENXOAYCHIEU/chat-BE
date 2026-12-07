@@ -1,17 +1,17 @@
 package com.dienxoaychieu.chat.modules.user.helpers.room;
 
-import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomCreateRequest;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.core.services.user.BaseUserService;
-import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
+import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.modules.user.dtos.room.RoomCreateRequest;
+import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
+import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomCreationValidator;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -29,10 +29,11 @@ public class RoomCreationHelper {
     private final RoomDetailRepository roomDetailRepository;
     private final BaseUserService userQueryService;
     private final RoomMapper roomMapper;
+    private final RoomCreationValidator roomCreationValidator;
 
     public RoomResponse create(RoomCreateRequest request, User creator) {
         Set<Long> memberIds = normalizeMemberIds(request, creator.getId());
-        validateRequest(request, memberIds);
+        roomCreationValidator.validate(request, memberIds);
 
         Optional<RoomResponse> existingRoom = findExistingPrivateRoom(request, creator.getId(), memberIds);
         if (existingRoom.isPresent()) {
@@ -48,17 +49,6 @@ public class RoomCreationHelper {
                 : new HashSet<>(request.getMemberIds());
         memberIds.remove(creatorId);
         return memberIds;
-    }
-
-    private void validateRequest(RoomCreateRequest request, Set<Long> memberIds) {
-        if (request.getType() == RoomTypeEnum.PRIVATE && memberIds.size() != 1) {
-            throw new BadRequestException("Phòng chat cá nhân (PRIVATE) phải có đúng 1 thành viên khác.");
-        }
-
-        if (request.getType() == RoomTypeEnum.GROUP
-                && (request.getName() == null || request.getName().trim().isEmpty())) {
-            throw new BadRequestException("Tên nhóm không được để trống khi tạo phòng nhóm.");
-        }
     }
 
     private Optional<RoomResponse> findExistingPrivateRoom(

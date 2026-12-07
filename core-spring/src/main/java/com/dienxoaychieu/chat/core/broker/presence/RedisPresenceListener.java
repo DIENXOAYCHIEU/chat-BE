@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 // Lắng nghe kênh Redis Pub/Sub presence và cập nhật trạng thái online/offline
@@ -22,16 +21,14 @@ public class RedisPresenceListener implements MessageListener {
     public void onMessage(Message message, byte[] pattern) {
         String body = new String(message.getBody(), StandardCharsets.UTF_8);
         try {
-            JsonNode root = objectMapper.readTree(body);
-            String username = root.path("username").asString("");
-            if (username.isBlank()) {
+            PresenceEventPayload payload = objectMapper.readValue(body, PresenceEventPayload.class);
+            if (payload == null || !payload.hasValidUsername()) {
                 return;
             }
-            boolean online = root.path("online").asBoolean(false);
-            if (online) {
-                redisPresenceService.markOnline(username);
+            if (payload.online()) {
+                redisPresenceService.markOnline(payload.username());
             } else {
-                redisPresenceService.markOffline(username);
+                redisPresenceService.markOffline(payload.username());
             }
         } catch (Exception ex) {
             log.warn("Không thể xử lý bản tin presence từ Redis: {}", body, ex);

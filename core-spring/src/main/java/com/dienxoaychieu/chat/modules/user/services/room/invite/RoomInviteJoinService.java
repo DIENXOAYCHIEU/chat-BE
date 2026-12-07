@@ -17,9 +17,9 @@ import com.dienxoaychieu.chat.modules.user.services.room.invite.RoomInviteQueryS
 import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
 import com.dienxoaychieu.chat.modules.user.helpers.room.RoomNotificationHelper;
 import com.dienxoaychieu.chat.modules.user.helpers.room.RoomResponseHelper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomInviteValidator;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +36,7 @@ public class RoomInviteJoinService implements ICreate<RoomInviteJoinResponse, St
     private final RoomMemberManagementHelper memberManagementHelper;
     private final RoomNotificationHelper roomNotificationHelper;
     private final RoomResponseHelper roomResponseHelper;
+    private final RoomInviteValidator roomInviteValidator;
 
     // Tham gia phòng chat nhóm qua mã mời (vào thẳng nếu tắt duyệt hoặc vào hàng đợi PENDING nếu bật duyệt)
     @Override
@@ -45,7 +46,7 @@ public class RoomInviteJoinService implements ICreate<RoomInviteJoinResponse, St
         RoomInvite invite = roomInviteQueryService.findValidGroupInviteByCode(code);
         Room room = invite.getRoom();
 
-        validateNotAlreadyMemberOrPending(room.getId(), currentUser.getId());
+        roomInviteValidator.validateNotAlreadyMemberOrPending(room.getId(), currentUser.getId());
 
         int updatedRows = roomInviteRepository.incrementUsedCountIfValid(invite.getId(), LocalDateTime.now());
         if (updatedRows == 0) {
@@ -66,22 +67,6 @@ public class RoomInviteJoinService implements ICreate<RoomInviteJoinResponse, St
         memberManagementHelper.upsertMemberWithStatus(room, currentUser, MemberStatusEnum.APPROVED);
         RoomResponse roomResponse = roomResponseHelper.toRoomResponse(room, currentUser.getId());
         return buildJoinResponse(room, MemberStatusEnum.APPROVED, "Tham gia nhóm thành công.", roomResponse);
-    }
-
-    // Kiểm tra người dùng chưa phải thành viên chính thức và chưa có yêu cầu đang chờ duyệt
-    private void validateNotAlreadyMemberOrPending(Long roomId, Long userId) {
-        Optional<RoomDetail> existingDetail = roomDetailRepository.findByRoomIdAndUserId(roomId, userId);
-        if (existingDetail.isEmpty()) {
-            return;
-        }
-
-        MemberStatusEnum status = existingDetail.get().getStatus();
-        if (status == MemberStatusEnum.APPROVED) {
-            throw new BadRequestException("Bạn đã là thành viên của nhóm này rồi.");
-        }
-        if (status == MemberStatusEnum.PENDING) {
-            throw new BadRequestException("Yêu cầu tham gia của bạn đang chờ quản trị viên duyệt.");
-        }
     }
 
     // Gửi thông báo đến toàn bộ quản trị viên đang hoạt động trong phòng về yêu cầu mới

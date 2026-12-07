@@ -4,7 +4,6 @@ import com.dienxoaychieu.chat.core.entities.ModerationAlert;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.enums.ModerationActionEnum;
 import com.dienxoaychieu.chat.core.enums.ModerationStatusEnum;
-import com.dienxoaychieu.chat.core.exceptions.DuplicateResourceException;
 import com.dienxoaychieu.chat.core.interfaces.ICreate;
 import com.dienxoaychieu.chat.core.repositories.ModerationAlertRepository;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
@@ -12,6 +11,7 @@ import com.dienxoaychieu.chat.modules.user.dtos.report.ReportCreateRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.report.ReportResponse;
 import com.dienxoaychieu.chat.modules.user.helpers.report.ReportTargetResolver;
 import com.dienxoaychieu.chat.modules.user.helpers.report.ReportTargetResolver.AlertTargetContext;
+import com.dienxoaychieu.chat.modules.user.validators.ReportValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,21 +24,14 @@ public class ReportCreateService implements ICreate<ReportResponse, ReportCreate
     private final ModerationAlertRepository moderationAlertRepository;
     private final BaseUserService baseUserService;
     private final ReportTargetResolver reportTargetResolver;
+    private final ReportValidator reportValidator;
 
     // Tiếp nhận báo cáo vi phạm từ người dùng và đẩy vào hàng đợi ModerationAlert để Admin xử lý
     @Override
     @Transactional
     public ReportResponse create(ReportCreateRequest request) {
         User reporter = baseUserService.getCurrentUser();
-
-        if (moderationAlertRepository.existsByReportedByIdAndTargetTypeAndTargetIdAndStatus(
-                reporter.getId(),
-                request.getTargetType(),
-                request.getTargetId(),
-                ModerationStatusEnum.PENDING
-        )) {
-            throw new DuplicateResourceException("Bạn đã gửi báo cáo cho nội dung này và đang chờ quản trị viên xử lý.");
-        }
+        reportValidator.validateNotDuplicatePending(reporter.getId(), request.getTargetType(), request.getTargetId());
 
         AlertTargetContext targetContext = reportTargetResolver.resolve(
                 reporter, request.getTargetType(), request.getTargetId()

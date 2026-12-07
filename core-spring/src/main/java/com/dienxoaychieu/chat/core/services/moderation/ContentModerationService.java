@@ -33,16 +33,24 @@ public class ContentModerationService {
         if (content == null || content.isBlank()) {
             return Optional.empty();
         }
+        return checkBannedWordsSync(content, sender, room, bannedWordRepository.findAll());
+    }
 
-        List<BannedWord> bannedWords = bannedWordRepository.findAll();
-        if (bannedWords.isEmpty()) {
+    @Transactional(noRollbackFor = BadRequestException.class)
+    public Optional<BannedWord> checkBannedWordsSync(
+            String content,
+            User sender,
+            Room room,
+            List<BannedWord> preloadedWords
+    ) {
+        if (content == null || content.isBlank() || preloadedWords == null || preloadedWords.isEmpty()) {
             return Optional.empty();
         }
 
         String normalizedContent = content.toLowerCase(Locale.ROOT);
         BannedWord softMatch = null;
 
-        for (BannedWord word : bannedWords) {
+        for (BannedWord word : preloadedWords) {
             if (word.getKeyword() == null || word.getKeyword().isBlank()) {
                 continue;
             }
@@ -60,6 +68,11 @@ public class ContentModerationService {
         }
 
         return Optional.ofNullable(softMatch);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BannedWord> loadAllBannedWords() {
+        return bannedWordRepository.findAll();
     }
 
     // Tạo cảnh báo kiểm duyệt trạng thái PENDING khi tin nhắn khớp từ khóa cần duyệt thủ công

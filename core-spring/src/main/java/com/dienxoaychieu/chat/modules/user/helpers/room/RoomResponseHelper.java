@@ -1,6 +1,5 @@
 package com.dienxoaychieu.chat.modules.user.helpers.room;
 
-import com.dienxoaychieu.chat.core.broker.presence.PresenceSnapshot;
 import com.dienxoaychieu.chat.core.broker.presence.RedisPresenceService;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
@@ -90,26 +89,20 @@ public class RoomResponseHelper {
 
     // Cập nhật trạng thái online / lastSeen từ Redis cho danh sách thành viên phòng
     public void enrichMembersPresence(Collection<RoomMemberResponse> members) {
-        if (members == null || members.isEmpty()) {
-            return;
-        }
-        List<String> usernames = members.stream()
-                .map(RoomMemberResponse::getUsername)
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
-        Map<String, PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
-        for (RoomMemberResponse member : members) {
-            PresenceSnapshot snapshot = presenceMap.get(member.getUsername());
-            if (snapshot != null) {
-                member.setIsOnline(snapshot.online());
-                if (snapshot.lastSeen() != null) {
-                    member.setLastActiveAt(snapshot.lastSeen());
+        redisPresenceService.applyPresence(
+                members,
+                RoomMemberResponse::getUsername,
+                (member, snapshot) -> {
+                    if (snapshot != null) {
+                        member.setIsOnline(snapshot.online());
+                        if (snapshot.lastSeen() != null) {
+                            member.setLastActiveAt(snapshot.lastSeen());
+                        }
+                    } else {
+                        member.setIsOnline(false);
+                    }
                 }
-            } else {
-                member.setIsOnline(false);
-            }
-        }
+        );
     }
 
     private MessageResponse findLastMessage(Room room) {

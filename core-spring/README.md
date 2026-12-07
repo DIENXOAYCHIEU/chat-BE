@@ -1,88 +1,76 @@
 # Core Spring (`core-spring`)
 
-`core-spring` là dịch vụ backend trung tâm (REST API & Business Logic Core) của hệ thống Chat, xây dựng trên **Java 27** và **Spring Boot 4.1.1**. Dịch vụ đảm nhiệm nghiệp vụ người dùng, xác thực JWT/OTP, quản trị hệ thống, lưu trữ MySQL, lưu tệp cục bộ, gửi email bất đồng bộ và trao đổi sự kiện realtime với **Go Realtime Gateway (`realtime-go`)** qua **Redis (Pub/Sub & Streams)**.
+Dịch vụ backend trung tâm (REST API & Business Logic Core) của hệ thống Chat, xây dựng trên **Java 27**, **Spring Boot 4.1.1**, **MySQL**, **Redis (Pub/Sub & Streams)** và giao tiếp realtime với `realtime-go`.
 
 ---
 
-## 1. Công nghệ & Kiến trúc tổng quan
+## 1. Chức năng chính
 
-- **Framework & Ngôn ngữ:** Java 27, Spring Boot `4.1.1`, Spring Web MVC, Bean Validation, Lombok, ModelMapper
-- **Dữ liệu & Lưu trữ:** Spring Data JPA / Hibernate, MySQL, JPA Auditing, lưu tệp cục bộ (`/uploads/**`)
-- **Bảo mật:** Spring Security (Stateless), JWT (`jjwt` `0.12.6`), BCrypt, `HttpOnly` Refresh Cookie
-- **Realtime & Kiểm duyệt:** Spring Data Redis (`chat:outbound`, `chat:inbound`, `chat:presence`, `moderation:tasks`, `moderation:results`)
-- **OpenAPI / Swagger UI:** `/swagger-ui.html` (JSON tại `/v3/api-docs`)
+### Phân hệ Người dùng (`/api/v1/**`)
+- **Xác thực & Tài khoản (`/auth`, `/users`):** Đăng ký, xác thực OTP qua email, đăng nhập JWT + Refresh Token (`HttpOnly` cookie), đăng xuất, quên/đặt lại/đổi mật khẩu, tìm kiếm người dùng, cập nhật hồ sơ, avatar & ảnh bìa.
+- **Danh bạ & Kết bạn (`/contacts`, `/notifications`):** Quản lý danh bạ, bạn bè, yêu thích, chặn/bỏ chặn, gửi/thu hồi/phản hồi lời mời kết bạn, nhận thông báo realtime và đánh dấu đã đọc.
+- **Phòng chat (`/rooms`):** Tạo phòng 1-1 (`PRIVATE`) và nhóm (`GROUP`), đổi tên/ảnh đại diện/ảnh nền, mời/xóa/rời nhóm, phân quyền (`ADMIN`/`MEMBER`), mute thành viên, tắt thông báo phòng, bật chế độ duyệt thành viên, tạo/thu hồi/tham gia qua link mời (`/invites`), ghim/bỏ ghim tin nhắn (`/{roomId}/pins`).
+- **Tin nhắn (`/messages`):** Gửi tin nhắn văn bản và tệp đính kèm (ảnh, video, âm thanh, tài liệu tối đa `25MB`), trả lời, nhắc tên (`@mention`), chỉnh sửa, thu hồi, chuyển tiếp nhiều phòng, thả/gỡ cảm xúc, tìm kiếm và xem kho tệp/liên kết.
+- **Trạng thái & Báo cáo (`/presence`, `/reports`):** Tra cứu trạng thái online/offline và `lastSeen` qua Redis; gửi báo cáo vi phạm cho tin nhắn, người dùng hoặc phòng chat.
+- **Realtime & Kiểm duyệt nền (Redis):** Tiếp nhận sự kiện inbound từ gateway (`MESSAGE`, `TYPING_START`/`TYPING_STOP`, `READ_RECEIPT`, `PING`), phát sự kiện outbound và đẩy/nhận kết quả kiểm duyệt AI & từ khóa cấm.
 
-### Phân lớp mã nguồn (`src/main/java/com/dienxoaychieu/chat/`)
-
-| Package | Vai trò |
-| :--- | :--- |
-| `config/` | Cấu hình ứng dụng (`AppProperties`, `JpaAuditingConfig`, `ModelMapperConfig`, `OpenApiConfig`, `RedisConfig`, `WebConfig`). |
-| `security/` | Bảo mật & JWT (`SecurityConfig`, `JwtAuthenticationFilter`, `JwtService`, `UserDetailsServiceImpl`). |
-| `core/` | Phần lõi dùng chung (`broker/`, `constants/`, `converters/`, `dtos/`, `entities/`, `enums/`, `exceptions/`, `interfaces/`, `realtime/`, `repositories/`, `services/` nhóm theo module, `validators/`). |
-| `modules/user/` | Phân hệ người dùng cuối tổ chức theo tầng: `controllers/v1/`, `dtos/`, `handlers/`, `helpers/`, `mappers/`, `services/`, `validators/`. |
-| `modules/admin/` | Phân hệ quản trị (`ADMIN` / `DEV`) tổ chức theo tầng: `controllers/v1/`, `dtos/`, `helpers/`, `mappers/`, `services/`, `validators/`. |
+### Phân hệ Quản trị (`/api/v1/admin/**` — yêu cầu `ADMIN` hoặc `DEV`)
+- **Dashboard (`/admin/dashboard`):** Thống kê tổng quan hệ thống, tăng trưởng người dùng/phòng/tin nhắn theo ngày và dung lượng lưu trữ tệp.
+- **Quản lý người dùng & phòng (`/admin/users`, `/admin/rooms`):** Lọc/xem chi tiết, khóa/mở khóa tài khoản hoặc phòng chat, phân quyền (`DEV`), ép đăng xuất tức thời, xóa mềm & khôi phục tài khoản.
+- **Kiểm duyệt (`/admin/moderation`):** Xem và kết luận cảnh báo vi phạm (`CONFIRMED`/`DISMISSED`), xóa tin nhắn, khóa phòng/tài khoản, tự động khóa khi vượt ngưỡng cảnh cáo, quản lý danh sách từ khóa cấm.
+- **Thông báo & Nhật ký (`/admin/notifications`, `/admin/audit-logs`):** Phát/thu hồi thông báo hệ thống (`ALL`/`SPECIFIC`) và tra cứu nhật ký thao tác quản trị.
 
 ---
 
-## 2. Tổng hợp tài liệu (`docs/*.md`)
+## 2. Cấu hình dự án
 
-Mục lục tài liệu chính xem tại [docs/README.md](docs/README.md).
+Sao chép file mẫu cấu hình trước khi chạy:
+```bash
+cp src/main/resources/example.application.properties src/main/resources/application.properties
+```
 
-### A. API Người dùng (`modules/user`)
+Các biến môi trường chính (đã có giá trị mặc định trong [`example.application.properties`](src/main/resources/example.application.properties)):
 
-| Tài liệu | Controller / Base Path | Nội dung tóm tắt |
+| Nhóm | Biến môi trường | Mặc định |
 | :--- | :--- | :--- |
-| [auth.md](docs/auth.md) | `AuthController` (`/api/v1/auth`) | Đăng ký, xác thực OTP email, đăng nhập, refresh cookie, đăng xuất, quên/đặt lại/thiết lập mật khẩu. |
-| [users.md](docs/users.md) | `UserController` (`/api/v1/users`) | Tìm kiếm người dùng, cập nhật hồ sơ, đổi mật khẩu, tải lên avatar & ảnh bìa. |
-| [contacts.md](docs/contacts.md) | `ContactController` (`/api/v1/contacts`) | Thêm liên hệ, danh sách bạn bè/yêu thích/bị chặn, tìm kiếm, chặn/bỏ chặn, xóa mềm & khôi phục. |
-| [rooms.md](docs/rooms.md) | `RoomController` (`/api/v1/rooms`) | Tạo & truy vấn phòng 1-1/nhóm, đổi tên/ảnh/cài đặt duyệt, mute, tắt thông báo, đánh dấu đã đọc, kho đính kèm, giải tán nhóm. |
-| [room-members.md](docs/room-members.md) | `RoomMemberController` (`/api/v1/rooms`) | Xem thành viên & hàng đợi duyệt, mời/xóa thành viên, phản hồi lời mời, duyệt/hủy yêu cầu tham gia, phân quyền. |
-| [room-invites.md](docs/room-invites.md) | `RoomInviteController` (`/api/v1/rooms`) | Tạo, liệt kê, thu hồi link mời nhóm, xem trước và tham gia nhóm qua mã mời. |
-| [room-pins.md](docs/room-pins.md) | `RoomPinController` (`/api/v1/rooms/{roomId}/pins`) | Xem danh sách, ghim và bỏ ghim tin nhắn trong phòng chat. |
-| [messages.md](docs/messages.md) | `MessageController` (`/api/v1/messages`) | Gửi tin nhắn văn bản/tệp, lịch sử, tìm kiếm, chỉnh sửa, thả cảm xúc, chuyển tiếp và thu hồi tin nhắn. |
-| [notifications.md](docs/notifications.md) | `NotificationController` (`/api/v1/notifications`) | Gửi/thu hồi/phản hồi lời mời kết bạn, xem thông báo, đếm chưa đọc, đánh dấu đã đọc và xóa thông báo. |
-| [presence.md](docs/presence.md) | `PresenceController` (`/api/v1/presence`) | Tra cứu trạng thái trực tuyến (`online`, `lastActiveAt`) theo user, danh sách user, phòng chat và bạn bè. |
-| [reports.md](docs/reports.md) | `ReportController` (`/api/v1/reports`) | Gửi báo cáo vi phạm đối với tin nhắn, tài khoản hoặc phòng chat. |
-
-### B. API Quản trị (`modules/admin`)
-
-| Tài liệu | Controller / Base Path | Nội dung tóm tắt |
-| :--- | :--- | :--- |
-| [admin-dashboard.md](docs/admin-dashboard.md) | `AdminDashboardController` (`/api/v1/admin/dashboard`) | Thống kê tổng quan hệ thống, tăng trưởng theo ngày và dung lượng lưu trữ tệp. |
-| [admin-user.md](docs/admin-user.md) | `AdminUserController` (`/api/v1/admin/users`) | Lọc & xem chi tiết user, khóa/mở khóa, phân quyền (`DEV`), ép đăng xuất, xóa mềm & khôi phục. |
-| [admin-room.md](docs/admin-room.md) | `AdminRoomController` (`/api/v1/admin/rooms`) | Lọc & tìm kiếm phòng chat toàn hệ thống, xem chi tiết thành viên và khóa/mở khóa phòng. |
-| [admin-moderation.md](docs/admin-moderation.md) | `AdminModerationController` (`/api/v1/admin/moderation`) | Lọc/chi tiết/kết luận cảnh báo vi phạm, gỡ tin nhắn, khóa phòng và quản lý từ khóa cấm. |
-| [admin-notification.md](docs/admin-notification.md) | `AdminNotificationController` (`/api/v1/admin/notifications`) | Phát thông báo hệ thống (`ALL`/`SPECIFIC`), xem lịch sử gửi và thu hồi thông báo. |
-| [admin-audit.md](docs/admin-audit.md) | `AdminAuditLogController` (`/api/v1/admin/audit-logs`) | Tra cứu nhật ký thao tác kiểm toán của quản trị viên theo bộ lọc. |
-
-### C. Realtime & Kiến trúc
-
-| Tài liệu | Nội dung tóm tắt |
-| :--- | :--- |
-| [websocket.md](docs/websocket.md) | Kết nối WebSocket `/ws` qua Go Gateway, xác thực JWT, luồng Redis `chat:outbound` / `chat:inbound` / `chat:presence` và các kênh đích. |
-| [realtime-events.md](docs/realtime-events.md) | Cấu trúc `RealtimePayload` và danh sách toàn bộ sự kiện trong `RealtimeEvents`. |
-| [chat-typing.md](docs/chat-typing.md) | Luồng gửi và broadcast trạng thái đang nhập (`TYPING_START` / `TYPING_STOP`). |
-| [tree.md](docs/tree.md) | Cây thư mục chi tiết mã nguồn `src/` của `core-spring`. |
+| **Server & CORS** | `BACKEND_PORT`, `APP_ENV`, `APP_ALLOWED_ORIGINS` | `8080`, `local`, `http://localhost:5173,...` |
+| **MySQL** | `DB_HOST`, `DB_PORT`, `DB_NAME` (hoặc `DB`), `DB_USERNAME`, `DB_PASSWORD` | `localhost`, `3306`, `chat_db`, `root`, `123456` |
+| **Redis** | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | `localhost`, `6379`, *(trống)* |
+| **Realtime Channels** | `REDIS_CHANNEL_OUTBOUND`, `REDIS_STREAM_INBOUND`, `REDIS_STREAM_GROUP`, `REDIS_CHANNEL_PRESENCE` | `chat:outbound`, `chat:inbound`, `spring-chat-group`, `chat:presence` |
+| **Moderation & Storage** | `REDIS_STREAM_MODERATION_TASKS`, `REDIS_STREAM_MODERATION_RESULTS`, `REDIS_STREAM_MODERATION_GROUP`, `MODERATION_WARN_THRESHOLD`, `MODERATION_AUTO_LOCK_DAYS`, `MODERATION_AI_THRESHOLD`, `APP_STORAGE_TYPE` | `moderation:tasks`, `moderation:results`, `spring-moderation-group`, `3`, `7`, `0.7`, `local` |
+| **JWT & Mail** | `JWT_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `RESET_PASSWORD_EXPIRATION` | `...`, `15m`, `7d`, `smtp.gmail.com`, `587`, *(trống)*, *(trống)*, `5` |
 
 ---
 
-## 3. Biến môi trường & Khởi chạy nhanh
+## 3. Cách chạy (Run)
 
-### Biến môi trường chính ([example.application.properties](src/main/resources/example.application.properties))
-- **Server & Env:** `BACKEND_PORT` (`8080`), `APP_ENV` (`local`/`ngrok`/`prod`), `APP_ALLOWED_ORIGINS`
-- **MySQL:** `DB_HOST`, `DB_PORT`, `DB_NAME` (`chat_db`), `DB_USERNAME`, `DB_PASSWORD`
-- **Redis & Realtime:** `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_CHANNEL_OUTBOUND` (`chat:outbound`), `REDIS_STREAM_INBOUND` (`chat:inbound`), `REDIS_STREAM_GROUP` (`spring-chat-group`), `REDIS_CHANNEL_PRESENCE` (`chat:presence`)
-- **Moderation & Storage:** `REDIS_STREAM_MODERATION_TASKS` (`moderation:tasks`), `REDIS_STREAM_MODERATION_RESULTS` (`moderation:results`), `REDIS_STREAM_MODERATION_GROUP`, `MODERATION_WARN_THRESHOLD` (`3`), `MODERATION_AUTO_LOCK_DAYS` (`7`), `MODERATION_AI_THRESHOLD` (`0.7`), `APP_STORAGE_TYPE` (`local`)
-- **JWT & Mail:** `JWT_SECRET`, `JWT_EXPIRATION` (`15m`), `JWT_REFRESH_EXPIRATION` (`7d`), `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `RESET_PASSWORD_EXPIRATION` (`5`)
+### Cách 1: Chạy cục bộ (Local)
+**Yêu cầu:** JDK 27, MySQL 8.x và Redis 7.x đang chạy.
+1. Tạo database MySQL (ví dụ `chat_db`) và cấu hình `application.properties` hoặc export biến môi trường tương ứng.
+2. Tại thư mục `core-spring/`, chạy:
+   - **Linux / macOS:**
+     ```bash
+     ./mvnw spring-boot:run
+     ```
+   - **Windows (PowerShell / CMD):**
+     ```powershell
+     .\mvnw.cmd spring-boot:run
+     ```
 
-### Khởi chạy cục bộ
-1. Tạo database MySQL (ví dụ `chat_db`), sao chép `src/main/resources/example.application.properties` thành `application.properties`.
-2. Chạy ứng dụng:
-   ```bash
-   ./mvnw spring-boot:run
-   ```
-   Hoặc trên Windows:
-   ```powershell
-   .\mvnw.cmd spring-boot:run
-   ```
-3. Mở Swagger UI tại `http://localhost:8080/swagger-ui.html`. (Nếu build container, xem [`Dockerfile`](Dockerfile)).
+### Cách 2: Chạy toàn bộ hệ thống bằng Docker Compose
+Tại thư mục gốc `backend/` (cấu hình file `.env` từ [`.env.example`](../.env.example)):
+```bash
+docker compose up -d --build
+```
+*(Bao gồm `mysql`, `redis`, `core-spring`, `realtime-go` và `nginx` gateway tại cổng `80`).*
+
+---
+
+## 4. Link Swagger / OpenAPI
+
+- **Chạy trực tiếp (`core-spring` cổng `8080`):**
+  - Swagger UI: http://localhost:8080/swagger-ui.html
+  - OpenAPI JSON: http://localhost:8080/v3/api-docs
+- **Chạy qua Nginx Gateway (`docker compose` cổng `80`):**
+  - Swagger UI: http://localhost/swagger-ui.html
+  - OpenAPI JSON: http://localhost/v3/api-docs

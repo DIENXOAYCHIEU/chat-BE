@@ -1,21 +1,19 @@
 package com.dienxoaychieu.chat.modules.user.services.room;
 
-import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
-import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
-import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
-import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomMemberResponse;
+import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
-import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
+import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.user.helpers.room.RoomResponseHelper;
+import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -35,6 +33,7 @@ public class RoomQueryService {
     private final BaseUserService baseUserService;
     private final RoomMapper roomMapper;
     private final RoomResponseHelper roomResponseHelper;
+    private final RoomMemberValidator roomMemberValidator;
 
     // Tìm thực thể phòng chat theo ID
     public Room findEntityById(Long roomId) {
@@ -110,14 +109,9 @@ public class RoomQueryService {
         User currentUser = baseUserService.getCurrentUser();
         Room room = findEntityById(roomId);
 
-        if (room.getType() != RoomTypeEnum.GROUP) {
-            throw new BadRequestException("Tính năng hàng đợi duyệt chỉ áp dụng cho phòng chat nhóm.");
-        }
-
-        RoomDetail currentMember = findMemberDetail(roomId, currentUser.getId());
-        if (currentMember.getRole() != MemberRoleEnum.ADMIN) {
-            throw new ForbiddenException("Chỉ quản trị viên (ADMIN) mới có quyền xem danh sách chờ duyệt.");
-        }
+        roomMemberValidator.validateGroupAdmin(
+                room, currentUser.getId(), "Chỉ quản trị viên (ADMIN) mới có quyền xem danh sách chờ duyệt."
+        );
 
         return roomDetailRepository.findAllByRoomIdAndStatusWithUser(roomId, MemberStatusEnum.PENDING).stream()
                 .map(roomMapper::toRoomMemberResponse)

@@ -18,6 +18,9 @@ import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.helpers.room.RoomMemberManagementHelper;
+import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
+import com.dienxoaychieu.chat.modules.user.services.room.RoomQueryService;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,6 +37,7 @@ public class RoomUpdateMemberService implements IUpdate<NotificationResponse, No
     private final BaseUserService userQueryService;
     private final NotificationMapper notificationMapper;
     private final RoomMemberManagementHelper memberManagementHelper;
+    private final RoomMemberValidator roomMemberValidator;
 
     @Override
     @Transactional
@@ -45,7 +49,7 @@ public class RoomUpdateMemberService implements IUpdate<NotificationResponse, No
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lời mời tham gia nhóm."));
 
         Notification notification = recipientRecord.getNotification();
-        validateGroupInvite(notification, request.getStatus());
+        roomMemberValidator.validateGroupInviteResponse(notification, request.getStatus());
 
         notification.setStatus(request.getStatus());
         notificationRepository.save(notification);
@@ -57,33 +61,14 @@ public class RoomUpdateMemberService implements IUpdate<NotificationResponse, No
         recipientRepository.save(recipientRecord);
 
         if (request.getStatus() == NotificationStatusEnum.ACCEPTED) {
-            Room room = validateAndGetGroupRoom(notification.getRoomId());
+            if (notification.getRoomId() == null) {
+                throw new BadRequestException("Lời mời không gắn với phòng trò chuyện hợp lệ.");
+            }
+            Room room = roomQueryService.findEntityById(notification.getRoomId());
+            roomMemberValidator.validateGroupRoom(room, "Phòng trò chuyện không phải là nhóm.");
             memberManagementHelper.acceptGroupInvite(room, currentUser, notification.getSender());
         }
 
         return notificationMapper.toNotificationResponse(notification, recipientRecord);
-    }
-
-    private void validateGroupInvite(Notification notification, NotificationStatusEnum status) {
-        if (notification.getType() != NotificationTypeEnum.GROUP_INVITE) {
-            throw new BadRequestException("Thông báo này không phải là lời mời vào nhóm.");
-        }
-        if (notification.getStatus() != NotificationStatusEnum.PENDING) {
-            throw new BadRequestException("Lời mời tham gia nhóm này đã được xử lý trước đó.");
-        }
-        if (status != NotificationStatusEnum.ACCEPTED && status != NotificationStatusEnum.REJECTED) {
-            throw new BadRequestException("Trạng thái phản hồi không hợp lệ.");
-        }
-    }
-
-    private Room validateAndGetGroupRoom(Long roomId) {
-        if (roomId == null) {
-            throw new BadRequestException("Lời mời không gắn với phòng trò chuyện hợp lệ.");
-        }
-        Room room = roomQueryService.findEntityById(roomId);
-        if (room.getType() != RoomTypeEnum.GROUP) {
-            throw new BadRequestException("Phòng trò chuyện không phải là nhóm.");
-        }
-        return room;
     }
 }

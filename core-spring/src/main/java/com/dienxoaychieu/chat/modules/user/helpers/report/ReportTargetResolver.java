@@ -12,6 +12,7 @@ import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.services.message.BaseMessageService;
 import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.modules.user.validators.ReportValidator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -27,6 +28,7 @@ public class ReportTargetResolver {
     private final BaseUserService baseUserService;
     private final BaseMessageService baseMessageService;
     private final BaseRoomService baseRoomService;
+    private final ReportValidator reportValidator;
 
     public AlertTargetContext resolve(User reporter, ModerationTargetTypeEnum targetType, Long targetId) {
         return switch (targetType) {
@@ -38,26 +40,13 @@ public class ReportTargetResolver {
 
     private AlertTargetContext resolveMessageTarget(User reporter, Long messageId) {
         Message message = baseMessageService.findEntityById(messageId);
-        if (message.isDeleted()) {
-            throw new BadRequestException("Không thể báo cáo tin nhắn đã bị thu hồi.");
-        }
-        baseRoomService.validateMemberInRoom(message.getRoom().getId(), reporter.getId());
-
-        User offender = message.getSender();
-        if (offender == null) {
-            throw new BadRequestException("Không thể báo cáo tin nhắn hệ thống.");
-        }
-        if (offender.getId().equals(reporter.getId())) {
-            throw new BadRequestException("Bạn không thể tự báo cáo tin nhắn của chính mình.");
-        }
+        reportValidator.validateReportableMessage(message, reporter);
         String content = message.getContent() != null ? message.getContent() : message.getFileUrl();
-        return new AlertTargetContext(offender, message.getRoom(), content);
+        return new AlertTargetContext(message.getSender(), message.getRoom(), content);
     }
 
     private AlertTargetContext resolveUserTarget(User reporter, Long targetUserId) {
-        if (reporter.getId().equals(targetUserId)) {
-            throw new BadRequestException("Bạn không thể tự báo cáo tài khoản của chính mình.");
-        }
+        reportValidator.validateNotSelfUserReport(reporter.getId(), targetUserId);
         User offender = baseUserService.findById(targetUserId);
         return new AlertTargetContext(offender, null, "@" + offender.getUsername());
     }

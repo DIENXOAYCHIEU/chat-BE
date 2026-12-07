@@ -1,27 +1,22 @@
 package com.dienxoaychieu.chat.modules.user.services.room;
 
-import com.dienxoaychieu.chat.core.validators.ImageFileValidator;
-import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomUpdateAvtRequest;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.core.services.storage.LocalFileStorageService;
-import com.dienxoaychieu.chat.modules.user.services.room.RoomQueryService;
-import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.interfaces.IUpdate;
-import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
+import com.dienxoaychieu.chat.core.services.storage.LocalFileStorageService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.core.validators.ImageFileValidator;
+import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.RoomUpdateAvtRequest;
+import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 
 // Cập nhật ảnh đại diện cho phòng chat nhóm
 @Service("roomUpdateAvtService")
@@ -35,6 +30,7 @@ public class RoomUpdateAvtService implements IUpdate<RoomResponse, RoomUpdateAvt
     private final RoomMapper roomMapper;
     private final LocalFileStorageService fileStorage;
     private final ImageFileValidator imageFileValidator;
+    private final RoomMemberValidator roomMemberValidator;
 
     @Override
     @Transactional
@@ -46,9 +42,7 @@ public class RoomUpdateAvtService implements IUpdate<RoomResponse, RoomUpdateAvt
         User currentUser = userQueryService.getCurrentUser();
         Room room = roomQueryService.findEntityById(request.getRoomId());
 
-        if (room.getType() != RoomTypeEnum.GROUP) {
-            throw new BadRequestException("Chỉ có thể đổi ảnh đại diện đối với phòng chat nhóm.");
-        }
+        roomMemberValidator.validateGroupRoom(room, "Chỉ có thể đổi ảnh đại diện đối với phòng chat nhóm.");
 
         roomQueryService.validateMemberInRoom(room.getId(), currentUser.getId());
 

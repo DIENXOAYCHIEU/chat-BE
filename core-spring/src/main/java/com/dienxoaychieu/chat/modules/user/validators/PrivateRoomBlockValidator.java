@@ -6,6 +6,7 @@ import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.repositories.ContactRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +28,22 @@ public class PrivateRoomBlockValidator {
         if (otherMember == null || otherMember.getUser() == null) {
             return;
         }
-        if (contactRepository.existsBlockedBetween(senderId, otherMember.getUser().getId())) {
+        assertNotBlockedBetween(senderId, otherMember.getUser().getId());
+    }
+
+    public void validateNotBlocked(Room room, Long senderId, List<RoomDetail> preloadedDetails) {
+        if (room == null || room.getType() != RoomTypeEnum.PRIVATE || senderId == null || preloadedDetails == null) {
+            return;
+        }
+        preloadedDetails.stream()
+                .map(RoomDetail::getUser)
+                .filter(user -> user != null && !user.getId().equals(senderId))
+                .findFirst()
+                .ifPresent(otherUser -> assertNotBlockedBetween(senderId, otherUser.getId()));
+    }
+
+    private void assertNotBlockedBetween(Long userId1, Long userId2) {
+        if (contactRepository.existsBlockedBetween(userId1, userId2)) {
             throw new ForbiddenException("Không thể gửi tin nhắn vì hai người dùng đã chặn nhau.");
         }
     }

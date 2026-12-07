@@ -1,28 +1,23 @@
 package com.dienxoaychieu.chat.modules.user.services.room.pin;
 
-import com.dienxoaychieu.chat.modules.user.validators.RoomLockValidator;
-import com.dienxoaychieu.chat.core.enums.MemberRoleEnum;
-import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.PinnedMessage;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.core.exceptions.DuplicateResourceException;
-import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
+import com.dienxoaychieu.chat.core.repositories.PinnedMessageRepository;
 import com.dienxoaychieu.chat.core.services.message.BaseMessageService;
 import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
-import com.dienxoaychieu.chat.core.repositories.PinnedMessageRepository;
+import com.dienxoaychieu.chat.modules.user.dtos.room.pin.MessageUnpinnedPayload;
 import com.dienxoaychieu.chat.modules.user.dtos.room.pin.PinnedMessageResponse;
-import com.dienxoaychieu.chat.modules.user.mappers.MessageMapper;
 import com.dienxoaychieu.chat.modules.user.helpers.message.MessageRealtimeHelper;
+import com.dienxoaychieu.chat.modules.user.mappers.MessageMapper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomLockValidator;
+import com.dienxoaychieu.chat.modules.user.validators.RoomPinValidator;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +33,7 @@ public class RoomPinService {
     private final MessageMapper messageMapper;
     private final MessageRealtimeHelper messageRealtimeHelper;
     private final RoomLockValidator roomLockValidator;
+    private final RoomPinValidator roomPinValidator;
 
     // Ghim một tin nhắn quan trọng lên đầu cuộc trò chuyện (nhóm yêu cầu quyền ADMIN phòng)
     @Transactional
@@ -47,18 +43,10 @@ public class RoomPinService {
         roomLockValidator.validate(room);
 
         RoomDetail memberDetail = baseRoomService.findMemberDetail(roomId, currentUser.getId());
-        validatePinPermission(room, memberDetail);
+        roomPinValidator.validatePinPermission(room, memberDetail);
 
         Message message = baseMessageService.findEntityById(messageId);
-        if (!message.getRoom().getId().equals(roomId)) {
-            throw new BadRequestException("Tin nhắn không thuộc về phòng chat này.");
-        }
-        if (message.isDeleted()) {
-            throw new BadRequestException("Không thể ghim tin nhắn đã bị thu hồi.");
-        }
-        if (pinnedMessageRepository.existsByRoomIdAndMessageId(roomId, messageId)) {
-            throw new DuplicateResourceException("Tin nhắn này đã được ghim trước đó.");
-        }
+        roomPinValidator.validatePinnableMessage(roomId, message);
 
         PinnedMessage pinned = PinnedMessage.builder()
                 .room(room)
@@ -80,13 +68,13 @@ public class RoomPinService {
         roomLockValidator.validate(room);
 
         RoomDetail memberDetail = baseRoomService.findMemberDetail(roomId, currentUser.getId());
-        validatePinPermission(room, memberDetail);
+        roomPinValidator.validatePinPermission(room, memberDetail);
 
         PinnedMessage pinned = pinnedMessageRepository.findByRoomIdAndMessageId(roomId, messageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tin nhắn này chưa được ghim trong phòng."));
 
         pinnedMessageRepository.delete(pinned);
-        messageRealtimeHelper.sendMessageUnpinned(roomId, Map.of("roomId", roomId, "messageId", messageId));
+        messageRealtimeHelper.sendMessageUnpinned(roomId, new MessageUnpinnedPayload(roomId, messageId));
     }
 
     // Lấy danh sách tin nhắn đang được ghim trong phòng chat
@@ -101,23 +89,14 @@ public class RoomPinService {
                 .toList();
     }
 
-    private void validatePinPermission(Room room, RoomDetail memberDetail) {
-        if (room.getType() == RoomTypeEnum.GROUP && memberDetail.getRole() != MemberRoleEnum.ADMIN) {
-            throw new ForbiddenException("Chỉ quản trị viên phòng (ADMIN) mới có quyền ghim hoặc bỏ ghim tin nhắn.");
-        }
-    }
-
     private PinnedMessageResponse toResponse(PinnedMessage pinned) {
         User actor = pinned.getPinnedBy();
-        String pinnedByName = actor != null
-                ? (actor.getName() != null && !actor.getName().isBlank() ? actor.getName() : actor.getUsername())
-                : null;
         return PinnedMessageResponse.builder()
                 .id(pinned.getId())
                 .roomId(pinned.getRoom().getId())
                 .message(messageMapper.toMessageResponse(pinned.getMessage()))
                 .pinnedByUserId(actor != null ? actor.getId() : null)
-                .pinnedByName(pinnedByName)
+                .pinnedByName(actor != null ? actor.getDisplayName() : null)
                 .pinnedAt(pinned.getPinnedAt())
                 .build();
     }

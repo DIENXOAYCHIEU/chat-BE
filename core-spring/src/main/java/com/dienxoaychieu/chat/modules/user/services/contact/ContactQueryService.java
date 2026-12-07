@@ -1,17 +1,14 @@
 package com.dienxoaychieu.chat.modules.user.services.contact;
 
-import com.dienxoaychieu.chat.core.broker.presence.PresenceSnapshot;
 import com.dienxoaychieu.chat.core.broker.presence.RedisPresenceService;
 import com.dienxoaychieu.chat.core.entities.Contact;
 import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.ContactRepository;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.modules.user.dtos.contact.ContactResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.ContactMapper;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -95,24 +92,18 @@ public class ContactQueryService {
     }
 
     private void enrichPresence(List<ContactResponse> contacts) {
-        if (contacts == null || contacts.isEmpty()) {
-            return;
-        }
-        List<String> usernames = contacts.stream()
-                .map(ContactResponse::getUsername)
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
-        Map<String, PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
-        for (ContactResponse contact : contacts) {
-            PresenceSnapshot snapshot = presenceMap.get(contact.getUsername());
-            if (snapshot != null) {
-                contact.setOnline(snapshot.online());
-                if (snapshot.lastSeen() != null) {
-                    contact.setLastActiveAt(snapshot.lastSeen());
+        redisPresenceService.applyPresence(
+                contacts,
+                ContactResponse::getUsername,
+                (contact, snapshot) -> {
+                    if (snapshot != null) {
+                        contact.setOnline(snapshot.online());
+                        if (snapshot.lastSeen() != null) {
+                            contact.setLastActiveAt(snapshot.lastSeen());
+                        }
+                    }
                 }
-            }
-        }
+        );
     }
 
     // Tìm thực thể Contact đang hoạt động giữa hai người dùng

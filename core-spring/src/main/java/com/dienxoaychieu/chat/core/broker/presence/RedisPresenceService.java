@@ -12,6 +12,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,6 +82,25 @@ public class RedisPresenceService {
                 .toList();
 
         return validUsernames.isEmpty() ? Collections.emptyMap() : presenceStore.getSnapshots(validUsernames);
+    }
+
+    public <T> void applyPresence(
+            Collection<T> items,
+            Function<T, String> usernameExtractor,
+            BiConsumer<T, PresenceSnapshot> applier
+    ) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        List<String> usernames = items.stream()
+                .map(usernameExtractor)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<String, PresenceSnapshot> presenceMap = getPresenceMap(usernames);
+        for (T item : items) {
+            applier.accept(item, presenceMap.get(usernameExtractor.apply(item)));
+        }
     }
 
     private void publishPresence(String username, String eventType, boolean online, LocalDateTime at) {

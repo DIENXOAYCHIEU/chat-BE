@@ -11,9 +11,9 @@ import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.core.repositories.NotificationRepository;
 import com.dienxoaychieu.chat.modules.user.dtos.notification.NotificationResponse;
-import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
-import com.dienxoaychieu.chat.modules.user.helpers.notification.NotificationContactHelper;
 import com.dienxoaychieu.chat.modules.user.helpers.notification.NotificationRealtimeHelper;
+import com.dienxoaychieu.chat.modules.user.mappers.NotificationMapper;
+import com.dienxoaychieu.chat.modules.user.validators.FriendRequestValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +27,7 @@ public class NotificationFriendCreateService implements ICreate<NotificationResp
     private final NotificationRecipientRepository recipientRepository;
     private final BaseUserService baseUserService;
     private final NotificationMapper notificationMapper;
-    private final NotificationContactHelper contactHelper;
+    private final FriendRequestValidator friendRequestValidator;
     private final NotificationRealtimeHelper realtimeHelper;
 
     // Kiểm tra điều kiện hợp lệ, tạo thông báo lời mời kết bạn và đẩy realtime tới người nhận
@@ -37,7 +37,7 @@ public class NotificationFriendCreateService implements ICreate<NotificationResp
         User currentUser = baseUserService.getCurrentUser();
         User targetUser = baseUserService.findById(targetUserId);
 
-        contactHelper.validateFriendRequestEligibility(currentUser.getId(), targetUserId);
+        friendRequestValidator.validateEligibility(currentUser.getId(), targetUserId);
 
         Notification notification = Notification.builder()
                 .sender(currentUser)

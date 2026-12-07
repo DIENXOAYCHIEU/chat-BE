@@ -31,18 +31,10 @@ public class RoomMemberManagementHelper {
     // 1. Gửi lời mời vào nhóm (chưa thêm thành viên ngay, đợi đối phương đồng ý)
     public List<RoomDetail> inviteMembers(Room room, User currentUser, List<Long> addMemberIds) {
         Set<Long> inviteIds = toIdSet(addMemberIds);
-        if (inviteIds.isEmpty()) {
-            throw new BadRequestException("Danh sách thành viên cần mời không được trống.");
-        }
+        roomMemberValidator.validateMemberIdsNotEmpty(inviteIds, "Danh sách thành viên cần mời không được trống.");
 
         List<RoomDetail> currentDetails = roomDetailRepository.findAllByRoomIdWithUser(room.getId());
-        Set<Long> existingUserIds = currentDetails.stream()
-                .map(detail -> detail.getUser().getId())
-                .collect(Collectors.toSet());
-
-        Set<Long> newInviteIds = inviteIds.stream()
-                .filter(userId -> !existingUserIds.contains(userId))
-                .collect(Collectors.toSet());
+        Set<Long> newInviteIds = filterNonExistingMemberIds(inviteIds, currentDetails);
 
         if (newInviteIds.isEmpty()) {
             throw new BadRequestException("Tất cả người dùng được chọn đã là thành viên của nhóm.");
@@ -50,7 +42,6 @@ public class RoomMemberManagementHelper {
 
         List<User> invitedUsers = userQueryService.findAllByIds(newInviteIds);
         roomNotificationHelper.sendGroupInvites(room, currentUser, invitedUsers);
-
         return currentDetails;
     }
 
@@ -62,25 +53,34 @@ public class RoomMemberManagementHelper {
             List<Long> removeMemberIds
     ) {
         Set<Long> removeIds = toIdSet(removeMemberIds);
-        if (removeIds.isEmpty()) {
-            throw new BadRequestException("Danh sách thành viên cần xóa không được trống.");
-        }
+        roomMemberValidator.validateMemberIdsNotEmpty(removeIds, "Danh sách thành viên cần xóa không được trống.");
 
         roomMemberValidator.validateCanRemoveOthers(removeIds, currentUser.getId(), currentMember.getRole());
         roomMemberValidator.validateAdminCanLeave(room.getId(), currentUser.getId(), currentMember.getRole(), removeIds);
 
-        List<User> removedUsers = roomDetailRepository.findAllByRoomIdWithUser(room.getId()).stream()
+        List<RoomDetail> currentDetails = roomDetailRepository.findAllByRoomIdWithUser(room.getId());
+        List<User> removedUsers = currentDetails.stream()
                 .map(RoomDetail::getUser)
                 .filter(user -> removeIds.contains(user.getId()) && !user.getId().equals(currentUser.getId()))
                 .toList();
 
-        removeIds.forEach(userId ->
-                roomDetailRepository.deleteByRoomIdAndUserIdAndStatus(room.getId(), userId, MemberStatusEnum.APPROVED)
-        );
+        roomDetailRepository.deleteAllByRoomIdAndUserIdsAndStatus(room.getId(), removeIds, MemberStatusEnum.APPROVED);
         roomMemberCacheService.syncRoomMembers(room.getId());
         roomNotificationHelper.notifyMembersRemoved(room, currentUser, removedUsers);
 
-        return roomDetailRepository.findAllByRoomIdWithUser(room.getId());
+        return currentDetails.stream()
+                .filter(detail -> !removeIds.contains(detail.getUser().getId()))
+                .toList();
+    }
+
+    private Set<Long> filterNonExistingMemberIds(Set<Long> inviteIds, List<RoomDetail> currentDetails) {
+        Set<Long> existingUserIds = currentDetails.stream()
+                .map(detail -> detail.getUser().getId())
+                .collect(Collectors.toSet());
+
+        return inviteIds.stream()
+                .filter(userId -> !existingUserIds.contains(userId))
+                .collect(Collectors.toSet());
     }
 
     // 3. Thêm hoặc cập nhật thành viên vào nhóm ở trạng thái đã duyệt (APPROVED) và đồng bộ Redis

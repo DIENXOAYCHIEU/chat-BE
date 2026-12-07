@@ -1,21 +1,20 @@
 package com.dienxoaychieu.chat.modules.user.services.room.invite;
 
-import com.dienxoaychieu.chat.modules.user.validators.RoomLockValidator;
-import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.RoomInvite;
 import com.dienxoaychieu.chat.core.entities.User;
+import com.dienxoaychieu.chat.core.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
-import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomInviteRepository;
+import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInvitePreviewResponse;
 import com.dienxoaychieu.chat.modules.user.dtos.room.invite.RoomInviteResponse;
 import com.dienxoaychieu.chat.modules.user.mappers.RoomInviteMapper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomInviteValidator;
 import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -33,8 +32,8 @@ public class RoomInviteQueryService {
     private final BaseRoomService baseRoomService;
     private final BaseUserService baseUserService;
     private final RoomMemberValidator roomMemberValidator;
+    private final RoomInviteValidator roomInviteValidator;
     private final RoomInviteMapper roomInviteMapper;
-    private final RoomLockValidator roomLockValidator;
 
     // Tìm thực thể RoomInvite theo mã code và xác thực link vẫn còn hiệu lực cho phòng nhóm
     public RoomInvite findValidGroupInviteByCode(String code) {
@@ -45,16 +44,7 @@ public class RoomInviteQueryService {
         RoomInvite invite = roomInviteRepository.findWithRoomByCode(code.trim())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mã mời tham gia phòng."));
 
-        if (!invite.isValid()) {
-            throw new BadRequestException("Link mời đã hết hạn, hết lượt sử dụng hoặc đã bị thu hồi.");
-        }
-
-        Room room = invite.getRoom();
-        if (room.getType() != RoomTypeEnum.GROUP) {
-            throw new BadRequestException("Link mời chỉ áp dụng cho phòng chat nhóm.");
-        }
-        roomLockValidator.validate(room);
-
+        roomInviteValidator.validateUsableGroupInvite(invite);
         return invite;
     }
 

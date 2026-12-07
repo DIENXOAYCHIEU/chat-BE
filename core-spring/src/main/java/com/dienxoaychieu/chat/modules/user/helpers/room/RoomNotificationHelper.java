@@ -27,26 +27,36 @@ public class RoomNotificationHelper {
     private final NotificationMapper notificationMapper;
     private final NotificationRealtimeHelper realtimeHelper;
 
-    // Gửi lời mời vào nhóm (trạng thái PENDING, chờ đối phương đồng ý)
+    // Gửi lời mời vào nhóm (trạng thái PENDING, mỗi người nhận có 1 Notification riêng để phản hồi độc lập)
     public void sendGroupInvites(Room room, User actor, List<User> invitedUsers) {
         if (invitedUsers == null || invitedUsers.isEmpty()) {
             return;
         }
-        String content = actor.getName() + " đã mời bạn tham gia nhóm \"" + getRoomName(room) + "\".";
-        for (User targetUser : invitedUsers) {
-            if (targetUser.getId().equals(actor.getId())) {
-                continue;
-            }
-            sendNotificationToUsers(
-                    room.getId(),
-                    actor,
-                    List.of(targetUser),
-                    NotificationTypeEnum.GROUP_INVITE,
-                    NotificationStatusEnum.PENDING,
-                    "Lời mời vào nhóm",
-                    content
-            );
+        List<User> validRecipients = invitedUsers.stream()
+                .filter(targetUser -> !targetUser.getId().equals(actor.getId()))
+                .toList();
+        if (validRecipients.isEmpty()) {
+            return;
         }
+
+        String content = actor.getName() + " đã mời bạn tham gia nhóm \"" + getRoomName(room) + "\".";
+        List<Notification> notifications = validRecipients.stream()
+                .map(ignored -> buildNotification(
+                        room.getId(), actor, NotificationTypeEnum.GROUP_INVITE,
+                        NotificationStatusEnum.PENDING, "Lời mời vào nhóm", content
+                ))
+                .toList();
+        List<Notification> savedNotifications = notificationRepository.saveAll(notifications);
+
+        List<NotificationRecipient> recipients = new java.util.ArrayList<>(savedNotifications.size());
+        for (int i = 0; i < savedNotifications.size(); i++) {
+            recipients.add(NotificationRecipient.builder()
+                    .notification(savedNotifications.get(i))
+                    .recipient(validRecipients.get(i))
+                    .build());
+        }
+        List<NotificationRecipient> savedRecords = recipientRepository.saveAll(recipients);
+        pushRealtimeNotifications(savedRecords);
     }
 
     // Thông báo hệ thống khi bị xóa khỏi nhóm
@@ -143,15 +153,7 @@ public class RoomNotificationHelper {
             String content
     ) {
         Notification savedNotification = notificationRepository.save(
-                Notification.builder()
-                        .sender(actor)
-                        .targetType(NotificationTargetEnum.SPECIFIC)
-                        .type(type)
-                        .status(status)
-                        .title(title)
-                        .content(content)
-                        .roomId(roomId)
-                        .build()
+                buildNotification(roomId, actor, type, status, title, content)
         );
 
         List<NotificationRecipient> savedRecords = recipientRepository.saveAll(
@@ -163,8 +165,31 @@ public class RoomNotificationHelper {
                         .toList()
         );
 
+        pushRealtimeNotifications(savedRecords);
+    }
+
+    private Notification buildNotification(
+            Long roomId,
+            User actor,
+            NotificationTypeEnum type,
+            NotificationStatusEnum status,
+            String title,
+            String content
+    ) {
+        return Notification.builder()
+                .sender(actor)
+                .targetType(NotificationTargetEnum.SPECIFIC)
+                .type(type)
+                .status(status)
+                .title(title)
+                .content(content)
+                .roomId(roomId)
+                .build();
+    }
+
+    private void pushRealtimeNotifications(List<NotificationRecipient> savedRecords) {
         for (NotificationRecipient record : savedRecords) {
-            NotificationResponse response = notificationMapper.toNotificationResponse(savedNotification, record);
+            NotificationResponse response = notificationMapper.toNotificationResponse(record.getNotification(), record);
             realtimeHelper.sendToUser(record.getRecipient().getUsername(), response);
         }
     }

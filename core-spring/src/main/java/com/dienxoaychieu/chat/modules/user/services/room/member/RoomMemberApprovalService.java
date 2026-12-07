@@ -40,9 +40,7 @@ public class RoomMemberApprovalService implements IUpdate<RoomMemberResponse, Ro
     @Override
     @Transactional
     public RoomMemberResponse update(RoomMemberApprovalRequest request) {
-        if (request.getStatus() != MemberStatusEnum.APPROVED && request.getStatus() != MemberStatusEnum.REJECTED) {
-            throw new BadRequestException("Trạng thái xử lý chỉ chấp nhận APPROVED hoặc REJECTED.");
-        }
+        roomMemberValidator.validateApprovalStatus(request.getStatus());
 
         User admin = baseUserService.getCurrentUser();
         Room room = baseRoomService.findEntityById(request.getRoomId());
@@ -56,9 +54,7 @@ public class RoomMemberApprovalService implements IUpdate<RoomMemberResponse, Ro
                 .findByRoomIdAndUserId(room.getId(), request.getTargetUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy yêu cầu tham gia của người dùng này."));
 
-        if (targetDetail.getStatus() != MemberStatusEnum.PENDING) {
-            throw new BadRequestException("Yêu cầu tham gia này đã được xử lý trước đó.");
-        }
+        roomMemberValidator.validatePendingJoinRequest(targetDetail);
 
         targetDetail.setStatus(request.getStatus());
         if (request.getStatus() == MemberStatusEnum.APPROVED) {

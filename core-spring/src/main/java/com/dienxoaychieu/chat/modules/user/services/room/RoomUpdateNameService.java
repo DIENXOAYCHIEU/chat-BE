@@ -1,23 +1,20 @@
 package com.dienxoaychieu.chat.modules.user.services.room;
 
-import com.dienxoaychieu.chat.core.enums.RoomTypeEnum;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
-import com.dienxoaychieu.chat.modules.user.dtos.room.RoomUpdateNameRequest;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.modules.user.services.room.RoomQueryService;
 import com.dienxoaychieu.chat.core.interfaces.IUpdate;
-import com.dienxoaychieu.chat.core.services.user.BaseUserService;
-import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
+import com.dienxoaychieu.chat.core.services.user.BaseUserService;
+import com.dienxoaychieu.chat.modules.user.dtos.room.RoomResponse;
+import com.dienxoaychieu.chat.modules.user.dtos.room.RoomUpdateNameRequest;
+import com.dienxoaychieu.chat.modules.user.mappers.RoomMapper;
+import com.dienxoaychieu.chat.modules.user.validators.RoomMemberValidator;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 // Đổi tên phòng chat nhóm
 @Service("roomUpdateNameService")
@@ -29,6 +26,7 @@ public class RoomUpdateNameService implements IUpdate<RoomResponse, RoomUpdateNa
     private final RoomQueryService roomQueryService;
     private final BaseUserService userQueryService;
     private final RoomMapper roomMapper;
+    private final RoomMemberValidator roomMemberValidator;
 
     @Override
     @Transactional
@@ -36,9 +34,7 @@ public class RoomUpdateNameService implements IUpdate<RoomResponse, RoomUpdateNa
         User currentUser = userQueryService.getCurrentUser();
         Room room = roomQueryService.findEntityById(request.getRoomId());
 
-        if (room.getType() != RoomTypeEnum.GROUP) {
-            throw new BadRequestException("Chỉ có thể đổi tên đối với phòng chat nhóm.");
-        }
+        roomMemberValidator.validateGroupRoom(room, "Chỉ có thể đổi tên đối với phòng chat nhóm.");
 
         roomQueryService.validateMemberInRoom(room.getId(), currentUser.getId());
 

@@ -5,7 +5,10 @@ import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomRepository;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -28,6 +31,33 @@ public class RoomMemberCacheService {
             return;
         }
         List<RoomDetail> details = roomDetailRepository.findAllByRoomIdWithUser(roomId);
+        writeRoomMembers(roomId, details);
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void warmUpRoomMembersCache() {
+        try {
+            List<Long> roomIds = roomRepository.findAll().stream()
+                    .map(Room::getId)
+                    .toList();
+            if (roomIds.isEmpty()) {
+                return;
+            }
+
+            Map<Long, List<RoomDetail>> detailsByRoomId = roomDetailRepository.findAllByRoomIdsWithUser(roomIds)
+                    .stream()
+                    .collect(Collectors.groupingBy(detail -> detail.getRoom().getId()));
+
+            roomIds.forEach(roomId ->
+                    writeRoomMembers(roomId, detailsByRoomId.getOrDefault(roomId, Collections.emptyList()))
+            );
+            log.info("Đã đồng bộ cache thành viên của {} phòng lên Redis", roomIds.size());
+        } catch (Exception ex) {
+            log.warn("Không thể đồng bộ cache thành viên phòng lên Redis lúc khởi động: {}", ex.getMessage());
+        }
+    }
+
+    private void writeRoomMembers(Long roomId, List<RoomDetail> details) {
         String key = BrokerConstants.ROOM_MEMBERS_KEY_PREFIX + roomId;
         stringRedisTemplate.delete(key);
         if (!details.isEmpty()) {
@@ -35,19 +65,6 @@ public class RoomMemberCacheService {
                     .map(d -> d.getUser().getUsername())
                     .toArray(String[]::new);
             stringRedisTemplate.opsForSet().add(key, usernames);
-        }
-    }
-
-    @EventListener(ApplicationReadyEvent.class)
-    public void warmUpRoomMembersCache() {
-        try {
-            List<Room> rooms = roomRepository.findAll();
-            for (Room room : rooms) {
-                syncRoomMembers(room.getId());
-            }
-            log.info("Đã đồng bộ cache thành viên của {} phòng lên Redis", rooms.size());
-        } catch (Exception ex) {
-            log.warn("Không thể đồng bộ cache thành viên phòng lên Redis lúc khởi động: {}", ex.getMessage());
         }
     }
 }

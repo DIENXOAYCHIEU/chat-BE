@@ -82,6 +82,20 @@ public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {
     // Xóa bản ghi thành viên theo phòng, người dùng và trạng thái
     void deleteByRoomIdAndUserIdAndStatus(Long roomId, Long userId, MemberStatusEnum status);
 
+    // Xóa hàng loạt bản ghi thành viên theo danh sách userId (tránh N+1 query)
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        DELETE FROM RoomDetail rd
+        WHERE rd.room.id = :roomId
+          AND rd.user.id IN :userIds
+          AND rd.status = :status
+    """)
+    void deleteAllByRoomIdAndUserIdsAndStatus(
+            @Param("roomId") Long roomId,
+            @Param("userIds") Collection<Long> userIds,
+            @Param("status") MemberStatusEnum status
+    );
+
     // Cập nhật ID tin nhắn đã đọc cuối cùng nếu lớn hơn giá trị hiện tại
     @Modifying(clearAutomatically = true)
     @Query("""

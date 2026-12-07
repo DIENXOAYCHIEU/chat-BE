@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.modules.user.validators;
 
+import com.dienxoaychieu.chat.core.entities.Notification;
 import com.dienxoaychieu.chat.core.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.core.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
@@ -16,6 +17,18 @@ public class FriendRequestValidator {
 
     private final ContactRepository contactRepository;
     private final NotificationRepository notificationRepository;
+
+    public void validateRespondable(Notification notification, NotificationStatusEnum status) {
+        if (status != NotificationStatusEnum.ACCEPTED && status != NotificationStatusEnum.REJECTED) {
+            throw new BadRequestException("Trạng thái phản hồi không hợp lệ");
+        }
+        if (notification.getType() != NotificationTypeEnum.FRIEND_REQUEST) {
+            throw new BadRequestException("Thông báo này không phải lời mời kết bạn");
+        }
+        if (notification.getStatus() != NotificationStatusEnum.PENDING) {
+            throw new BadRequestException("Lời mời kết bạn này đã được xử lý trước đó");
+        }
+    }
 
     public void validateEligibility(Long senderId, Long targetUserId) {
         if (senderId.equals(targetUserId)) {

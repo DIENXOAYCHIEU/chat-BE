@@ -5,11 +5,11 @@ import com.dienxoaychieu.chat.core.entities.User;
 import com.dienxoaychieu.chat.core.properties.JwtProperties;
 import com.dienxoaychieu.chat.core.realtime.RealtimeDestinations;
 import com.dienxoaychieu.chat.core.realtime.events.ControlRealtimeEvents;
+import com.dienxoaychieu.chat.core.realtime.events.ForceDisconnectPayload;
 import com.dienxoaychieu.chat.core.realtime.transport.RealtimeEventPublisher;
 import com.dienxoaychieu.chat.core.realtime.transport.RealtimePayload;
 import java.time.Duration;
 import java.util.Date;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -30,6 +30,25 @@ public class UserSessionControlService {
             return;
         }
 
+        writeBlacklistEntries(user);
+
+        String disconnectReason = (reason != null && !reason.isBlank())
+                ? reason
+                : "Phiên đăng nhập của bạn đã bị quản trị viên kết thúc";
+
+        ForceDisconnectPayload payload = new ForceDisconnectPayload(
+                user.getId() != null ? user.getId() : 0L,
+                user.getUsername(),
+                disconnectReason
+        );
+        realtimeEventPublisher.sendToUser(
+                user.getUsername(),
+                RealtimeDestinations.USER_CONTROL,
+                RealtimePayload.of(ControlRealtimeEvents.FORCE_DISCONNECT, payload)
+        );
+    }
+
+    private void writeBlacklistEntries(User user) {
         Duration ttl = jwtProperties.getExpiration();
         String revokedAtMillis = String.valueOf(System.currentTimeMillis());
 
@@ -51,23 +70,6 @@ public class UserSessionControlService {
         } catch (Exception ex) {
             log.warn("Không thể ghi blacklist Access Token lên Redis cho userId={}: {}", user.getId(), ex.getMessage());
         }
-
-        String disconnectReason = (reason != null && !reason.isBlank())
-                ? reason
-                : "Phiên đăng nhập của bạn đã bị quản trị viên kết thúc";
-
-        realtimeEventPublisher.sendToUser(
-                user.getUsername(),
-                RealtimeDestinations.USER_CONTROL,
-                RealtimePayload.of(
-                        ControlRealtimeEvents.FORCE_DISCONNECT,
-                        Map.of(
-                                "userId", user.getId() != null ? user.getId() : 0L,
-                                "username", user.getUsername(),
-                                "reason", disconnectReason
-                        )
-                )
-        );
     }
 
     // Kiểm tra Access Token đã bị thu hồi trước thời điểm blacklist trên Redis hay chưa

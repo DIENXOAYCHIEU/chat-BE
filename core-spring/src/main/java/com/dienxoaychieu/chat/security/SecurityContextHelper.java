@@ -2,6 +2,8 @@ package com.dienxoaychieu.chat.security;
 
 import com.dienxoaychieu.chat.core.enums.RoleEnum;
 import java.util.List;
+import java.util.Optional;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -10,6 +12,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 public final class SecurityContextHelper {
 
     private SecurityContextHelper() {}
+
+    public static Optional<String> getAuthenticatedUsername() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(authentication.getName());
+    }
 
     public static Authentication createAuthentication(String username, RoleEnum role, Object details) {
         List<SimpleGrantedAuthority> authorities = (role != null)

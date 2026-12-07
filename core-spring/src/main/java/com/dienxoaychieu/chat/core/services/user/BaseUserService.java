@@ -7,6 +7,7 @@ import com.dienxoaychieu.chat.core.exceptions.ForbiddenException;
 import com.dienxoaychieu.chat.core.exceptions.InvalidCredentialsException;
 import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
 import com.dienxoaychieu.chat.core.repositories.UserRepository;
+import com.dienxoaychieu.chat.security.SecurityContextHelper;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,9 +15,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,13 +79,11 @@ public class BaseUserService {
     // Lấy thực thể User của người dùng đang đăng nhập từ SecurityContext
     @Transactional(readOnly = true)
     public User getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || authentication instanceof AnonymousAuthenticationToken) {
-            throw new InvalidCredentialsException("Người dùng chưa đăng nhập hoặc phiên đăng nhập đã hết hạn");
-        }
-        return findByUsername(authentication.getName());
+        String username = SecurityContextHelper.getAuthenticatedUsername()
+                .orElseThrow(() -> new InvalidCredentialsException(
+                        "Người dùng chưa đăng nhập hoặc phiên đăng nhập đã hết hạn"
+                ));
+        return findByUsername(username);
     }
 
     // Lấy danh sách thực thể User theo tập hợp ID (ném lỗi 404 nếu thiếu bất kỳ user nào)

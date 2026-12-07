@@ -5,21 +5,26 @@ import com.dienxoaychieu.chat.core.entities.Message;
 import com.dienxoaychieu.chat.core.entities.Room;
 import com.dienxoaychieu.chat.core.entities.RoomDetail;
 import com.dienxoaychieu.chat.core.entities.User;
-import com.dienxoaychieu.chat.core.enums.MessageTypeEnum;
-import com.dienxoaychieu.chat.core.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.core.exceptions.ResourceNotFoundException;
 import com.dienxoaychieu.chat.core.repositories.MessageRepository;
 import com.dienxoaychieu.chat.core.repositories.RoomDetailRepository;
+import com.dienxoaychieu.chat.core.repositories.RoomRepository;
 import com.dienxoaychieu.chat.core.services.message.BaseMessageService;
 import com.dienxoaychieu.chat.core.services.moderation.ContentModerationService;
-import com.dienxoaychieu.chat.core.services.room.BaseRoomService;
 import com.dienxoaychieu.chat.core.services.user.BaseUserService;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageForwardRequest;
 import com.dienxoaychieu.chat.modules.user.dtos.message.MessageResponse;
+import com.dienxoaychieu.chat.modules.user.helpers.message.MessageDispatchContext;
 import com.dienxoaychieu.chat.modules.user.helpers.message.MessageDispatchHelper;
+import com.dienxoaychieu.chat.modules.user.validators.MessageAccessValidator;
+import com.dienxoaychieu.chat.modules.user.validators.MessageMutationValidator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,50 +35,117 @@ import org.springframework.transaction.annotation.Transactional;
 public class MessageForwardService {
 
     private final MessageRepository messageRepository;
+    private final RoomRepository roomRepository;
     private final RoomDetailRepository roomDetailRepository;
     private final BaseMessageService baseMessageService;
-    private final BaseRoomService baseRoomService;
     private final BaseUserService baseUserService;
     private final ContentModerationService contentModerationService;
     private final MessageDispatchHelper messageDispatchHelper;
+    private final MessageAccessValidator messageAccessValidator;
+    private final MessageMutationValidator messageMutationValidator;
 
-    // Chuyển tiếp tin nhắn hợp lệ sang danh sách phòng đích được chọn
+    // Chuyển tiếp tin nhắn hợp lệ sang danh sách phòng đích được chọn (tải theo lô tránh N+1)
     @Transactional
     public List<MessageResponse> forward(Long sourceMessageId, MessageForwardRequest request) {
         User currentUser = baseUserService.getCurrentUser();
         Message sourceMessage = baseMessageService.findEntityById(sourceMessageId);
-
-        if (sourceMessage.isDeleted()) {
-            throw new BadRequestException("Không thể chuyển tiếp tin nhắn đã bị thu hồi.");
-        }
-        if (sourceMessage.getType() == MessageTypeEnum.SYSTEM) {
-            throw new BadRequestException("Không thể chuyển tiếp tin nhắn hệ thống.");
-        }
-
-        baseRoomService.validateMemberInRoom(sourceMessage.getRoom().getId(), currentUser.getId());
+        messageMutationValidator.validateForwardable(sourceMessage, currentUser.getId());
 
         List<Long> targetRoomIds = request.getTargetRoomIds().stream()
                 .distinct()
                 .toList();
 
-        List<MessageResponse> forwardedResponses = new ArrayList<>(targetRoomIds.size());
-        for (Long targetRoomId : targetRoomIds) {
-            forwardedResponses.add(forwardToSingleRoom(sourceMessage, targetRoomId, currentUser));
-        }
-        return forwardedResponses;
+        Map<Long, Room> targetRoomMap = loadTargetRooms(targetRoomIds);
+        Map<Long, List<RoomDetail>> detailsByRoomId = roomDetailRepository.findAllByRoomIdsWithUser(targetRoomIds)
+                .stream()
+                .collect(Collectors.groupingBy(detail -> detail.getRoom().getId()));
+
+        List<BannedWord> bannedWords = loadBannedWordsIfHasContent(sourceMessage);
+        List<PreparedForward> preparedForwards = prepareForwards(
+                sourceMessage, targetRoomIds, targetRoomMap, detailsByRoomId, currentUser, bannedWords
+        );
+
+        List<Message> savedMessages = messageRepository.saveAll(
+                preparedForwards.stream().map(PreparedForward::message).toList()
+        );
+
+        return dispatchAll(preparedForwards, savedMessages, currentUser);
     }
 
-    private MessageResponse forwardToSingleRoom(Message source, Long targetRoomId, User currentUser) {
-        Room targetRoom = baseRoomService.findEntityById(targetRoomId);
-        messageDispatchHelper.validateRoomAccess(
-                targetRoom, currentUser, "Bạn đang bị tạm khóa quyền nhắn tin trong phòng ID: " + targetRoomId
-        );
+    private Map<Long, Room> loadTargetRooms(List<Long> targetRoomIds) {
+        Map<Long, Room> roomMap = roomRepository.findAllById(targetRoomIds).stream()
+                .collect(Collectors.toMap(Room::getId, Function.identity()));
+        for (Long targetRoomId : targetRoomIds) {
+            if (!roomMap.containsKey(targetRoomId)) {
+                throw new ResourceNotFoundException("Không tìm thấy phòng chat với ID: " + targetRoomId);
+            }
+        }
+        return roomMap;
+    }
 
-        Optional<BannedWord> softBannedWord = contentModerationService.checkBannedWordsSync(
-                source.getContent(), currentUser, targetRoom
-        );
+    private List<BannedWord> loadBannedWordsIfHasContent(Message sourceMessage) {
+        if (sourceMessage.getContent() == null || sourceMessage.getContent().isBlank()) {
+            return Collections.emptyList();
+        }
+        return contentModerationService.loadAllBannedWords();
+    }
 
-        Message forwarded = Message.builder()
+    private List<PreparedForward> prepareForwards(
+            Message source,
+            List<Long> targetRoomIds,
+            Map<Long, Room> targetRoomMap,
+            Map<Long, List<RoomDetail>> detailsByRoomId,
+            User currentUser,
+            List<BannedWord> bannedWords
+    ) {
+        List<PreparedForward> prepared = new ArrayList<>(targetRoomIds.size());
+        for (Long targetRoomId : targetRoomIds) {
+            Room targetRoom = targetRoomMap.get(targetRoomId);
+            List<RoomDetail> roomDetails = detailsByRoomId.getOrDefault(targetRoomId, Collections.emptyList());
+
+            messageAccessValidator.validatePreloadedRoomAccess(
+                    targetRoom,
+                    currentUser,
+                    roomDetails,
+                    "Bạn đang bị tạm khóa quyền nhắn tin trong phòng ID: " + targetRoomId
+            );
+
+            Optional<BannedWord> softBannedWord = contentModerationService.checkBannedWordsSync(
+                    source.getContent(), currentUser, targetRoom, bannedWords
+            );
+
+            Message forwarded = buildForwardedMessage(source, targetRoom, currentUser);
+            prepared.add(new PreparedForward(forwarded, targetRoom, roomDetails, softBannedWord));
+        }
+        return prepared;
+    }
+
+    private List<MessageResponse> dispatchAll(
+            List<PreparedForward> preparedForwards,
+            List<Message> savedMessages,
+            User currentUser
+    ) {
+        List<MessageResponse> responses = new ArrayList<>(savedMessages.size());
+        for (int i = 0; i < savedMessages.size(); i++) {
+            PreparedForward item = preparedForwards.get(i);
+            Message saved = savedMessages.get(i);
+            responses.add(messageDispatchHelper.dispatchSavedMessage(
+                    MessageDispatchContext.builder()
+                            .savedMessage(saved)
+                            .room(item.room())
+                            .currentUser(currentUser)
+                            .softBannedWord(item.softBannedWord())
+                            .roomDetails(item.roomDetails())
+                            .validMentions(Collections.emptyList())
+                            .previewText(previewContent(saved))
+                            .build()
+            ));
+        }
+        return responses;
+    }
+
+    private Message buildForwardedMessage(Message source, Room targetRoom, User currentUser) {
+        return Message.builder()
                 .room(targetRoom)
                 .sender(currentUser)
                 .type(source.getType())
@@ -84,18 +156,6 @@ public class MessageForwardService {
                 .mimeType(source.getMimeType())
                 .isForwarded(true)
                 .build();
-
-        Message saved = messageRepository.save(forwarded);
-        List<RoomDetail> roomDetails = roomDetailRepository.findAllByRoomIdWithUser(targetRoom.getId());
-        return messageDispatchHelper.dispatchSavedMessage(
-                saved,
-                targetRoom,
-                currentUser,
-                softBannedWord,
-                roomDetails,
-                Collections.emptyList(),
-                previewContent(saved)
-        );
     }
 
     private String previewContent(Message message) {
@@ -109,4 +169,11 @@ public class MessageForwardService {
             default -> "Đã chuyển tiếp một tệp đính kèm";
         };
     }
+
+    private record PreparedForward(
+            Message message,
+            Room room,
+            List<RoomDetail> roomDetails,
+            Optional<BannedWord> softBannedWord
+    ) {}
 }

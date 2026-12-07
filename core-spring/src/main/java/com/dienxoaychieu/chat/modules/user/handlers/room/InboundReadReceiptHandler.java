@@ -8,7 +8,7 @@ import com.dienxoaychieu.chat.modules.user.dtos.room.member.RoomUpdateLastMsgDtR
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 // Lắng nghe sự kiện đã đọc tin nhắn từ gateway để cập nhật mốc tin nhắn đã đọc của thành viên
 @Component
@@ -16,6 +16,7 @@ import tools.jackson.databind.JsonNode;
 public class InboundReadReceiptHandler {
 
     private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
+    private final ObjectMapper objectMapper;
 
     @EventListener
     public void handle(InboundBrokerEvent brokerEvent) {
@@ -23,15 +24,19 @@ public class InboundReadReceiptHandler {
             return;
         }
         Long roomId = brokerEvent.roomId();
-        JsonNode data = brokerEvent.data();
-        if (roomId == null || data == null || !data.hasNonNull("lastReadMessageId")) {
+        if (roomId == null || brokerEvent.data() == null) {
             return;
         }
-        long lastReadMessageId = data.path("lastReadMessageId").asLong();
+
+        InboundReadReceiptPayload payload = objectMapper.treeToValue(brokerEvent.data(), InboundReadReceiptPayload.class);
+        if (payload == null || payload.lastReadMessageId() == null) {
+            return;
+        }
+
         RoomUpdateLastMsgDtRequest request = RoomUpdateLastMsgDtRequest.builder()
                 .roomId(roomId)
                 .userId(brokerEvent.user().getId())
-                .lastReadMessageId(lastReadMessageId)
+                .lastReadMessageId(payload.lastReadMessageId())
                 .build();
 
         roomUpdateLastMsgDtService.update(request);

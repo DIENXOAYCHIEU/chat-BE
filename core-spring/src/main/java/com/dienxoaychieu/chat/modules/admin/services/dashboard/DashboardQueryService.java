@@ -75,20 +75,24 @@ public class DashboardQueryService {
 
     // Thống kê tổng số lượng và dung lượng lưu trữ thực tế theo từng loại tệp đính kèm
     public StorageStatResponse getStorageStats() {
-        long imageCount = 0L;
-        long imageSize = 0L;
-        long videoCount = 0L;
-        long videoSize = 0L;
-        long audioCount = 0L;
-        long audioSize = 0L;
-        long documentCount = 0L;
-        long documentSize = 0L;
-
+        StorageAccumulator accumulator = new StorageAccumulator();
         for (Object[] row : messageRepository.aggregateStorageStatsByType()) {
-            MessageTypeEnum type = (MessageTypeEnum) row[0];
-            long count = ((Number) row[1]).longValue();
-            long bytes = ((Number) row[2]).longValue();
+            accumulator.add((MessageTypeEnum) row[0], ((Number) row[1]).longValue(), ((Number) row[2]).longValue());
+        }
+        return accumulator.toResponse();
+    }
 
+    private static class StorageAccumulator {
+        private long imageCount;
+        private long imageSize;
+        private long videoCount;
+        private long videoSize;
+        private long audioCount;
+        private long audioSize;
+        private long documentCount;
+        private long documentSize;
+
+        void add(MessageTypeEnum type, long count, long bytes) {
             switch (type) {
                 case IMAGE -> {
                     imageCount += count;
@@ -111,21 +115,22 @@ public class DashboardQueryService {
             }
         }
 
-        long totalFiles = imageCount + videoCount + audioCount + documentCount;
-        long totalSizeBytes = imageSize + videoSize + audioSize + documentSize;
-
-        return StorageStatResponse.builder()
-                .totalFiles(totalFiles)
-                .totalSizeBytes(totalSizeBytes)
-                .imageCount(imageCount)
-                .imageSizeBytes(imageSize)
-                .videoCount(videoCount)
-                .videoSizeBytes(videoSize)
-                .audioCount(audioCount)
-                .audioSizeBytes(audioSize)
-                .documentCount(documentCount)
-                .documentSizeBytes(documentSize)
-                .build();
+        StorageStatResponse toResponse() {
+            long totalFiles = imageCount + videoCount + audioCount + documentCount;
+            long totalSizeBytes = imageSize + videoSize + audioSize + documentSize;
+            return StorageStatResponse.builder()
+                    .totalFiles(totalFiles)
+                    .totalSizeBytes(totalSizeBytes)
+                    .imageCount(imageCount)
+                    .imageSizeBytes(imageSize)
+                    .videoCount(videoCount)
+                    .videoSizeBytes(videoSize)
+                    .audioCount(audioCount)
+                    .audioSizeBytes(audioSize)
+                    .documentCount(documentCount)
+                    .documentSizeBytes(documentSize)
+                    .build();
+        }
     }
 
     private Map<LocalDate, Long> toDateCountMap(List<Object[]> rows) {
