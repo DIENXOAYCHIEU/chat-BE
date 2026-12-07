@@ -1,0 +1,1533 @@
+{
+  "asyncapi": "2.4.0",
+  "id": "urn:dienxoaychieu:chat:realtime-gateway",
+  "info": {
+    "title": "Chat Realtime WebSocket API",
+    "version": "1.0.0",
+    "description": "AsyncAPI 2.4.0 specification auto-generated from Go structs in internal/domain."
+  },
+  "servers": {
+    "gateway-dev": {
+      "url": "localhost/ws",
+      "description": "Nginx Gateway WebSocket endpoint (Dev / Staging)",
+      "protocol": "ws"
+    },
+    "realtime-direct": {
+      "url": "localhost:8081/ws",
+      "description": "Direct Go Realtime Gateway endpoint (Local)",
+      "protocol": "ws"
+    }
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "/ws": {
+      "description": "Endpoint WebSocket chính: client gửi frame (publish) và nhận sự kiện đẩy (subscribe).",
+      "publish": {
+        "summary": "Client gửi frame WebSocket lên Go Gateway",
+        "operationId": "sendClientFrame",
+        "message": {
+          "oneOf": [
+            {
+              "$ref": "#/components/messages/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundMessagePayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundReadReceiptPayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingPayload]"
+            }
+          ]
+        }
+      },
+      "subscribe": {
+        "summary": "Go Gateway đẩy sự kiện realtime xuống FE",
+        "operationId": "receiveServerEvent",
+        "message": {
+          "oneOf": [
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessagePayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageReactionEventPayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPinnedMessagePayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageUnpinnedPayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingEventPayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationPayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationUnreadCountPayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[Int64]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPresenceUpdatePayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainForceDisconnectPayload]"
+            },
+            {
+              "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainErrorPayload]"
+            }
+          ]
+        }
+      }
+    },
+    "broker/chat:inbound": {
+      "description": "Redis Stream chat:inbound từ Go Gateway tới core-spring",
+      "publish": {
+        "message": {
+          "$ref": "#/components/messages/DomainInboundClientEvent"
+        }
+      }
+    },
+    "broker/chat:outbound": {
+      "description": "Redis Pub/Sub chat:outbound từ core-spring tới Go Gateway",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainOutboundPushEvent"
+        }
+      }
+    },
+    "broker/chat:presence": {
+      "description": "Redis Pub/Sub chat:presence từ Go Gateway tới core-spring",
+      "publish": {
+        "message": {
+          "$ref": "#/components/messages/DomainPresenceEvent"
+        }
+      }
+    },
+    "ws/inbound/MESSAGE": {
+      "description": "Client gửi tin nhắn chat mới vào phòng",
+      "publish": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundMessagePayload]"
+        }
+      }
+    },
+    "ws/inbound/READ_RECEIPT": {
+      "description": "Client đánh dấu đã đọc tới tin nhắn cụ thể trong phòng",
+      "publish": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundReadReceiptPayload]"
+        }
+      }
+    },
+    "ws/inbound/TYPING": {
+      "description": "Client gửi trạng thái đang nhập tin nhắn (TYPING_START / TYPING_STOP / TYPING / SUBSCRIBE / UNSUBSCRIBE / PING)",
+      "publish": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingPayload]"
+        }
+      }
+    },
+    "ws/outbound/control/FORCE_DISCONNECT": {
+      "description": "Cưỡng chế ngắt kết nối phiên (/queue/control)",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainForceDisconnectPayload]"
+        }
+      }
+    },
+    "ws/outbound/gateway/ERROR": {
+      "description": "Thông báo lỗi frame hoặc rate-limit từ Go Gateway",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainErrorPayload]"
+        }
+      }
+    },
+    "ws/outbound/notifications/NOTIFICATIONS_READ_ALL": {
+      "description": "Đồng bộ đã đọc tất cả thông báo (/queue/notifications)",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationUnreadCountPayload]"
+        }
+      }
+    },
+    "ws/outbound/notifications/NOTIFICATION_EVENT": {
+      "description": "Đẩy thông báo NEW_NOTIFICATION / NOTIFICATION_UPDATED / NOTIFICATION_READ / NOTIFICATION_DELETED",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationPayload]"
+        }
+      }
+    },
+    "ws/outbound/notifications/ROOM_MESSAGE_NOTIFICATIONS_READ": {
+      "description": "Đồng bộ đã đọc thông báo tin nhắn của một phòng (/queue/notifications)",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[Int64]"
+        }
+      }
+    },
+    "ws/outbound/presence/PRESENCE_EVENT": {
+      "description": "Đẩy sự kiện USER_ONLINE / USER_OFFLINE (/topic/presence)",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPresenceUpdatePayload]"
+        }
+      }
+    },
+    "ws/outbound/rooms.{roomId}/MESSAGE_DELETED": {
+      "description": "Đẩy sự kiện thu hồi/xóa tin nhắn (/topic/rooms.{roomId})",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessagePayload]"
+        }
+      }
+    },
+    "ws/outbound/rooms.{roomId}/MESSAGE_PINNED": {
+      "description": "Đẩy sự kiện ghim tin nhắn (/topic/rooms.{roomId})",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPinnedMessagePayload]"
+        }
+      }
+    },
+    "ws/outbound/rooms.{roomId}/MESSAGE_REACTION_UPDATED": {
+      "description": "Đẩy cập nhật cảm xúc tin nhắn (/topic/rooms.{roomId})",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageReactionEventPayload]"
+        }
+      }
+    },
+    "ws/outbound/rooms.{roomId}/MESSAGE_UNPINNED": {
+      "description": "Đẩy sự kiện bỏ ghim tin nhắn (/topic/rooms.{roomId})",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageUnpinnedPayload]"
+        }
+      }
+    },
+    "ws/outbound/rooms.{roomId}/MESSAGE_UPDATED": {
+      "description": "Đẩy cập nhật nội dung tin nhắn (/topic/rooms.{roomId})",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessagePayload]"
+        }
+      }
+    },
+    "ws/outbound/rooms.{roomId}/NEW_MESSAGE": {
+      "description": "Đẩy tin nhắn mới tới thành viên phòng (/topic/rooms.{roomId})",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessagePayload]"
+        }
+      }
+    },
+    "ws/outbound/rooms.{roomId}/TYPING": {
+      "description": "Đẩy trạng thái đang gõ phím TYPING_START / TYPING_STOP (/topic/rooms.{roomId})",
+      "subscribe": {
+        "message": {
+          "$ref": "#/components/messages/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingEventPayload]"
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DomainErrorPayload": {
+        "properties": {
+          "message": {
+            "description": "Thông báo lỗi từ Gateway",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "DomainForceDisconnectPayload": {
+        "properties": {
+          "reason": {
+            "description": "Lý do ngắt kết nối bắt buộc",
+            "type": "string"
+          },
+          "userId": {
+            "description": "ID người dùng bị ngắt kết nối",
+            "type": "integer"
+          },
+          "username": {
+            "description": "Username bị ngắt kết nối",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "username",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "DomainInboundClientEvent": {
+        "properties": {
+          "eventId": {
+            "description": "Mã định danh sự kiện do Go Gateway tạo",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DomainInboundPayload",
+            "description": "Nội dung sự kiện chuyển tiếp tới core-spring"
+          },
+          "roomId": {
+            "description": "ID phòng chat liên quan",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "type": {
+            "description": "Loại frame từ Go Gateway",
+            "type": "string"
+          },
+          "userId": {
+            "description": "ID người dùng gắn từ JWT",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "username": {
+            "description": "Username đã xác thực từ JWT subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "DomainInboundMessagePayload": {
+        "properties": {
+          "content": {
+            "description": "Nội dung văn bản tin nhắn",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mentionedUserIds": {
+            "description": "Danh sách userId được nhắc tên (@mention)",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "replyToId": {
+            "description": "ID tin nhắn được trả lời",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "type": {
+            "description": "Loại tin nhắn",
+            "enum": [
+              "TEXT",
+              "IMAGE",
+              "VIDEO",
+              "AUDIO",
+              "FILE",
+              "SYSTEM"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "DomainInboundPayload": {
+        "properties": {
+          "data": {
+            "description": "Dữ liệu chi tiết kèm theo sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện inbound",
+            "enum": [
+              "MESSAGE",
+              "TYPING_START",
+              "TYPING_STOP",
+              "READ_RECEIPT",
+              "PING"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "event"
+        ],
+        "type": "object"
+      },
+      "DomainInboundReadReceiptPayload": {
+        "properties": {
+          "lastReadMessageId": {
+            "description": "ID tin nhắn cuối cùng đã đọc trong phòng",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lastReadMessageId"
+        ],
+        "type": "object"
+      },
+      "DomainMessagePayload": {
+        "properties": {
+          "content": {
+            "description": "Nội dung tin nhắn",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "description": "Thời điểm tạo",
+            "format": "date-time",
+            "type": "string"
+          },
+          "editedAt": {
+            "description": "Thời điểm chỉnh sửa cuối",
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fileName": {
+            "description": "Tên tệp đính kèm",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fileSize": {
+            "description": "Kích thước tệp (bytes)",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "fileUrl": {
+            "description": "Đường dẫn tệp đính kèm",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "id": {
+            "description": "ID tin nhắn",
+            "type": "integer"
+          },
+          "isDeleted": {
+            "description": "Tin nhắn đã bị thu hồi/xóa",
+            "type": "boolean"
+          },
+          "isEdited": {
+            "description": "Tin nhắn đã chỉnh sửa chưa",
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "isForwarded": {
+            "description": "Tin nhắn chuyển tiếp",
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "mentionedUserIds": {
+            "description": "Danh sách userId được nhắc tên",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "mimeType": {
+            "description": "MIME type của tệp",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reactions": {
+            "description": "Danh sách cảm xúc trên tin nhắn",
+            "items": {
+              "$ref": "#/components/schemas/DomainMessageReactionSummary"
+            },
+            "type": "array"
+          },
+          "replyToContent": {
+            "description": "Nội dung trích dẫn tin nhắn gốc",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "replyToId": {
+            "description": "ID tin nhắn được trả lời",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "roomId": {
+            "description": "ID phòng chat",
+            "type": "integer"
+          },
+          "senderAvatar": {
+            "description": "Ảnh đại diện người gửi",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "senderId": {
+            "description": "ID người gửi",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "senderName": {
+            "description": "Tên hiển thị người gửi",
+            "type": "string"
+          },
+          "type": {
+            "description": "Loại tin nhắn",
+            "enum": [
+              "TEXT",
+              "IMAGE",
+              "VIDEO",
+              "AUDIO",
+              "FILE",
+              "SYSTEM"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Thời điểm cập nhật",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "roomId",
+          "senderName",
+          "type",
+          "isDeleted",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "DomainMessageReactionEventPayload": {
+        "properties": {
+          "action": {
+            "description": "Hành động ADDED hoặc REMOVED",
+            "enum": [
+              "ADDED",
+              "REMOVED"
+            ],
+            "type": "string"
+          },
+          "actorUserId": {
+            "description": "ID người thực hiện",
+            "type": "integer"
+          },
+          "actorUsername": {
+            "description": "Username người thực hiện",
+            "type": "string"
+          },
+          "emoji": {
+            "description": "Emoji được thêm hoặc gỡ",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "ID tin nhắn",
+            "type": "integer"
+          },
+          "reactions": {
+            "description": "Tổng hợp cảm xúc mới nhất của tin nhắn",
+            "items": {
+              "$ref": "#/components/schemas/DomainMessageReactionSummary"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "roomId": {
+            "description": "ID phòng chat",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "messageId",
+          "roomId",
+          "actorUserId",
+          "actorUsername",
+          "emoji",
+          "action",
+          "reactions"
+        ],
+        "type": "object"
+      },
+      "DomainMessageReactionSummary": {
+        "properties": {
+          "count": {
+            "description": "Số lượt thả cảm xúc",
+            "type": "integer"
+          },
+          "emoji": {
+            "description": "Biểu tượng cảm xúc",
+            "type": "string"
+          },
+          "reactedByCurrentUser": {
+            "description": "Người dùng hiện tại đã thả cảm xúc này chưa",
+            "type": "boolean"
+          },
+          "users": {
+            "description": "Danh sách người dùng đã thả cảm xúc",
+            "items": {
+              "$ref": "#/components/schemas/DomainReactionUserPayload"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "emoji",
+          "count",
+          "reactedByCurrentUser",
+          "users"
+        ],
+        "type": "object"
+      },
+      "DomainMessageUnpinnedPayload": {
+        "properties": {
+          "messageId": {
+            "description": "ID tin nhắn vừa bỏ ghim",
+            "type": "integer"
+          },
+          "roomId": {
+            "description": "ID phòng chat",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "roomId",
+          "messageId"
+        ],
+        "type": "object"
+      },
+      "DomainNotificationPayload": {
+        "properties": {
+          "content": {
+            "description": "Nội dung thông báo",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Thời điểm tạo",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID thông báo",
+            "type": "integer"
+          },
+          "isRead": {
+            "description": "Đã đọc hay chưa",
+            "type": "boolean"
+          },
+          "readAt": {
+            "description": "Thời điểm đọc",
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "roomId": {
+            "description": "ID phòng liên quan",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "senderAvatar": {
+            "description": "Ảnh đại diện người gửi",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "senderId": {
+            "description": "ID người gửi",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "senderName": {
+            "description": "Tên người gửi",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "description": "Trạng thái phản hồi",
+            "enum": [
+              "NONE",
+              "PENDING",
+              "ACCEPTED",
+              "REJECTED",
+              "CANCELED"
+            ],
+            "type": "string"
+          },
+          "targetType": {
+            "description": "Phạm vi người nhận",
+            "enum": [
+              "SPECIFIC",
+              "ALL"
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "description": "Tiêu đề thông báo",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "description": "Loại thông báo",
+            "enum": [
+              "FRIEND_REQUEST",
+              "FRIEND_ACCEPTED",
+              "GROUP_INVITE",
+              "NEW_MESSAGE",
+              "MENTION",
+              "ADMIN_ANNOUNCEMENT",
+              "SYSTEM"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Thời điểm cập nhật",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "content",
+          "isRead",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "DomainNotificationUnreadCountPayload": {
+        "properties": {
+          "unreadCount": {
+            "description": "Số thông báo chưa đọc còn lại",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unreadCount"
+        ],
+        "type": "object"
+      },
+      "DomainOutboundPushEvent": {
+        "properties": {
+          "broadcast": {
+            "description": "True nếu phát tới toàn bộ client hoặc thành viên phòng",
+            "type": "boolean"
+          },
+          "destination": {
+            "description": "Kênh đích WebSocket/STOMP",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DomainWebSocketPayload",
+            "description": "Gói dữ liệu đẩy xuống WebSocket client"
+          },
+          "usernames": {
+            "description": "Danh sách username nhận (rỗng khi broadcast=true)",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "destination",
+          "usernames",
+          "broadcast",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "DomainPinnedMessagePayload": {
+        "properties": {
+          "id": {
+            "description": "ID bản ghi ghim",
+            "type": "integer"
+          },
+          "message": {
+            "$ref": "#/components/schemas/DomainMessagePayload",
+            "description": "Thông tin tin nhắn được ghim"
+          },
+          "pinnedAt": {
+            "description": "Thời điểm ghim",
+            "format": "date-time",
+            "type": "string"
+          },
+          "pinnedByName": {
+            "description": "Tên người ghim",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pinnedByUserId": {
+            "description": "ID người ghim",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "roomId": {
+            "description": "ID phòng chat",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "roomId",
+          "message",
+          "pinnedAt"
+        ],
+        "type": "object"
+      },
+      "DomainPresenceEvent": {
+        "properties": {
+          "lastActiveAt": {
+            "description": "Thời điểm hoạt động cuối cùng",
+            "format": "date-time",
+            "type": "string"
+          },
+          "online": {
+            "description": "Trạng thái online/offline",
+            "type": "boolean"
+          },
+          "username": {
+            "description": "Username đã xác thực",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "online"
+        ],
+        "type": "object"
+      },
+      "DomainPresenceUpdatePayload": {
+        "properties": {
+          "lastActiveAt": {
+            "description": "Thời điểm hoạt động gần nhất",
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "online": {
+            "description": "true nếu online, false nếu offline",
+            "type": "boolean"
+          },
+          "userId": {
+            "description": "ID người dùng",
+            "type": "integer"
+          },
+          "username": {
+            "description": "Username người dùng",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "username",
+          "online"
+        ],
+        "type": "object"
+      },
+      "DomainReactionUserPayload": {
+        "properties": {
+          "avatar": {
+            "description": "URL ảnh đại diện",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "description": "Tên hiển thị",
+            "type": "string"
+          },
+          "userId": {
+            "description": "ID người dùng",
+            "type": "integer"
+          },
+          "username": {
+            "description": "Tên đăng nhập",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "username",
+          "name"
+        ],
+        "type": "object"
+      },
+      "DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundMessagePayload]": {
+        "properties": {
+          "destination": {
+            "description": "Đích kênh tùy chọn",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DomainInboundMessagePayload",
+            "description": "Payload định kiểu theo loại frame"
+          },
+          "roomId": {
+            "description": "ID phòng chat",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "type": {
+            "description": "Loại frame từ client",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundReadReceiptPayload]": {
+        "properties": {
+          "destination": {
+            "description": "Đích kênh tùy chọn",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DomainInboundReadReceiptPayload",
+            "description": "Payload định kiểu theo loại frame"
+          },
+          "roomId": {
+            "description": "ID phòng chat",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "type": {
+            "description": "Loại frame từ client",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingPayload]": {
+        "properties": {
+          "destination": {
+            "description": "Đích kênh tùy chọn",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DomainTypingPayload",
+            "description": "Payload định kiểu theo loại frame"
+          },
+          "roomId": {
+            "description": "ID phòng chat",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "type": {
+            "description": "Loại frame từ client",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainErrorPayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainErrorPayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainForceDisconnectPayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainForceDisconnectPayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessagePayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainMessagePayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageReactionEventPayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainMessageReactionEventPayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageUnpinnedPayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainMessageUnpinnedPayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationPayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainNotificationPayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationUnreadCountPayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainNotificationUnreadCountPayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPinnedMessagePayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainPinnedMessagePayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPresenceUpdatePayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainPresenceUpdatePayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingEventPayload]": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainTypingEventPayload",
+            "description": "Dữ liệu chi tiết của sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypedSocketEnvelope[Int64]": {
+        "properties": {
+          "data": {
+            "description": "Dữ liệu chi tiết của sự kiện",
+            "type": "integer"
+          },
+          "event": {
+            "description": "Tên sự kiện WebSocket",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản hợp đồng sự kiện",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      },
+      "DomainTypingEventPayload": {
+        "properties": {
+          "name": {
+            "description": "Tên hiển thị người đang nhập",
+            "type": "string"
+          },
+          "roomId": {
+            "description": "ID phòng chat",
+            "type": "integer"
+          },
+          "userId": {
+            "description": "ID người đang nhập",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "roomId",
+          "userId",
+          "name"
+        ],
+        "type": "object"
+      },
+      "DomainTypingPayload": {
+        "properties": {
+          "typing": {
+            "description": "true nếu đang nhập, false nếu dừng nhập",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "DomainWebSocketPayload": {
+        "properties": {
+          "data": {
+            "description": "Dữ liệu chi tiết theo từng loại sự kiện"
+          },
+          "event": {
+            "description": "Tên sự kiện realtime",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Thời điểm phát sinh sự kiện (ISO-8601)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Phiên bản schema hợp đồng sự kiện WebSocket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "timestamp"
+        ],
+        "type": "object"
+      }
+    },
+    "messages": {
+      "DomainInboundClientEvent": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainInboundClientEvent"
+        },
+        "summary": "Hợp đồng Redis Stream chat:inbound",
+        "name": "InboundClientEvent",
+        "title": "InboundClientEvent"
+      },
+      "DomainOutboundPushEvent": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainOutboundPushEvent"
+        },
+        "summary": "Hợp đồng Redis Pub/Sub chat:outbound",
+        "name": "OutboundPushEvent",
+        "title": "OutboundPushEvent"
+      },
+      "DomainPresenceEvent": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainPresenceEvent"
+        },
+        "summary": "Hợp đồng Redis Pub/Sub chat:presence",
+        "name": "PresenceEvent",
+        "title": "PresenceEvent"
+      },
+      "DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundMessagePayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundMessagePayload]"
+        },
+        "summary": "Gửi tin nhắn mới",
+        "name": "MESSAGE",
+        "title": "MESSAGE",
+        "description": "Frame type=MESSAGE kèm roomId và InboundMessagePayload"
+      },
+      "DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundReadReceiptPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainInboundReadReceiptPayload]"
+        },
+        "summary": "Đánh dấu đã đọc",
+        "name": "READ_RECEIPT",
+        "title": "READ_RECEIPT",
+        "description": "Frame type=READ_RECEIPT kèm roomId và InboundReadReceiptPayload"
+      },
+      "DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedClientFrame[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingPayload]"
+        },
+        "summary": "Frame điều khiển \u0026 typing từ client",
+        "name": "TYPING",
+        "title": "TYPING",
+        "description": "ClientFrame dùng cho TYPING_START, TYPING_STOP, SUBSCRIBE, UNSUBSCRIBE, PING hoặc TYPING"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainErrorPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainErrorPayload]"
+        },
+        "summary": "Lỗi từ Go Gateway",
+        "name": "ERROR",
+        "title": "ERROR",
+        "description": "Trả về khi client gửi frame không hợp lệ, không có quyền phòng hoặc vượt rate limit"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainForceDisconnectPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainForceDisconnectPayload]"
+        },
+        "summary": "Ngắt kết nối bắt buộc",
+        "name": "FORCE_DISCONNECT",
+        "title": "FORCE_DISCONNECT",
+        "description": "Gateway gửi FORCE_DISCONNECT rồi đóng socket khi tài khoản bị khóa/thu hồi phiên"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessagePayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessagePayload]"
+        },
+        "summary": "Xóa / thu hồi tin nhắn",
+        "name": "MESSAGE_DELETED",
+        "title": "MESSAGE_DELETED",
+        "description": "Sự kiện MESSAGE_DELETED khi tin nhắn bị xóa mềm"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageReactionEventPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageReactionEventPayload]"
+        },
+        "summary": "Cập nhật reaction tin nhắn",
+        "name": "MESSAGE_REACTION_UPDATED",
+        "title": "MESSAGE_REACTION_UPDATED",
+        "description": "Sự kiện MESSAGE_REACTION_UPDATED khi thành viên thả hoặc gỡ emoji"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageUnpinnedPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainMessageUnpinnedPayload]"
+        },
+        "summary": "Bỏ ghim tin nhắn",
+        "name": "MESSAGE_UNPINNED",
+        "title": "MESSAGE_UNPINNED",
+        "description": "Sự kiện MESSAGE_UNPINNED khi một tin nhắn bị gỡ ghim khỏi phòng"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationPayload]"
+        },
+        "summary": "Thông báo cá nhân hoặc toàn cục",
+        "name": "NEW_NOTIFICATION",
+        "title": "NEW_NOTIFICATION",
+        "description": "Dùng chung NotificationPayload cho NEW_NOTIFICATION, NOTIFICATION_UPDATED, NOTIFICATION_READ, NOTIFICATION_DELETED"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationUnreadCountPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainNotificationUnreadCountPayload]"
+        },
+        "summary": "Đọc tất cả thông báo",
+        "name": "NOTIFICATIONS_READ_ALL",
+        "title": "NOTIFICATIONS_READ_ALL",
+        "description": "Trả về unreadCount = 0 cho tất cả tab của user"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPinnedMessagePayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPinnedMessagePayload]"
+        },
+        "summary": "Ghim tin nhắn",
+        "name": "MESSAGE_PINNED",
+        "title": "MESSAGE_PINNED",
+        "description": "Sự kiện MESSAGE_PINNED khi một tin nhắn được ghim trong phòng"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPresenceUpdatePayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainPresenceUpdatePayload]"
+        },
+        "summary": "Cập nhật trạng thái trực tuyến",
+        "name": "USER_ONLINE",
+        "title": "USER_ONLINE",
+        "description": "Dùng chung PresenceUpdatePayload cho USER_ONLINE và USER_OFFLINE"
+      },
+      "DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingEventPayload]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[GithubComDienxoaychieuChatRealtimeGatewayInternalDomainTypingEventPayload]"
+        },
+        "summary": "Trạng thái đang nhập (TYPING_START / TYPING_STOP)",
+        "name": "TYPING_START",
+        "title": "TYPING_START",
+        "description": "Phát tới các thành viên trong phòng khi có người bắt đầu hoặc dừng nhập"
+      },
+      "DomainTypedSocketEnvelope[Int64]": {
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DomainTypedSocketEnvelope[Int64]"
+        },
+        "summary": "Đã đọc thông báo phòng",
+        "name": "ROOM_MESSAGE_NOTIFICATIONS_READ",
+        "title": "ROOM_MESSAGE_NOTIFICATIONS_READ",
+        "description": "Data chứa roomId (number) của phòng vừa đọc hết thông báo"
+      }
+    }
+  }
+}

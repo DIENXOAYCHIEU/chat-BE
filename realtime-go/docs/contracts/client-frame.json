@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dienxoaychieu.com/contracts/realtime/client-frame.json",
+  "properties": {
+    "type": {
+      "type": "string"
+    },
+    "roomId": {
+      "type": "integer"
+    },
+    "destination": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "required": [
+    "type"
+  ],
+  "title": "ClientFrame",
+  "description": "Hợp đồng gói tin JSON Client gửi trực tiếp qua WebSocket (/ws) tới Go Gateway"
+}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/dienxoaychieu/chat/realtime-gateway/internal/domain"
 	"github.com/dienxoaychieu/chat/realtime-gateway/internal/ws"
+	"github.com/dienxoaychieu/chat/realtime-gateway/pkg/metrics"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -18,6 +19,7 @@ type OutboundSubscriber struct {
 	channel    string
 	hub        *ws.Hub
 	roomReader domain.RoomMembershipReader
+	metrics    *metrics.Metrics
 	log        *slog.Logger
 }
 
@@ -26,6 +28,7 @@ func NewOutboundSubscriber(
 	channel string,
 	hub *ws.Hub,
 	roomReader domain.RoomMembershipReader,
+	m *metrics.Metrics,
 	log *slog.Logger,
 ) *OutboundSubscriber {
 	return &OutboundSubscriber{
@@ -33,6 +36,7 @@ func NewOutboundSubscriber(
 		channel:    channel,
 		hub:        hub,
 		roomReader: roomReader,
+		metrics:    m,
 		log:        log,
 	}
 }
@@ -79,15 +83,23 @@ func (s *OutboundSubscriber) consumeLoop(ctx context.Context) error {
 func (s *OutboundSubscriber) handleMessage(ctx context.Context, raw string) {
 	var event domain.OutboundPushEvent
 	if err := json.Unmarshal([]byte(raw), &event); err != nil {
+		s.metrics.ObserveDropped("invalid_outbound")
 		s.log.Warn("failed to unmarshal outbound push event", "error", err)
 		return
 	}
 
+	if event.Payload.Version == "" {
+		event.Payload.Version = domain.EventContractVersion
+	}
+
 	payloadBytes, err := json.Marshal(event.Payload)
 	if err != nil {
+		s.metrics.ObserveDropped("marshal_error")
 		s.log.Warn("failed to marshal outbound payload", "error", err)
 		return
 	}
+
+	s.metrics.ObserveOutbound(event.Payload.Event)
 
 	if !event.Broadcast {
 		if len(event.Usernames) == 0 {

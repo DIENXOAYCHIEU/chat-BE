@@ -70,6 +70,7 @@ services:
     container_name: chat-realtime-go
     restart: unless-stopped
     environment:
+      APP_ENV: ${APP_ENV:-local}
       REDIS_HOST: redis
     expose:
       - "8081"
@@ -90,6 +91,8 @@ services:
       dockerfile: Dockerfile
     container_name: chat-nginx-gateway
     restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-local}
     ports:
       - "80:80"
     networks:

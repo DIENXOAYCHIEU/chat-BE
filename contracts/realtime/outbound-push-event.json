@@ -1,66 +1,49 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dienxoaychieu.com/contracts/realtime/outbound-push-event.json",
-  "title": "RealtimePushEvent",
-  "description": "Hợp đồng JSON cho sự kiện đẩy từ Spring Boot (RealtimePushEvent) -> Redis Pub/Sub (chat:outbound) -> Go Gateway -> Client",
-  "type": "object",
-  "required": ["destination", "usernames", "broadcast", "payload"],
   "properties": {
     "destination": {
-      "type": "string",
-      "description": "Kênh đích WebSocket/STOMP khớp với RealtimeDestinations: /topic/rooms.{roomId}, /queue/notifications, /queue/control, /topic/notifications.global, /topic/presence",
-      "examples": [
-        "/topic/rooms.10",
-        "/queue/notifications",
-        "/queue/control",
-        "/topic/notifications.global",
-        "/topic/presence"
-      ]
+      "type": "string"
     },
     "usernames": {
-      "type": "array",
-      "items": { "type": "string" },
-      "description": "Danh sách username nhận (rỗng khi broadcast = true)"
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "broadcast": {
-      "type": "boolean",
-      "description": "True nếu phát tới toàn bộ client hoặc tất cả thành viên đang subscribe destination"
+      "type": "boolean"
     },
     "payload": {
-      "type": "object",
-      "required": ["event", "data", "timestamp"],
       "properties": {
+        "version": {
+          "type": "string"
+        },
         "event": {
-          "type": "string",
-          "enum": [
-            "TYPING_START",
-            "TYPING_STOP",
-            "NEW_MESSAGE",
-            "MESSAGE_UPDATED",
-            "MESSAGE_DELETED",
-            "MESSAGE_REACTION_UPDATED",
-            "MESSAGE_PINNED",
-            "MESSAGE_UNPINNED",
-            "NEW_NOTIFICATION",
-            "NOTIFICATION_UPDATED",
-            "NOTIFICATION_READ",
-            "NOTIFICATION_DELETED",
-            "NOTIFICATIONS_READ_ALL",
-            "ROOM_MESSAGE_NOTIFICATIONS_READ",
-            "USER_ONLINE",
-            "USER_OFFLINE",
-            "FORCE_DISCONNECT"
-          ],
-          "description": "Tên sự kiện được gom theo nhóm trong core/realtime/events/ (MessageRealtimeEvents, NotificationRealtimeEvents, PresenceRealtimeEvents, ControlRealtimeEvents)"
+          "type": "string"
         },
         "data": {
-          "description": "Dữ liệu chi tiết tùy theo loại sự kiện: MessageResponse / AdminModerationMessageResponse, TypingEventPayload, Reaction/Pin event payload, NotificationResponse / map summary, PresenceUpdate {userId, username, online, lastActiveAt}, FORCE_DISCONNECT {userId, username, reason}"
+          "type": "object"
         },
         "timestamp": {
-          "type": "string",
-          "format": "date-time"
+          "type": "string"
         }
-      }
+      },
+      "type": "object",
+      "required": [
+        "event",
+        "data",
+        "timestamp"
+      ]
     }
-  }
+  },
+  "type": "object",
+  "required": [
+    "destination",
+    "usernames",
+    "broadcast",
+    "payload"
+  ],
+  "title": "RealtimePushEvent",
+  "description": "Hợp đồng JSON cho sự kiện đẩy từ Spring Boot -\u003e Redis Pub/Sub (chat:outbound) -\u003e Go Gateway -\u003e Client"
 }

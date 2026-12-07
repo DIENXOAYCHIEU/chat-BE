@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dienxoaychieu.com/contracts/realtime/presence-event.json",
+  "properties": {
+    "username": {
+      "type": "string"
+    },
+    "online": {
+      "type": "boolean"
+    },
+    "lastActiveAt": {
+      "type": "string"
+    }
+  },
+  "type": "object",
+  "required": [
+    "username",
+    "online"
+  ],
+  "title": "PresenceEvent",
+  "description": "Hợp đồng JSON báo trạng thái Online/Offline từ Go Gateway -\u003e Redis Pub/Sub (chat:presence) -\u003e Spring Boot"
+}

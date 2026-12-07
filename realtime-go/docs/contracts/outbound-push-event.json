@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dienxoaychieu.com/contracts/realtime/outbound-push-event.json",
+  "properties": {
+    "destination": {
+      "type": "string"
+    },
+    "usernames": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "broadcast": {
+      "type": "boolean"
+    },
+    "payload": {
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        },
+        "timestamp": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "event",
+        "data",
+        "timestamp"
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "destination",
+    "usernames",
+    "broadcast",
+    "payload"
+  ],
+  "title": "RealtimePushEvent",
+  "description": "Hợp đồng JSON cho sự kiện đẩy từ Spring Boot -\u003e Redis Pub/Sub (chat:outbound) -\u003e Go Gateway -\u003e Client"
+}

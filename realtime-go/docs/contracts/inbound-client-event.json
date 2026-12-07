@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dienxoaychieu.com/contracts/realtime/inbound-client-event.json",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "userId": {
+      "type": "integer"
+    },
+    "username": {
+      "type": "string"
+    },
+    "roomId": {
+      "type": "integer"
+    },
+    "payload": {
+      "properties": {
+        "event": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "type": "object",
+      "required": [
+        "event"
+      ]
+    },
+    "timestamp": {
+      "type": "string"
+    }
+  },
+  "type": "object",
+  "required": [
+    "username",
+    "payload"
+  ],
+  "title": "InboundEnvelope",
+  "description": "Hợp đồng JSON thống nhất từ Client -\u003e Go Gateway -\u003e Redis Stream (chat:inbound) -\u003e Spring Boot"
+}

@@ -1,51 +1,45 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dienxoaychieu.com/contracts/realtime/inbound-client-event.json",
-  "title": "InboundEnvelope",
-  "description": "Hợp đồng JSON thống nhất từ Client -> Go Gateway -> Redis Stream (chat:inbound, field \"event\") -> Spring Boot (InboundEnvelope)",
-  "type": "object",
-  "required": ["username", "payload"],
   "properties": {
     "eventId": {
-      "type": ["string", "null"],
-      "description": "Mã định danh sự kiện do Go Gateway tạo (tùy chọn)"
+      "type": "string"
     },
     "type": {
-      "type": ["string", "null"],
-      "description": "Loại frame từ Go Gateway (tùy chọn)"
+      "type": "string"
     },
     "userId": {
-      "type": ["integer", "null"],
-      "description": "ID người dùng gắn từ JWT (tùy chọn, core-spring tra cứu User từ username)"
+      "type": "integer"
     },
     "username": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Username đã được Go Gateway xác thực từ JWT subject (sub)"
+      "type": "string"
     },
     "roomId": {
-      "type": ["integer", "null"],
-      "description": "ID phòng chat liên quan đến sự kiện (bắt buộc với MESSAGE, TYPING_START, TYPING_STOP, READ_RECEIPT; null với PING)"
+      "type": "integer"
     },
     "payload": {
-      "type": "object",
-      "required": ["event"],
       "properties": {
         "event": {
-          "type": "string",
-          "enum": ["MESSAGE", "TYPING_START", "TYPING_STOP", "READ_RECEIPT", "PING"],
-          "description": "Tên sự kiện khớp với InboundEventType.java"
+          "type": "string"
         },
         "data": {
-          "type": ["object", "null"],
-          "description": "Dữ liệu chi tiết theo từng sự kiện: MESSAGE={type (MessageTypeEnum string: TEXT|IMAGE|VIDEO|AUDIO|FILE|SYSTEM), content, replyToId, mentionedUserIds[]}; READ_RECEIPT={lastReadMessageId}; TYPING_START|TYPING_STOP|PING=null hoặc {}"
+          "type": "object"
         }
-      }
+      },
+      "type": "object",
+      "required": [
+        "event"
+      ]
     },
     "timestamp": {
-      "type": ["string", "null"],
-      "format": "date-time",
-      "description": "Thời điểm phát sinh sự kiện từ Gateway (tùy chọn)"
+      "type": "string"
     }
-  }
+  },
+  "type": "object",
+  "required": [
+    "username",
+    "payload"
+  ],
+  "title": "InboundEnvelope",
+  "description": "Hợp đồng JSON thống nhất từ Client -\u003e Go Gateway -\u003e Redis Stream (chat:inbound) -\u003e Spring Boot"
 }

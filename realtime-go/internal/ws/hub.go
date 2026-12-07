@@ -4,6 +4,8 @@ import (
 	"context"
 	"hash/fnv"
 	"sync"
+
+	"github.com/dienxoaychieu/chat/realtime-gateway/pkg/metrics"
 )
 
 const defaultShardCount = 32
@@ -13,19 +15,25 @@ type userShard struct {
 	users map[string]map[*Client]bool
 }
 
-// Hub quản lý kết nối WebSocket theo Sharded Map (username -> map[*Client]bool) và Room subscriptions
+// Hub quản lý kết nối WebSocket theo Sharded Map (username -> map[*Client]bool) và Room subscriptions.
 type Hub struct {
 	shards    [defaultShardCount]*userShard
 	roomMu    sync.RWMutex
 	roomUsers map[int64]map[string]bool
 	userRooms map[string]map[int64]bool
 	clientWG  sync.WaitGroup
+	metrics   *metrics.Metrics
 }
 
 func NewHub() *Hub {
+	return NewHubWithMetrics(nil)
+}
+
+func NewHubWithMetrics(m *metrics.Metrics) *Hub {
 	h := &Hub{
 		roomUsers: make(map[int64]map[string]bool),
 		userRooms: make(map[string]map[int64]bool),
+		metrics:   m,
 	}
 	for i := range h.shards {
 		h.shards[i] = &userShard{
@@ -45,18 +53,24 @@ func shardIndex(username string) uint32 {
 	return hasher.Sum32() % defaultShardCount
 }
 
-// TrackPump đánh dấu vòng đời goroutine bơm Read/Write để Graceful Shutdown chờ thoát sạch
+// TrackPump đánh dấu vòng đời goroutine bơm Read/Write để Graceful Shutdown chờ thoát sạch.
 func (h *Hub) TrackPump(count int) {
 	h.clientWG.Add(count)
 }
 
-// DonePump đánh dấu một goroutine bơm Read/Write đã kết thúc
+// DonePump đánh dấu một goroutine bơm Read/Write đã kết thúc.
 func (h *Hub) DonePump() {
 	h.clientWG.Done()
 }
 
-// Register đăng ký client và trả về true nếu đây là kết nối online đầu tiên của user
+// Register đăng ký client và trả về true nếu đây là kết nối online đầu tiên của user.
 func (h *Hub) Register(client *Client) bool {
+	_, becameOnline := h.RegisterWithLimit(client, 0)
+	return becameOnline
+}
+
+// RegisterWithLimit đăng ký client nếu số tab của user chưa vượt quá maxConnections (0 = không giới hạn).
+func (h *Hub) RegisterWithLimit(client *Client, maxConnections int) (registered bool, becameOnline bool) {
 	shard := h.shardFor(client.Username)
 	shard.mu.Lock()
 	defer shard.mu.Unlock()
@@ -66,11 +80,21 @@ func (h *Hub) Register(client *Client) bool {
 		conns = make(map[*Client]bool)
 		shard.users[client.Username] = conns
 	}
-	conns[client] = true
-	return len(conns) == 1
+	if maxConnections > 0 && len(conns) >= maxConnections {
+		if len(conns) == 0 {
+			delete(shard.users, client.Username)
+		}
+		return false, false
+	}
+
+	if !conns[client] {
+		conns[client] = true
+		h.metrics.IncActiveConnections()
+	}
+	return true, len(conns) == 1
 }
 
-// Unregister gỡ bỏ client và trả về true nếu user không còn kết nối nào (offline hoàn toàn)
+// Unregister gỡ bỏ client và trả về true nếu user không còn kết nối nào (offline hoàn toàn).
 func (h *Hub) Unregister(client *Client) bool {
 	shard := h.shardFor(client.Username)
 	shard.mu.Lock()
@@ -80,6 +104,7 @@ func (h *Hub) Unregister(client *Client) bool {
 		return false
 	}
 	delete(conns, client)
+	h.metrics.DecActiveConnections()
 	becameOffline := len(conns) == 0
 	if becameOffline {
 		delete(shard.users, client.Username)
@@ -100,6 +125,15 @@ func (h *Hub) IsUserOnline(username string) bool {
 	return len(shard.users[username]) > 0
 }
 
+// UserConnectionCount trả về số kết nối (tab) hiện tại của một user.
+func (h *Hub) UserConnectionCount(username string) int {
+	shard := h.shardFor(username)
+	shard.mu.RLock()
+	defer shard.mu.RUnlock()
+
+	return len(shard.users[username])
+}
+
 func (h *Hub) ConnectionCount() int {
 	total := 0
 	for _, shard := range h.shards {
@@ -112,7 +146,7 @@ func (h *Hub) ConnectionCount() int {
 	return total
 }
 
-// DisconnectUser gửi thông điệp cuối (như FORCE_DISCONNECT) và đóng toàn bộ socket đang mở của user
+// DisconnectUser gửi thông điệp cuối (như FORCE_DISCONNECT) và đóng toàn bộ socket đang mở của user.
 func (h *Hub) DisconnectUser(username string, finalPayload []byte) {
 	targets := h.snapshotUserClients(username)
 	for _, client := range targets {
@@ -216,7 +250,7 @@ func (h *Hub) BroadcastAll(payload []byte) {
 	}
 }
 
-// Shutdown đóng êm toàn bộ kết nối WebSocket và chờ các Read/Write pump chạy xong onDisconnect trước khi tắt Redis
+// Shutdown đóng êm toàn bộ kết nối WebSocket và chờ các Read/Write pump chạy xong onDisconnect trước khi tắt Redis.
 func (h *Hub) Shutdown(ctx context.Context) {
 	targets := h.snapshotAllClients()
 	for _, client := range targets {

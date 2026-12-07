@@ -2,14 +2,16 @@ package ws
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/dienxoaychieu/chat/realtime-gateway/internal/auth"
 	"github.com/dienxoaychieu/chat/realtime-gateway/internal/domain"
+	"github.com/dienxoaychieu/chat/realtime-gateway/internal/service"
+	"github.com/dienxoaychieu/chat/realtime-gateway/pkg/metrics"
 	"github.com/gorilla/websocket"
 )
 
@@ -19,8 +21,9 @@ type Upgrader struct {
 	blacklist    domain.TokenBlacklistReader
 	hub          *Hub
 	handler      *Handler
-	presence     domain.PresenceStore
-	presenceMu   [defaultShardCount]sync.Mutex
+	presence     *service.PresenceService
+	rateLimiter  *RateLimiter
+	metrics      *metrics.Metrics
 	pingInterval time.Duration
 	pongWait     time.Duration
 	log          *slog.Logger
@@ -32,7 +35,9 @@ func NewUpgrader(
 	blacklist domain.TokenBlacklistReader,
 	hub *Hub,
 	handler *Handler,
-	presence domain.PresenceStore,
+	presence *service.PresenceService,
+	rateLimiter *RateLimiter,
+	m *metrics.Metrics,
 	pingInterval time.Duration,
 	pongWait time.Duration,
 	log *slog.Logger,
@@ -43,6 +48,8 @@ func NewUpgrader(
 		hub:          hub,
 		handler:      handler,
 		presence:     presence,
+		rateLimiter:  rateLimiter,
+		metrics:      m,
 		pingInterval: pingInterval,
 		pongWait:     pongWait,
 		log:          log,
@@ -70,6 +77,16 @@ func (u *Upgrader) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	maxTabs := 0
+	if u.rateLimiter != nil {
+		maxTabs = u.rateLimiter.MaxTabsPerUser()
+	}
+	if maxTabs > 0 && u.hub.UserConnectionCount(claims.Subject) >= maxTabs {
+		u.metrics.ObserveDropped("tab_limit_exceeded")
+		http.Error(w, "Too Many Requests: active connection limit exceeded", http.StatusTooManyRequests)
+		return
+	}
+
 	conn, err := u.upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		u.log.Warn("websocket upgrade failed", "error", err)
@@ -89,7 +106,17 @@ func (u *Upgrader) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		u.handlePong,
 	)
 
-	u.registerClient(client)
+	registered, becameOnline := u.hub.RegisterWithLimit(client, maxTabs)
+	if !registered {
+		u.metrics.ObserveDropped("tab_limit_exceeded")
+		_ = conn.WriteMessage(websocket.TextMessage, buildErrorPayload("active connection limit exceeded"))
+		_ = conn.Close()
+		return
+	}
+
+	if u.presence != nil {
+		u.presence.OnConnect(client.Username, becameOnline)
+	}
 
 	u.hub.TrackPump(2)
 	go func() {
@@ -102,37 +129,13 @@ func (u *Upgrader) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}()
 }
 
-func (u *Upgrader) registerClient(client *Client) {
-	becameOnline := u.hub.Register(client)
-	if !becameOnline || u.presence == nil {
-		return
-	}
-
-	mu := &u.presenceMu[shardIndex(client.Username)]
-	mu.Lock()
-	defer mu.Unlock()
-
-	if u.hub.IsUserOnline(client.Username) {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		_ = u.presence.SetOnline(ctx, client.Username)
-		cancel()
-	}
-}
-
 func (u *Upgrader) handleDisconnect(client *Client) {
 	becameOffline := u.hub.Unregister(client)
-	if !becameOffline || u.presence == nil {
-		return
+	if becameOffline && u.rateLimiter != nil {
+		u.rateLimiter.Remove(client.Username)
 	}
-
-	mu := &u.presenceMu[shardIndex(client.Username)]
-	mu.Lock()
-	defer mu.Unlock()
-
-	if !u.hub.IsUserOnline(client.Username) {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		_ = u.presence.SetOffline(ctx, client.Username)
-		cancel()
+	if u.presence != nil {
+		u.presence.OnDisconnect(client.Username, becameOffline)
 	}
 }
 
@@ -141,7 +144,7 @@ func (u *Upgrader) handlePong(client *Client) {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	_ = u.presence.TouchPresence(ctx, client.Username)
+	u.presence.Heartbeat(ctx, client.Username)
 	cancel()
 }
 
@@ -162,6 +165,17 @@ func (u *Upgrader) isTokenRevoked(ctx context.Context, claims *auth.Claims) bool
 		return false
 	}
 	return revoked
+}
+
+func buildErrorPayload(message string) []byte {
+	dataBytes, _ := json.Marshal(domain.ErrorPayload{Message: message})
+	raw, _ := json.Marshal(domain.WebSocketPayload{
+		Version:   domain.EventContractVersion,
+		Event:     string(domain.OutboundEventError),
+		Data:      dataBytes,
+		Timestamp: time.Now().Format(time.RFC3339),
+	})
+	return raw
 }
 
 func extractToken(r *http.Request) string {

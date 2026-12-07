@@ -1,24 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dienxoaychieu.com/contracts/presence/presence-event.json",
-  "title": "PresenceEvent",
-  "description": "Hợp đồng JSON báo trạng thái Online/Offline từ Go Gateway -> Redis Pub/Sub (chat:presence) -> Spring Boot (RedisPresenceListener)",
-  "type": "object",
-  "required": ["username", "online"],
+  "$id": "https://dienxoaychieu.com/contracts/realtime/presence-event.json",
   "properties": {
     "username": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Username đã được xác thực từ JWT"
+      "type": "string"
     },
     "online": {
-      "type": "boolean",
-      "description": "true khi user mở kết nối socket đầu tiên, false khi đóng kết nối cuối cùng"
+      "type": "boolean"
     },
     "lastActiveAt": {
-      "type": ["string", "null"],
-      "format": "date-time",
-      "description": "Thời điểm hoạt động cuối cùng do Go Gateway đính kèm (tùy chọn)"
+      "type": "string"
     }
-  }
+  },
+  "type": "object",
+  "required": [
+    "username",
+    "online"
+  ],
+  "title": "PresenceEvent",
+  "description": "Hợp đồng JSON báo trạng thái Online/Offline từ Go Gateway -\u003e Redis Pub/Sub (chat:presence) -\u003e Spring Boot"
 }

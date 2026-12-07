@@ -3,40 +3,40 @@ package ws
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"time"
 
 	"github.com/dienxoaychieu/chat/realtime-gateway/internal/domain"
-	"github.com/google/uuid"
+	"github.com/dienxoaychieu/chat/realtime-gateway/internal/service"
+	"github.com/dienxoaychieu/chat/realtime-gateway/pkg/metrics"
 )
 
 type Handler struct {
-	hub        *Hub
-	publisher  domain.EventPublisher
-	presence   domain.PresenceStore
-	roomReader domain.RoomMembershipReader
-	log        *slog.Logger
+	chat        *service.ChatService
+	rateLimiter *RateLimiter
+	metrics     *metrics.Metrics
+	log         *slog.Logger
 }
 
 func NewHandler(
-	hub *Hub,
-	publisher domain.EventPublisher,
-	presence domain.PresenceStore,
-	roomReader domain.RoomMembershipReader,
+	chat *service.ChatService,
+	rateLimiter *RateLimiter,
+	m *metrics.Metrics,
 	log *slog.Logger,
 ) *Handler {
 	return &Handler{
-		hub:        hub,
-		publisher:  publisher,
-		presence:   presence,
-		roomReader: roomReader,
-		log:        log,
+		chat:        chat,
+		rateLimiter: rateLimiter,
+		metrics:     m,
+		log:         log,
 	}
 }
 
 func (h *Handler) HandleFrame(client *Client, raw []byte) {
 	var frame domain.ClientFrame
 	if err := json.Unmarshal(raw, &frame); err != nil {
+		h.metrics.ObserveDropped("invalid_frame")
 		h.sendError(client, "invalid frame json")
 		return
 	}
@@ -46,147 +46,83 @@ func (h *Handler) HandleFrame(client *Client, raw []byte) {
 
 	switch frame.Type {
 	case domain.FrameSubscribe:
-		if frame.RoomID == nil {
+		if err := h.chat.SubscribeRoom(ctx, client.Username, frame.RoomID); err != nil {
+			h.handleServiceError(client, err)
 			return
 		}
-		isMember, err := h.roomReader.IsMember(ctx, *frame.RoomID, client.Username)
-		if err != nil || !isMember {
-			h.sendError(client, "forbidden room subscription")
-			return
-		}
-		h.hub.SubscribeRoom(client.Username, *frame.RoomID)
+		h.metrics.ObserveInbound(string(domain.FrameSubscribe))
 
 	case domain.FrameUnsubscribe:
-		if frame.RoomID != nil {
-			h.hub.UnsubscribeRoom(client.Username, *frame.RoomID)
-		}
+		h.chat.UnsubscribeRoom(client.Username, frame.RoomID)
+		h.metrics.ObserveInbound(string(domain.FrameUnsubscribe))
 
-	case domain.FrameTyping:
-		if !h.ensureRoomMember(ctx, client, frame.RoomID, "forbidden typing event") {
+	case domain.FrameTyping, domain.FrameTypingStart, domain.FrameTypingStop:
+		if h.rateLimiter != nil && !h.rateLimiter.AllowTyping(client.Username) {
+			h.metrics.ObserveDropped("rate_limited")
 			return
 		}
-		var typingPayload domain.TypingPayload
-		if err := json.Unmarshal(frame.Payload, &typingPayload); err != nil {
-			h.sendError(client, "invalid typing payload")
+		eventName, err := h.chat.HandleTyping(ctx, client.UserID, client.Username, frame)
+		if err != nil {
+			h.handleServiceError(client, err)
 			return
 		}
-		eventName := domain.InboundEventTypingStop
-		if typingPayload.Typing {
-			eventName = domain.InboundEventTypingStart
-		}
-		h.publishInbound(ctx, client, frame.Type, frame.RoomID, eventName, nil)
-
-	case domain.FrameTypingStart:
-		if !h.ensureRoomMember(ctx, client, frame.RoomID, "forbidden typing event") {
-			return
-		}
-		h.publishInbound(ctx, client, frame.Type, frame.RoomID, domain.InboundEventTypingStart, nil)
-
-	case domain.FrameTypingStop:
-		if !h.ensureRoomMember(ctx, client, frame.RoomID, "forbidden typing event") {
-			return
-		}
-		h.publishInbound(ctx, client, frame.Type, frame.RoomID, domain.InboundEventTypingStop, nil)
+		h.metrics.ObserveInbound(eventName)
 
 	case domain.FrameMessage:
-		if !h.ensureRoomMember(ctx, client, frame.RoomID, "forbidden room action") {
+		if h.rateLimiter != nil && !h.rateLimiter.AllowMessage(client.Username) {
+			h.metrics.ObserveDropped("rate_limited")
+			h.sendError(client, "rate limit exceeded: slow down")
 			return
 		}
-		h.publishInbound(ctx, client, frame.Type, frame.RoomID, domain.InboundEventMessage, frame.Payload)
+		if err := h.chat.HandleMessage(ctx, client.UserID, client.Username, frame); err != nil {
+			h.handleServiceError(client, err)
+			return
+		}
+		h.metrics.ObserveInbound(domain.InboundEventMessage)
 
 	case domain.FrameReadReceipt:
-		if !h.ensureRoomMember(ctx, client, frame.RoomID, "forbidden room action") {
+		if err := h.chat.HandleReadReceipt(ctx, client.UserID, client.Username, frame); err != nil {
+			h.handleServiceError(client, err)
 			return
 		}
-		h.publishInbound(ctx, client, frame.Type, frame.RoomID, domain.InboundEventReadReceipt, frame.Payload)
+		h.metrics.ObserveInbound(domain.InboundEventReadReceipt)
 
 	case domain.FramePing:
-		_ = h.presence.TouchPresence(ctx, client.Username)
-		h.publishInboundBestEffort(ctx, client, frame.Type, nil, domain.InboundEventPing, nil)
+		h.chat.HandlePing(ctx, client.UserID, client.Username)
+		h.metrics.ObserveInbound(domain.InboundEventPing)
 		pong, _ := json.Marshal(domain.WebSocketPayload{
-			Event:     string(domain.FramePong),
+			Version:   domain.EventContractVersion,
+			Event:     string(domain.OutboundEventPong),
 			Data:      json.RawMessage("null"),
 			Timestamp: time.Now().Format(time.RFC3339),
 		})
 		client.Enqueue(pong)
 
 	default:
+		h.metrics.ObserveDropped("unsupported_frame")
 		h.sendError(client, "unsupported frame type")
 	}
 }
 
-func (h *Handler) ensureRoomMember(ctx context.Context, client *Client, roomID *int64, forbiddenMsg string) bool {
-	if roomID == nil {
-		h.sendError(client, "roomId is required")
-		return false
+func (h *Handler) handleServiceError(client *Client, err error) {
+	var clientErr *service.ClientError
+	if errors.As(err, &clientErr) {
+		h.metrics.ObserveDropped("rejected")
+		h.sendError(client, clientErr.Message)
+		return
 	}
-	isMember, err := h.roomReader.IsMember(ctx, *roomID, client.Username)
-	if err != nil || !isMember {
-		h.sendError(client, forbiddenMsg)
-		return false
+	if h.log != nil {
+		h.log.Error("chat service failed", "username", client.Username, "error", err)
 	}
-	return true
-}
-
-func (h *Handler) publishInbound(
-	ctx context.Context,
-	client *Client,
-	frameType domain.FrameType,
-	roomID *int64,
-	eventName string,
-	data json.RawMessage,
-) {
-	event := buildInboundEvent(client, frameType, roomID, eventName, data)
-	if err := h.publisher.PublishInbound(ctx, event); err != nil {
-		h.log.Error("failed to publish inbound event", "event", eventName, "error", err, "username", client.Username)
-		h.sendError(client, "failed to enqueue event")
-	}
-}
-
-func (h *Handler) publishInboundBestEffort(
-	ctx context.Context,
-	client *Client,
-	frameType domain.FrameType,
-	roomID *int64,
-	eventName string,
-	data json.RawMessage,
-) {
-	event := buildInboundEvent(client, frameType, roomID, eventName, data)
-	if err := h.publisher.PublishInbound(ctx, event); err != nil {
-		h.log.Debug("failed to publish best-effort inbound event", "event", eventName, "error", err, "username", client.Username)
-	}
-}
-
-func buildInboundEvent(
-	client *Client,
-	frameType domain.FrameType,
-	roomID *int64,
-	eventName string,
-	data json.RawMessage,
-) domain.InboundClientEvent {
-	var userIDPtr *int64
-	if client.UserID > 0 {
-		uid := client.UserID
-		userIDPtr = &uid
-	}
-	return domain.InboundClientEvent{
-		EventID:  uuid.NewString(),
-		Type:     frameType,
-		UserID:   userIDPtr,
-		Username: client.Username,
-		RoomID:   roomID,
-		Payload: domain.InboundPayload{
-			Event: eventName,
-			Data:  data,
-		},
-		Timestamp: time.Now().Format(time.RFC3339),
-	}
+	h.metrics.ObserveDropped("internal_error")
+	h.sendError(client, "internal gateway error")
 }
 
 func (h *Handler) sendError(client *Client, message string) {
-	dataBytes, _ := json.Marshal(map[string]string{"message": message})
+	dataBytes, _ := json.Marshal(domain.ErrorPayload{Message: message})
 	errBytes, _ := json.Marshal(domain.WebSocketPayload{
-		Event:     string(domain.FrameError),
+		Version:   domain.EventContractVersion,
+		Event:     string(domain.OutboundEventError),
 		Data:      dataBytes,
 		Timestamp: time.Now().Format(time.RFC3339),
 	})

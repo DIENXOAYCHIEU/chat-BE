@@ -1,0 +1,624 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "definitions": {
+    "ErrorPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/error-payload",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "message"
+      ]
+    },
+    "ForceDisconnectPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/force-disconnect-payload",
+      "properties": {
+        "userId": {
+          "type": "integer"
+        },
+        "username": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "userId",
+        "username",
+        "reason"
+      ]
+    },
+    "InboundMessagePayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/inbound-message-payload",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "replyToId": {
+          "type": "integer"
+        },
+        "mentionedUserIds": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "type"
+      ]
+    },
+    "InboundReadReceiptPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/inbound-read-receipt-payload",
+      "properties": {
+        "lastReadMessageId": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "lastReadMessageId"
+      ]
+    },
+    "MessagePayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/message-payload",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "roomId": {
+          "type": "integer"
+        },
+        "senderId": {
+          "type": "integer"
+        },
+        "senderName": {
+          "type": "string"
+        },
+        "senderAvatar": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "fileUrl": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "fileSize": {
+          "type": "integer"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "replyToId": {
+          "type": "integer"
+        },
+        "replyToContent": {
+          "type": "string"
+        },
+        "mentionedUserIds": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "isEdited": {
+          "type": "boolean"
+        },
+        "editedAt": {
+          "type": "string"
+        },
+        "isForwarded": {
+          "type": "boolean"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "reactions": {
+          "items": {
+            "properties": {
+              "emoji": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "reactedByCurrentUser": {
+                "type": "boolean"
+              },
+              "users": {
+                "items": {
+                  "properties": {
+                    "userId": {
+                      "type": "integer"
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "avatar": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "userId",
+                    "username",
+                    "name",
+                    "avatar"
+                  ]
+                },
+                "type": "array"
+              }
+            },
+            "type": "object",
+            "required": [
+              "emoji",
+              "count",
+              "reactedByCurrentUser",
+              "users"
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "roomId",
+        "senderId",
+        "senderName",
+        "senderAvatar",
+        "type",
+        "content",
+        "fileUrl",
+        "replyToId",
+        "replyToContent",
+        "isDeleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MessageReactionEventPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/message-reaction-event-payload",
+      "properties": {
+        "messageId": {
+          "type": "integer"
+        },
+        "roomId": {
+          "type": "integer"
+        },
+        "actorUserId": {
+          "type": "integer"
+        },
+        "actorUsername": {
+          "type": "string"
+        },
+        "emoji": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "reactions": {
+          "items": {
+            "properties": {
+              "emoji": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "reactedByCurrentUser": {
+                "type": "boolean"
+              },
+              "users": {
+                "items": {
+                  "properties": {
+                    "userId": {
+                      "type": "integer"
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "avatar": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "userId",
+                    "username",
+                    "name",
+                    "avatar"
+                  ]
+                },
+                "type": "array"
+              }
+            },
+            "type": "object",
+            "required": [
+              "emoji",
+              "count",
+              "reactedByCurrentUser",
+              "users"
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [
+        "messageId",
+        "roomId",
+        "actorUserId",
+        "actorUsername",
+        "emoji",
+        "action",
+        "reactions"
+      ]
+    },
+    "MessageUnpinnedPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/message-unpinned-payload",
+      "properties": {
+        "roomId": {
+          "type": "integer"
+        },
+        "messageId": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "roomId",
+        "messageId"
+      ]
+    },
+    "NotificationPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/notification-payload",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "senderId": {
+          "type": "integer"
+        },
+        "senderName": {
+          "type": "string"
+        },
+        "senderAvatar": {
+          "type": "string"
+        },
+        "targetType": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "roomId": {
+          "type": "integer"
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "readAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "senderId",
+        "senderName",
+        "senderAvatar",
+        "targetType",
+        "type",
+        "status",
+        "title",
+        "content",
+        "roomId",
+        "isRead",
+        "readAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotificationUnreadCountPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/notification-unread-count-payload",
+      "properties": {
+        "unreadCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "required": [
+        "unreadCount"
+      ]
+    },
+    "PinnedMessagePayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/pinned-message-payload",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "roomId": {
+          "type": "integer"
+        },
+        "message": {
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "roomId": {
+              "type": "integer"
+            },
+            "senderId": {
+              "type": "integer"
+            },
+            "senderName": {
+              "type": "string"
+            },
+            "senderAvatar": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "fileUrl": {
+              "type": "string"
+            },
+            "fileName": {
+              "type": "string"
+            },
+            "fileSize": {
+              "type": "integer"
+            },
+            "mimeType": {
+              "type": "string"
+            },
+            "replyToId": {
+              "type": "integer"
+            },
+            "replyToContent": {
+              "type": "string"
+            },
+            "mentionedUserIds": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "isEdited": {
+              "type": "boolean"
+            },
+            "editedAt": {
+              "type": "string"
+            },
+            "isForwarded": {
+              "type": "boolean"
+            },
+            "isDeleted": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "reactions": {
+              "items": {
+                "properties": {
+                  "emoji": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer"
+                  },
+                  "reactedByCurrentUser": {
+                    "type": "boolean"
+                  },
+                  "users": {
+                    "items": {
+                      "properties": {
+                        "userId": {
+                          "type": "integer"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "avatar": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object",
+                      "required": [
+                        "userId",
+                        "username",
+                        "name",
+                        "avatar"
+                      ]
+                    },
+                    "type": "array"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "emoji",
+                  "count",
+                  "reactedByCurrentUser",
+                  "users"
+                ]
+              },
+              "type": "array"
+            }
+          },
+          "type": "object",
+          "required": [
+            "id",
+            "roomId",
+            "senderId",
+            "senderName",
+            "senderAvatar",
+            "type",
+            "content",
+            "fileUrl",
+            "replyToId",
+            "replyToContent",
+            "isDeleted",
+            "createdAt",
+            "updatedAt"
+          ]
+        },
+        "pinnedByUserId": {
+          "type": "integer"
+        },
+        "pinnedByName": {
+          "type": "string"
+        },
+        "pinnedAt": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "roomId",
+        "message",
+        "pinnedByUserId",
+        "pinnedByName",
+        "pinnedAt"
+      ]
+    },
+    "PresenceUpdatePayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/presence-update-payload",
+      "properties": {
+        "userId": {
+          "type": "integer"
+        },
+        "username": {
+          "type": "string"
+        },
+        "online": {
+          "type": "boolean"
+        },
+        "lastActiveAt": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "userId",
+        "username",
+        "online",
+        "lastActiveAt"
+      ]
+    },
+    "TypingEventPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/typing-event-payload",
+      "properties": {
+        "roomId": {
+          "type": "integer"
+        },
+        "userId": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "roomId",
+        "userId",
+        "name"
+      ]
+    },
+    "WebSocketPayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/dienxoaychieu/chat/realtime-gateway/internal/domain/web-socket-payload",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        },
+        "timestamp": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "required": [
+        "event",
+        "data",
+        "timestamp"
+      ]
+    }
+  },
+  "description": "Danh mục toàn bộ cấu trúc payload sự kiện WebSocket sinh tự động từ internal/domain",
+  "title": "WebSocketEventCatalog",
+  "version": "1.0.0"
+}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://apache.org" xmlns:xsi="http://w3.org"
+	xsi:schemaLocation="http://apache.org https://apache.org">
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>org.springframework.boot</groupId>
@@ -125,12 +125,97 @@
 	            </configuration>
 	        </plugin>
 
-	        <!-- Spring Boot -->
+	        <!-- Khởi động tạm Spring Boot trong pha integration-test để xuất OpenAPI -->
 	        <plugin>
 	            <groupId>org.springframework.boot</groupId>
 	            <artifactId>spring-boot-maven-plugin</artifactId>
+	            <executions>
+	                <execution>
+	                    <id>pre-integration-test</id>
+	                    <goals>
+	                        <goal>start</goal>
+	                    </goals>
+	                    <configuration>
+	                        <arguments>
+	                            <argument>--spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration</argument>
+	                        </arguments>
+	                    </configuration>
+	                </execution>
+	                <execution>
+	                    <id>post-integration-test</id>
+	                    <goals>
+	                        <goal>stop</goal>
+	                    </goals>
+	                </execution>
+	            </executions>
+	        </plugin>
+
+	        <!-- Xuất file openapi.json ra thư mục contracts/rest -->
+	        <plugin>
+	            <groupId>org.springdoc</groupId>
+	            <artifactId>springdoc-openapi-maven-plugin</artifactId>
+	            <version>1.4</version>
+	            <executions>
+	                <execution>
+	                    <id>integration-test</id>
+	                    <goals>
+	                        <goal>generate</goal>
+	                    </goals>
+	                </execution>
+	            </executions>
+	            <configuration>
+	                <apiDocsUrl>http://localhost:8080/v3/api-docs</apiDocsUrl>
+	                <outputFileName>openapi.json</outputFileName>
+	                <outputDir>${project.basedir}/../contracts/rest</outputDir>
+	            </configuration>
 	        </plugin>
 	    </plugins>
 	</build>
+
+	<profiles>
+	    <!-- Tự động sinh Java DTO từ JSON Schema của Go Gateway khi build trong monorepo -->
+	    <profile>
+	        <id>contracts-codegen</id>
+	        <activation>
+	            <file>
+	                <exists>../contracts/realtime</exists>
+	            </file>
+	        </activation>
+	        <build>
+	            <plugins>
+	                <plugin>
+	                    <groupId>org.jsonschema2pojo</groupId>
+	                    <artifactId>jsonschema2pojo-maven-plugin</artifactId>
+	                    <version>1.2.2</version>
+	                    <configuration>
+	                        <sourceDirectory>${project.basedir}/../contracts/realtime</sourceDirectory>
+	                        <includes>
+	                            <include>inbound-client-event.json</include>
+	                            <include>outbound-push-event.json</include>
+	                            <include>presence-event.json</include>
+	                            <include>client-frame.json</include>
+	                        </includes>
+	                        <targetPackage>com.dienxoaychieu.chat.contracts.realtime</targetPackage>
+	                        <outputDirectory>${project.build.directory}/generated-sources/jsonschema2pojo</outputDirectory>
+	                        <annotationStyle>jackson2</annotationStyle>
+	                        <useTitleAsClassname>true</useTitleAsClassname>
+	                        <useLongIntegers>true</useLongIntegers>
+	                        <includeHashcodeAndEquals>false</includeHashcodeAndEquals>
+	                        <includeToString>false</includeToString>
+	                        <includeAdditionalProperties>false</includeAdditionalProperties>
+	                        <initializeCollections>true</initializeCollections>
+	                    </configuration>
+	                    <executions>
+	                        <execution>
+	                            <goals>
+	                                <goal>generate</goal>
+	                            </goals>
+	                        </execution>
+	                    </executions>
+	                </plugin>
+	            </plugins>
+	        </build>
+	    </profile>
+	</profiles>
 
 </project>
