@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/dienxoaychieu/chat/realtime-gateway/internal/auth"
@@ -19,7 +20,9 @@ type Upgrader struct {
 	hub          *Hub
 	handler      *Handler
 	presence     domain.PresenceStore
+	presenceMu   [defaultShardCount]sync.Mutex
 	pingInterval time.Duration
+	pongWait     time.Duration
 	log          *slog.Logger
 }
 
@@ -31,6 +34,7 @@ func NewUpgrader(
 	handler *Handler,
 	presence domain.PresenceStore,
 	pingInterval time.Duration,
+	pongWait time.Duration,
 	log *slog.Logger,
 ) *Upgrader {
 	u := &Upgrader{
@@ -40,6 +44,7 @@ func NewUpgrader(
 		handler:      handler,
 		presence:     presence,
 		pingInterval: pingInterval,
+		pongWait:     pongWait,
 		log:          log,
 	}
 	u.upgrader = websocket.Upgrader{
@@ -53,31 +58,16 @@ func NewUpgrader(
 }
 
 func (u *Upgrader) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	token := r.Header.Get("Authorization")
-	if strings.TrimSpace(token) == "" {
-		token = r.URL.Query().Get("token")
-	}
-
+	token := extractToken(r)
 	claims, err := u.verifier.Verify(token)
 	if err != nil {
 		http.Error(w, "Unauthorized: "+err.Error(), http.StatusUnauthorized)
 		return
 	}
 
-	if u.blacklist != nil {
-		var issuedAt time.Time
-		if claims.IssuedAt != nil {
-			issuedAt = claims.IssuedAt.Time
-		}
-		checkCtx, cancelCheck := context.WithTimeout(r.Context(), 2*time.Second)
-		revoked, checkErr := u.blacklist.IsTokenRevoked(checkCtx, claims.UserID, claims.Subject, issuedAt)
-		cancelCheck()
-		if checkErr != nil {
-			u.log.Warn("failed to check token blacklist, skipping", "username", claims.Subject, "error", checkErr)
-		} else if revoked {
-			http.Error(w, "Unauthorized: token has been revoked", http.StatusUnauthorized)
-			return
-		}
+	if u.isTokenRevoked(r.Context(), claims) {
+		http.Error(w, "Unauthorized: token has been revoked", http.StatusUnauthorized)
+		return
 	}
 
 	conn, err := u.upgrader.Upgrade(w, r, nil)
@@ -91,27 +81,94 @@ func (u *Upgrader) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		claims.Subject,
 		claims.Role,
 		conn,
-		u.hub,
 		u.handler,
 		u.pingInterval,
+		u.pongWait,
 		u.log,
-		func(c *Client) {
-			if becameOffline := u.hub.Unregister(c); becameOffline {
-				ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-				defer cancel()
-				_ = u.presence.SetOffline(ctx, c.Username)
-			}
-		},
+		u.handleDisconnect,
+		u.handlePong,
 	)
 
-	if becameOnline := u.hub.Register(client); becameOnline {
+	u.registerClient(client)
+
+	u.hub.TrackPump(2)
+	go func() {
+		defer u.hub.DonePump()
+		client.WritePump()
+	}()
+	go func() {
+		defer u.hub.DonePump()
+		client.ReadPump()
+	}()
+}
+
+func (u *Upgrader) registerClient(client *Client) {
+	becameOnline := u.hub.Register(client)
+	if !becameOnline || u.presence == nil {
+		return
+	}
+
+	mu := &u.presenceMu[shardIndex(client.Username)]
+	mu.Lock()
+	defer mu.Unlock()
+
+	if u.hub.IsUserOnline(client.Username) {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		_ = u.presence.SetOnline(ctx, client.Username)
 		cancel()
 	}
+}
 
-	go client.WritePump()
-	go client.ReadPump()
+func (u *Upgrader) handleDisconnect(client *Client) {
+	becameOffline := u.hub.Unregister(client)
+	if !becameOffline || u.presence == nil {
+		return
+	}
+
+	mu := &u.presenceMu[shardIndex(client.Username)]
+	mu.Lock()
+	defer mu.Unlock()
+
+	if !u.hub.IsUserOnline(client.Username) {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		_ = u.presence.SetOffline(ctx, client.Username)
+		cancel()
+	}
+}
+
+func (u *Upgrader) handlePong(client *Client) {
+	if u.presence == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	_ = u.presence.TouchPresence(ctx, client.Username)
+	cancel()
+}
+
+func (u *Upgrader) isTokenRevoked(ctx context.Context, claims *auth.Claims) bool {
+	if u.blacklist == nil {
+		return false
+	}
+	var issuedAt time.Time
+	if claims.IssuedAt != nil {
+		issuedAt = claims.IssuedAt.Time
+	}
+	checkCtx, cancelCheck := context.WithTimeout(ctx, 2*time.Second)
+	defer cancelCheck()
+
+	revoked, checkErr := u.blacklist.IsTokenRevoked(checkCtx, claims.UserID, claims.Subject, issuedAt)
+	if checkErr != nil {
+		u.log.Warn("failed to check token blacklist, skipping", "username", claims.Subject, "error", checkErr)
+		return false
+	}
+	return revoked
+}
+
+func extractToken(r *http.Request) string {
+	if token := r.Header.Get("Authorization"); strings.TrimSpace(token) != "" {
+		return token
+	}
+	return r.URL.Query().Get("token")
 }
 
 func isOriginAllowed(origin string, allowed []string) bool {

@@ -19,15 +19,16 @@ type Client struct {
 	Username      string
 	Role          string
 	conn          *websocket.Conn
-	hub           *Hub
 	handler       *Handler
 	send          chan []byte
 	pingInterval  time.Duration
+	pongWait      time.Duration
 	log           *slog.Logger
 	mu            sync.Mutex
 	closed        bool
 	connCloseOnce sync.Once
 	onDisconnect  func(client *Client)
+	onPong        func(client *Client)
 }
 
 func NewClient(
@@ -35,23 +36,28 @@ func NewClient(
 	username string,
 	role string,
 	conn *websocket.Conn,
-	hub *Hub,
 	handler *Handler,
 	pingInterval time.Duration,
+	pongWait time.Duration,
 	log *slog.Logger,
 	onDisconnect func(client *Client),
+	onPong func(client *Client),
 ) *Client {
+	if pongWait <= pingInterval {
+		pongWait = pingInterval + 15*time.Second
+	}
 	return &Client{
 		UserID:       userID,
 		Username:     username,
 		Role:         role,
 		conn:         conn,
-		hub:          hub,
 		handler:      handler,
 		send:         make(chan []byte, sendBufSize),
 		pingInterval: pingInterval,
+		pongWait:     pongWait,
 		log:          log,
 		onDisconnect: onDisconnect,
+		onPong:       onPong,
 	}
 }
 
@@ -69,7 +75,7 @@ func (c *Client) Enqueue(msg []byte) {
 	}
 }
 
-// CloseGracefully gửi bản tin cuối (ví dụ FORCE_DISCONNECT) trước khi đóng kênh gửi để WritePump xả hết rồi tự ngắt kết nối
+// CloseGracefully gửi bản tin cuối (nếu có) trước khi đóng kênh gửi để WritePump xả hết rồi tự ngắt kết nối
 func (c *Client) CloseGracefully(finalMsg []byte) {
 	c.mu.Lock()
 	if c.closed {
@@ -97,7 +103,9 @@ func (c *Client) Close() {
 	c.mu.Unlock()
 
 	c.connCloseOnce.Do(func() {
-		_ = c.conn.Close()
+		if c.conn != nil {
+			_ = c.conn.Close()
+		}
 	})
 }
 
@@ -109,11 +117,16 @@ func (c *Client) ReadPump() {
 		c.Close()
 	}()
 
-	pongWait := c.pingInterval + 15*time.Second
 	c.conn.SetReadLimit(maxMessageSize)
-	_ = c.conn.SetReadDeadline(time.Now().Add(pongWait))
+	_ = c.conn.SetReadDeadline(time.Now().Add(c.pongWait))
 	c.conn.SetPongHandler(func(string) error {
-		return c.conn.SetReadDeadline(time.Now().Add(pongWait))
+		if err := c.conn.SetReadDeadline(time.Now().Add(c.pongWait)); err != nil {
+			return err
+		}
+		if c.onPong != nil {
+			c.onPong(c)
+		}
+		return nil
 	})
 
 	for {
@@ -140,7 +153,10 @@ func (c *Client) WritePump() {
 		case message, ok := <-c.send:
 			_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
 			if !ok {
-				_ = c.conn.WriteMessage(websocket.CloseMessage, []byte{})
+				_ = c.conn.WriteMessage(
+					websocket.CloseMessage,
+					websocket.FormatCloseMessage(websocket.CloseGoingAway, ""),
+				)
 				return
 			}
 			if err := c.conn.WriteMessage(websocket.TextMessage, message); err != nil {

@@ -8,15 +8,22 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+const defaultInboundStreamMaxLen = int64(10000)
+
 type InboundPublisher struct {
 	redis  *redis.Client
 	stream string
+	maxLen int64
 }
 
-func NewInboundPublisher(redis *redis.Client, stream string) *InboundPublisher {
+func NewInboundPublisher(redis *redis.Client, stream string, maxLen int64) *InboundPublisher {
+	if maxLen <= 0 {
+		maxLen = defaultInboundStreamMaxLen
+	}
 	return &InboundPublisher{
 		redis:  redis,
 		stream: stream,
+		maxLen: maxLen,
 	}
 }
 
@@ -27,6 +34,8 @@ func (p *InboundPublisher) PublishInbound(ctx context.Context, event domain.Inbo
 	}
 	return p.redis.XAdd(ctx, &redis.XAddArgs{
 		Stream: p.stream,
+		MaxLen: p.maxLen,
+		Approx: true,
 		Values: map[string]any{
 			"event": string(raw),
 		},

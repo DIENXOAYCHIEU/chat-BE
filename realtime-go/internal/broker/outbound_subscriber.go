@@ -107,7 +107,9 @@ func (s *OutboundSubscriber) handleMessage(ctx context.Context, raw string) {
 		rawRoomID := strings.TrimPrefix(event.Destination, domain.DestRoomMessagesPrefix)
 		roomID, parseErr := strconv.ParseInt(rawRoomID, 10, 64)
 		if parseErr == nil {
-			members, memErr := s.roomReader.GetRoomMembers(ctx, roomID)
+			lookupCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+			members, memErr := s.roomReader.GetRoomMembers(lookupCtx, roomID)
+			cancel()
 			if memErr == nil && len(members) > 0 {
 				s.hub.SendToUsers(members, payloadBytes)
 				return
