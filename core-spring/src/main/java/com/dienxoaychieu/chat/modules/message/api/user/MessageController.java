@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.message.api.user;
 
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageCreateRequest;
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageForwardRequest;
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageReactionEventPayload;
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageReactionRequest;
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageUpdateRequest;
-import com.dienxoaychieu.chat.modules.message.application.MessageForwardService;
-import com.dienxoaychieu.chat.modules.message.application.MessageQueryService;
-import com.dienxoaychieu.chat.modules.message.application.MessageReactionService;
+import com.dienxoaychieu.chat.modules.message.api.dto.request.MessageCreateRequest;
+import com.dienxoaychieu.chat.modules.message.api.dto.request.MessageForwardRequest;
+import com.dienxoaychieu.chat.modules.message.api.dto.response.MessageReactionEventPayload;
+import com.dienxoaychieu.chat.modules.message.api.dto.request.MessageReactionRequest;
+import com.dienxoaychieu.chat.modules.message.api.dto.response.MessageResponse;
+import com.dienxoaychieu.chat.modules.message.api.dto.request.MessageUpdateRequest;
+import com.dienxoaychieu.chat.modules.message.application.service.MessageForwardService;
+import com.dienxoaychieu.chat.modules.message.application.service.MessageQueryService;
+import com.dienxoaychieu.chat.modules.message.application.service.MessageReactionService;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;

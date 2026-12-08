@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.audit.api.admin;
 
-import com.dienxoaychieu.chat.modules.audit.api.dto.AdminAuditLogResponse;
-import com.dienxoaychieu.chat.modules.audit.application.AdminAuditLogService;
+import com.dienxoaychieu.chat.modules.audit.api.dto.response.AdminAuditLogResponse;
+import com.dienxoaychieu.chat.modules.audit.application.service.AdminAuditLogService;
 import com.dienxoaychieu.chat.modules.audit.domain.enums.AuditActionEnum;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import java.time.LocalDateTime;

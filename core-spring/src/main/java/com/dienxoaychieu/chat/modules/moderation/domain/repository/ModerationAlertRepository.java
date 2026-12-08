@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
 import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationTargetTypeEnum;
 import com.dienxoaychieu.chat.modules.moderation.domain.enums.ViolationCategoryEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.model.ModerationAlert;
+import com.dienxoaychieu.chat.modules.moderation.domain.entity.ModerationAlert;
 
 @Repository
 public interface ModerationAlertRepository extends JpaRepository<ModerationAlert, Long> {

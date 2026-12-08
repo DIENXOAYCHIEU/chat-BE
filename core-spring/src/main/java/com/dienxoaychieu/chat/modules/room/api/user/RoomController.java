@@ -1,10 +1,10 @@
 package com.dienxoaychieu.chat.modules.room.api.user;
 
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.message.application.MessageQueryService;
+import com.dienxoaychieu.chat.modules.message.api.dto.response.MessageResponse;
+import com.dienxoaychieu.chat.modules.message.application.service.MessageQueryService;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomCreateRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
-import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
+import com.dienxoaychieu.chat.modules.room.application.service.RoomQueryService;
 import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.CreateUseCase;

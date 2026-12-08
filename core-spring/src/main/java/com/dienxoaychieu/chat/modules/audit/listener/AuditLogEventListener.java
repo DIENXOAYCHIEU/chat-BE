@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.audit.listener;
 
-import com.dienxoaychieu.chat.modules.audit.application.AdminAuditLogService;
+import com.dienxoaychieu.chat.modules.audit.application.service.AdminAuditLogService;
 import com.dienxoaychieu.chat.modules.audit.domain.enums.AuditActionEnum;
-import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
+import com.dienxoaychieu.chat.common.event.AuditLogEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

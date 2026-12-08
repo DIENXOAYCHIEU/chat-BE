@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import com.dienxoaychieu.chat.modules.room.domain.model.RoomInvite;
+import com.dienxoaychieu.chat.modules.room.domain.entity.RoomInvite;
 
 @Repository
 public interface RoomInviteRepository extends JpaRepository<RoomInvite, Long> {

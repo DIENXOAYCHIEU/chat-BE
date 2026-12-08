@@ -10,7 +10,7 @@ import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateBgRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateIsMutedRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateLastMsgDtRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateNameRequest;
-import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
+import com.dienxoaychieu.chat.modules.user.application.service.UserQueryService;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;

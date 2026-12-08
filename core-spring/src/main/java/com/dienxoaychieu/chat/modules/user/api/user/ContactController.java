@@ -1,10 +1,10 @@
 package com.dienxoaychieu.chat.modules.user.api.user;
 
-import com.dienxoaychieu.chat.modules.user.api.dto.ContactBlockRequest;
-import com.dienxoaychieu.chat.modules.user.api.dto.ContactCreateRequest;
-import com.dienxoaychieu.chat.modules.user.api.dto.ContactFavoriteRequest;
-import com.dienxoaychieu.chat.modules.user.api.dto.ContactResponse;
-import com.dienxoaychieu.chat.modules.user.application.ContactQueryService;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.ContactBlockRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.ContactCreateRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.ContactFavoriteRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.response.ContactResponse;
+import com.dienxoaychieu.chat.modules.user.application.service.ContactQueryService;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;

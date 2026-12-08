@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.notification.api.user;
 
-import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationRespondRequest;
-import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationResponse;
-import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationUnreadCountResponse;
-import com.dienxoaychieu.chat.modules.notification.application.NotificationQueryService;
+import com.dienxoaychieu.chat.modules.notification.api.dto.request.NotificationRespondRequest;
+import com.dienxoaychieu.chat.modules.notification.api.dto.response.NotificationResponse;
+import com.dienxoaychieu.chat.modules.notification.api.dto.response.NotificationUnreadCountResponse;
+import com.dienxoaychieu.chat.modules.notification.application.service.NotificationQueryService;
 import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.CreateUseCase;

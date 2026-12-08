@@ -15,7 +15,7 @@ import tools.jackson.databind.ObjectMapper;
 @Slf4j
 public class RedisPresenceListener implements PresenceChannelMessageListener {
 
-    private final RedisPresenceService redisPresenceService;
+    private final RedisPresenceAdapter redisPresenceService;
     private final ObjectMapper objectMapper;
 
     @Override

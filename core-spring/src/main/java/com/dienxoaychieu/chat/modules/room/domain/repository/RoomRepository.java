@@ -11,8 +11,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
-import com.dienxoaychieu.chat.modules.room.domain.model.Room;
-import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.entity.Room;
+import com.dienxoaychieu.chat.modules.room.domain.entity.RoomDetail;
 
 @Repository
 public interface RoomRepository extends JpaRepository<Room, Long> {

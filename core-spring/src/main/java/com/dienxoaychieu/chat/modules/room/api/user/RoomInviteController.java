@@ -5,7 +5,7 @@ import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomInviteJoinRespon
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomInvitePreviewResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomInviteResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomInviteRevokeRequest;
-import com.dienxoaychieu.chat.modules.room.application.RoomInviteQueryService;
+import com.dienxoaychieu.chat.modules.room.application.service.RoomInviteQueryService;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;

@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.auth.listener;
 
-import com.dienxoaychieu.chat.modules.auth.application.UserSessionControlService;
+import com.dienxoaychieu.chat.modules.auth.application.service.UserSessionControlService;
 import com.dienxoaychieu.chat.modules.user.event.UserLockedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

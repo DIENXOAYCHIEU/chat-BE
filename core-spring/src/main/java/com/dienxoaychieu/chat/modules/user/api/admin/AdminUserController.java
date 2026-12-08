@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.user.api.admin;
 
-import com.dienxoaychieu.chat.modules.user.api.dto.AdminUpdateUserRoleRequest;
-import com.dienxoaychieu.chat.modules.user.api.dto.AdminUpdateUserStatusRequest;
-import com.dienxoaychieu.chat.modules.user.api.dto.AdminUserDetailResponse;
-import com.dienxoaychieu.chat.modules.user.api.dto.AdminUserFilterRequest;
-import com.dienxoaychieu.chat.modules.user.api.dto.AdminUserResponse;
-import com.dienxoaychieu.chat.modules.user.application.AdminUserQueryService;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.AdminUpdateUserRoleRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.AdminUpdateUserStatusRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.response.AdminUserDetailResponse;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.AdminUserFilterRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.response.AdminUserResponse;
+import com.dienxoaychieu.chat.modules.user.application.service.AdminUserQueryService;
 import com.dienxoaychieu.chat.modules.user.domain.enums.RoleEnum;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;

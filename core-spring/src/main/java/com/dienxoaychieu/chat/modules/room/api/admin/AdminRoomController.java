@@ -3,7 +3,7 @@ package com.dienxoaychieu.chat.modules.room.api.admin;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.AdminRoomDetailResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.AdminRoomLockRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.AdminRoomResponse;
-import com.dienxoaychieu.chat.modules.room.application.AdminRoomQueryService;
+import com.dienxoaychieu.chat.modules.room.application.service.AdminRoomQueryService;
 import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;

@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.auth.api.mapper;
 
-import com.dienxoaychieu.chat.modules.auth.api.dto.LoginResponse;
+import com.dienxoaychieu.chat.modules.auth.api.dto.response.LoginResponse;
 import com.dienxoaychieu.chat.modules.user.api.mapper.UserMapper;
-import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
-import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.api.dto.response.UserDto;
+import com.dienxoaychieu.chat.modules.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

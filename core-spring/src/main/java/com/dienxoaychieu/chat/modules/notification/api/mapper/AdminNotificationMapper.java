@@ -1,10 +1,10 @@
 package com.dienxoaychieu.chat.modules.notification.api.mapper;
 
-import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationBroadcastResponse;
-import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationResponse;
-import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
+import com.dienxoaychieu.chat.modules.notification.api.dto.response.AdminNotificationBroadcastResponse;
+import com.dienxoaychieu.chat.modules.notification.api.dto.response.AdminNotificationResponse;
+import com.dienxoaychieu.chat.modules.notification.domain.entity.Notification;
 import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.entity.User;
 import com.dienxoaychieu.chat.common.constants.AppConstants;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;

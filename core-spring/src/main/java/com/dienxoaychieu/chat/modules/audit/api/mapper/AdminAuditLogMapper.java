@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.audit.api.mapper;
 
-import com.dienxoaychieu.chat.modules.audit.api.dto.AdminAuditLogResponse;
-import com.dienxoaychieu.chat.modules.audit.domain.model.AdminAuditLog;
+import com.dienxoaychieu.chat.modules.audit.api.dto.response.AdminAuditLogResponse;
+import com.dienxoaychieu.chat.modules.audit.domain.entity.AdminAuditLog;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;

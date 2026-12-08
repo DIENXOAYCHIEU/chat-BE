@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.user.api.user;
 
-import com.dienxoaychieu.chat.modules.user.api.dto.ChangePasswordRequest;
-import com.dienxoaychieu.chat.modules.user.api.dto.UpdateProfileRequest;
-import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
-import com.dienxoaychieu.chat.modules.user.api.dto.UserSearchRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.ChangePasswordRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.UpdateProfileRequest;
+import com.dienxoaychieu.chat.modules.user.api.dto.response.UserDto;
+import com.dienxoaychieu.chat.modules.user.api.dto.request.UserSearchRequest;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.SearchUseCase;
 import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;

@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.room.api.user;
 
-import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationRespondRequest;
-import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationResponse;
+import com.dienxoaychieu.chat.modules.notification.api.dto.request.NotificationRespondRequest;
+import com.dienxoaychieu.chat.modules.notification.api.dto.response.NotificationResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomMemberApprovalRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateMemberRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateRoleRequest;
-import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
+import com.dienxoaychieu.chat.modules.room.application.service.RoomQueryService;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;

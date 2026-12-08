@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.moderation.infrastructure;
 
-import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.message.domain.entity.Message;
 
 public record ModerationTaskPayload(
         Long messageId,

@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.auth.domain.repository;
 
-import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.entity.User;
 import com.dienxoaychieu.chat.modules.auth.domain.enums.VerificationTypeEnum;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import com.dienxoaychieu.chat.modules.auth.domain.model.VerificationToken;
+import com.dienxoaychieu.chat.modules.auth.domain.entity.VerificationToken;
 
 @Repository
 public interface VerificationTokenRepository extends JpaRepository<VerificationToken, Long> {

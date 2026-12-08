@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.message.infrastructure;
 
-import com.dienxoaychieu.chat.modules.message.api.dto.TypingEventPayload;
-import com.dienxoaychieu.chat.modules.message.application.MessageRealtimeHelper;
-import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
+import com.dienxoaychieu.chat.modules.message.api.dto.response.TypingEventPayload;
+import com.dienxoaychieu.chat.modules.message.application.helper.MessageRealtimeHelper;
+import com.dienxoaychieu.chat.modules.room.application.service.RoomQueryService;
 import com.dienxoaychieu.chat.infrastructure.realtime.broker.InboundBrokerEvent;
 import com.dienxoaychieu.chat.infrastructure.realtime.broker.InboundEventType;
 import lombok.RequiredArgsConstructor;

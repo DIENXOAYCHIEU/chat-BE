@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import com.dienxoaychieu.chat.modules.moderation.domain.model.BannedWord;
+import com.dienxoaychieu.chat.modules.moderation.domain.entity.BannedWord;
 
 @Repository
 public interface BannedWordRepository extends JpaRepository<BannedWord, Long> {

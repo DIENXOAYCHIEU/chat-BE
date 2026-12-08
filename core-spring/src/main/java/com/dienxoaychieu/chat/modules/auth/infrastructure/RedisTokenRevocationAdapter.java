@@ -2,7 +2,7 @@ package com.dienxoaychieu.chat.modules.auth.infrastructure;
 
 import com.dienxoaychieu.chat.infrastructure.properties.JwtProperties;
 import com.dienxoaychieu.chat.infrastructure.realtime.broker.BrokerConstants;
-import com.dienxoaychieu.chat.infrastructure.security.TokenRevocationPort;
+import com.dienxoaychieu.chat.modules.auth.application.port.TokenRevocationPort;
 import java.time.Duration;
 import java.util.Date;
 import lombok.RequiredArgsConstructor;

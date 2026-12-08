@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.notification.api.admin;
 
-import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationBroadcastResponse;
-import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationCreateRequest;
-import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationResponse;
-import com.dienxoaychieu.chat.modules.notification.application.AdminNotificationQueryService;
+import com.dienxoaychieu.chat.modules.notification.api.dto.response.AdminNotificationBroadcastResponse;
+import com.dienxoaychieu.chat.modules.notification.api.dto.request.AdminNotificationCreateRequest;
+import com.dienxoaychieu.chat.modules.notification.api.dto.response.AdminNotificationResponse;
+import com.dienxoaychieu.chat.modules.notification.application.service.AdminNotificationQueryService;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;

@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.room.api.mapper;
 
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
+import com.dienxoaychieu.chat.modules.message.api.dto.response.MessageResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomCreateRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
 import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.modules.room.domain.model.Room;
-import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.entity.Room;
+import com.dienxoaychieu.chat.modules.room.domain.entity.RoomDetail;
 import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
-import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.entity.User;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;

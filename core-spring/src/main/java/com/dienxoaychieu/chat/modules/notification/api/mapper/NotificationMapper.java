@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.notification.api.mapper;
 
-import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationResponse;
-import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
-import com.dienxoaychieu.chat.modules.notification.domain.model.NotificationRecipient;
-import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.notification.api.dto.response.NotificationResponse;
+import com.dienxoaychieu.chat.modules.notification.domain.entity.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.entity.NotificationRecipient;
+import com.dienxoaychieu.chat.modules.user.domain.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;

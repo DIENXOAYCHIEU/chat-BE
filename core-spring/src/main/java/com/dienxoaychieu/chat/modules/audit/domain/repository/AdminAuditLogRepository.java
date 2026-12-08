@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import com.dienxoaychieu.chat.modules.audit.domain.enums.AuditActionEnum;
-import com.dienxoaychieu.chat.modules.audit.domain.model.AdminAuditLog;
+import com.dienxoaychieu.chat.modules.audit.domain.entity.AdminAuditLog;
 
 @Repository
 public interface AdminAuditLogRepository extends JpaRepository<AdminAuditLog, Long> {

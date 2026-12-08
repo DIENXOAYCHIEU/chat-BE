@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.auth.api.user;
 
-import com.dienxoaychieu.chat.modules.auth.api.dto.AuthResult;
-import com.dienxoaychieu.chat.modules.auth.api.dto.ForgotPasswordRequest;
-import com.dienxoaychieu.chat.modules.auth.api.dto.LoginRequest;
-import com.dienxoaychieu.chat.modules.auth.api.dto.LoginResponse;
-import com.dienxoaychieu.chat.modules.auth.api.dto.RegisterRequest;
-import com.dienxoaychieu.chat.modules.auth.api.dto.VerifyEmailRequest;
-import com.dienxoaychieu.chat.modules.auth.application.AuthService;
-import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
+import com.dienxoaychieu.chat.modules.auth.api.dto.response.AuthResult;
+import com.dienxoaychieu.chat.modules.auth.api.dto.request.ForgotPasswordRequest;
+import com.dienxoaychieu.chat.modules.auth.api.dto.request.LoginRequest;
+import com.dienxoaychieu.chat.modules.auth.api.dto.response.LoginResponse;
+import com.dienxoaychieu.chat.modules.auth.api.dto.request.RegisterRequest;
+import com.dienxoaychieu.chat.modules.auth.api.dto.request.VerifyEmailRequest;
+import com.dienxoaychieu.chat.modules.auth.application.service.AuthService;
+import com.dienxoaychieu.chat.modules.user.api.dto.response.UserDto;
 import com.dienxoaychieu.chat.infrastructure.properties.AppProperties;
 import com.dienxoaychieu.chat.infrastructure.properties.JwtProperties;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;

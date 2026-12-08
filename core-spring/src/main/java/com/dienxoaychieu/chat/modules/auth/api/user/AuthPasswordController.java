@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.auth.api.user;
 
-import com.dienxoaychieu.chat.modules.auth.api.dto.ForgotPasswordRequest;
-import com.dienxoaychieu.chat.modules.auth.api.dto.ResetPasswordRequest;
-import com.dienxoaychieu.chat.modules.auth.application.AuthPasswordService;
+import com.dienxoaychieu.chat.modules.auth.api.dto.request.ForgotPasswordRequest;
+import com.dienxoaychieu.chat.modules.auth.api.dto.request.ResetPasswordRequest;
+import com.dienxoaychieu.chat.modules.auth.application.service.AuthPasswordService;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;

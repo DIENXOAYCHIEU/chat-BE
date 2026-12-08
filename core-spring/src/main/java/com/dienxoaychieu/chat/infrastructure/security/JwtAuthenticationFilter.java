@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.infrastructure.security;
 
-import com.dienxoaychieu.chat.infrastructure.security.TokenRevocationPort;
+import com.dienxoaychieu.chat.modules.auth.application.port.TokenRevocationPort;
 import com.dienxoaychieu.chat.modules.user.domain.enums.RoleEnum;
 import com.dienxoaychieu.chat.common.web.ErrorResponse;
 import jakarta.servlet.FilterChain;

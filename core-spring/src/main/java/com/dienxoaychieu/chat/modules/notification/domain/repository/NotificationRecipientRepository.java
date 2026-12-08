@@ -10,8 +10,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationStatusEnum;
 import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
-import com.dienxoaychieu.chat.modules.notification.domain.model.NotificationRecipient;
+import com.dienxoaychieu.chat.modules.notification.domain.entity.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.entity.NotificationRecipient;
 
 @Repository
 public interface NotificationRecipientRepository extends JpaRepository<NotificationRecipient, Long> {

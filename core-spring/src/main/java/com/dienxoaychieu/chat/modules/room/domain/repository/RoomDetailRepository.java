@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
 import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
-import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.entity.RoomDetail;
 
 @Repository
 public interface RoomDetailRepository extends JpaRepository<RoomDetail, Long> {

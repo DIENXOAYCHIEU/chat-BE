@@ -1,15 +1,15 @@
 package com.dienxoaychieu.chat.modules.moderation.api.mapper;
 
-import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.message.domain.entity.Message;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.AdminModerationMessageResponse;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.BannedWordCreateRequest;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.BannedWordResponse;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ModerationAlertDetailResponse;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ModerationAlertResponse;
-import com.dienxoaychieu.chat.modules.moderation.domain.model.BannedWord;
-import com.dienxoaychieu.chat.modules.moderation.domain.model.ModerationAlert;
-import com.dienxoaychieu.chat.modules.room.domain.model.Room;
-import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.moderation.domain.entity.BannedWord;
+import com.dienxoaychieu.chat.modules.moderation.domain.entity.ModerationAlert;
+import com.dienxoaychieu.chat.modules.room.domain.entity.Room;
+import com.dienxoaychieu.chat.modules.user.domain.entity.User;
 import com.dienxoaychieu.chat.common.constants.AppConstants;
 import java.util.Collections;
 import java.util.List;

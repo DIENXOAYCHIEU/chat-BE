@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.message.api.mapper;
 
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageCreateRequest;
-import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.message.domain.model.Message;
-import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.message.api.dto.request.MessageCreateRequest;
+import com.dienxoaychieu.chat.modules.message.api.dto.response.MessageResponse;
+import com.dienxoaychieu.chat.modules.message.domain.entity.Message;
+import com.dienxoaychieu.chat.modules.user.domain.entity.User;
 import com.dienxoaychieu.chat.common.constants.AppConstants;
 import java.util.Collections;
 import java.util.List;

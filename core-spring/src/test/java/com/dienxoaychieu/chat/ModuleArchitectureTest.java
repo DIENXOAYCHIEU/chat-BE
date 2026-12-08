@@ -38,19 +38,21 @@ class ModuleArchitectureTest {
                     .because("Tầng domain phải độc lập với tầng API và hạ tầng");
 
     @ArchTest
-    static final ArchRule audit_must_not_access_other_module_repositories =
+    static final ArchRule no_module_may_depend_on_audit_module =
             noClasses()
-                    .that().resideInAPackage("..modules.audit..")
+                    .that().resideInAPackage("..modules..")
+                    .and().resideOutsideOfPackage("..modules.audit..")
                     .should().dependOnClassesThat()
-                    .resideInAnyPackage(
-                            "..modules.auth.domain.repository..",
-                            "..modules.message.domain.repository..",
-                            "..modules.moderation.domain.repository..",
-                            "..modules.notification.domain.repository..",
-                            "..modules.room.domain.repository..",
-                            "..modules.user.domain.repository.."
-                    )
-                    .because("Module audit không được truy vấn chéo repository của module khác (đã tách sang analytics)");
+                    .resideInAPackage("..modules.audit..")
+                    .because("Module audit hoàn toàn thụ động lắng nghe common.event.AuditLogEvent");
+
+    @ArchTest
+    static final ArchRule analytics_must_not_depend_on_any_other_module =
+            noClasses()
+                    .that().resideInAPackage("..modules.analytics..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage(otherModulePackages("analytics"))
+                    .because("Module analytics chỉ đọc DB qua JdbcClient, không gọi chéo module khác");
 
     @ArchTest
     static final ArchRule controllers_must_reside_in_user_or_admin_api_packages =
@@ -60,12 +62,12 @@ class ModuleArchitectureTest {
                     .because("Mọi RestController phải phân tách rõ api.user hoặc api.admin để khớp GroupedOpenApi");
 
     @ArchTest
-    static final ArchRule modules_must_not_depend_on_other_modules_infrastructure =
+    static final ArchRule message_must_not_depend_on_other_modules_infrastructure =
             noClasses()
                     .that().resideInAPackage("..modules.message..")
                     .should().dependOnClassesThat()
                     .resideInAnyPackage(otherModuleInfraPackages("message"))
-                    .because("Module phải giao tiếp với hạ tầng của module khác qua interface Port, không gọi trực tiếp infrastructure");
+                    .because("Module phải giao tiếp với hạ tầng của module khác qua interface Port");
 
     @ArchTest
     static final ArchRule room_must_not_depend_on_other_modules_infrastructure =
@@ -82,6 +84,13 @@ class ModuleArchitectureTest {
                     .should().dependOnClassesThat()
                     .resideInAnyPackage(otherModuleInfraPackages("user"))
                     .because("Module user phải giao tiếp qua Port, không gọi trực tiếp infrastructure của module khác");
+
+    private static String[] otherModulePackages(String currentModule) {
+        return ALL_MODULES.stream()
+                .filter(m -> !m.equals(currentModule))
+                .map(m -> "..modules." + m + "..")
+                .toArray(String[]::new);
+    }
 
     private static String[] otherModuleInfraPackages(String currentModule) {
         return ALL_MODULES.stream()

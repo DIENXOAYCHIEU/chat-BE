@@ -5,7 +5,7 @@ import com.dienxoaychieu.chat.modules.moderation.api.dto.response.BannedWordResp
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ModerationAlertDetailResponse;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ModerationAlertResponse;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.ModerationResolveRequest;
-import com.dienxoaychieu.chat.modules.moderation.application.ModerationQueryService;
+import com.dienxoaychieu.chat.modules.moderation.application.service.ModerationQueryService;
 import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
 import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationTargetTypeEnum;
 import com.dienxoaychieu.chat.modules.moderation.domain.enums.ViolationCategoryEnum;
