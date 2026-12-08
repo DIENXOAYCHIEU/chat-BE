@@ -17,7 +17,13 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import com.dienxoaychieu.chat.modules.message.domain.enums.MessageTypeEnum;
 
 @Entity
-@Table(name = "messages")
+@Table(
+    name = "messages",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_messages_client_message_id",
+        columnNames = "client_message_id"
+    )
+)
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
@@ -30,6 +36,9 @@ public class Message {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
+
+    @Column(name = "client_message_id", length = 64)
+    private String clientMessageId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "room_id", nullable = false)

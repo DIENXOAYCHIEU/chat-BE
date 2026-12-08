@@ -20,7 +20,13 @@ import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationTargetTy
 import com.dienxoaychieu.chat.modules.moderation.domain.enums.ViolationCategoryEnum;
 
 @Entity
-@Table(name = "moderation_alerts")
+@Table(
+    name = "moderation_alerts",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_moderation_alerts_ai_idempotency_key",
+        columnNames = "ai_idempotency_key"
+    )
+)
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
@@ -60,6 +66,9 @@ public class ModerationAlert {
 
     @Column(name = "ai_summary", length = 1000)
     private String aiSummary;
+
+    @Column(name = "ai_idempotency_key", length = 128)
+    private String aiIdempotencyKey;
 
     @Column(name = "flagged_content", columnDefinition = "TEXT")
     private String flaggedContent;

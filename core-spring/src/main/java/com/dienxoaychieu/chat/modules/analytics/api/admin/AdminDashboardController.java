@@ -1,9 +1,9 @@
-package com.dienxoaychieu.chat.modules.audit.api.admin;
+package com.dienxoaychieu.chat.modules.analytics.api.admin;
 
-import com.dienxoaychieu.chat.modules.audit.api.dto.DashboardOverviewResponse;
-import com.dienxoaychieu.chat.modules.audit.api.dto.GrowthStatResponse;
-import com.dienxoaychieu.chat.modules.audit.api.dto.StorageStatResponse;
-import com.dienxoaychieu.chat.modules.audit.application.DashboardQueryService;
+import com.dienxoaychieu.chat.modules.analytics.api.dto.DashboardOverviewResponse;
+import com.dienxoaychieu.chat.modules.analytics.api.dto.GrowthStatResponse;
+import com.dienxoaychieu.chat.modules.analytics.api.dto.StorageStatResponse;
+import com.dienxoaychieu.chat.modules.analytics.application.DashboardQueryService;
 import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import java.time.LocalDate;
 import java.util.List;

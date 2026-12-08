@@ -20,6 +20,7 @@ import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -46,6 +47,14 @@ public class MessageCreateService implements CreateUseCase<MessageResponse, Mess
     @Override
     @Transactional
     public MessageResponse create(MessageCreateRequest request) {
+        String clientMessageId = normalizeClientMessageId(request.getClientMessageId());
+        if (clientMessageId != null) {
+            Optional<Message> existing = messageRepository.findByClientMessageId(clientMessageId);
+            if (existing.isPresent()) {
+                return messageMapper.toResponse(existing.get());
+            }
+        }
+
         User currentUser = userQueryService.getCurrentUser();
         Room room = roomQueryService.findEntityById(request.getRoomId());
         messageAccessValidator.validateRoomAccess(
@@ -72,7 +81,19 @@ public class MessageCreateService implements CreateUseCase<MessageResponse, Mess
         );
         attachFileIfPresent(message, uploadedFile, hasFile, resolvedType);
 
-        Message savedMessage = messageRepository.save(message);
+        message.setClientMessageId(clientMessageId);
+        Message savedMessage;
+        try {
+            savedMessage = messageRepository.saveAndFlush(message);
+        } catch (DataIntegrityViolationException ex) {
+            if (clientMessageId != null) {
+                Optional<Message> existing = messageRepository.findByClientMessageId(clientMessageId);
+                if (existing.isPresent()) {
+                    return messageMapper.toResponse(existing.get());
+                }
+            }
+            throw ex;
+        }
         return messageDispatchHelper.dispatchSavedMessage(
                 MessageDispatchContext.builder()
                         .savedMessage(savedMessage)
@@ -84,6 +105,10 @@ public class MessageCreateService implements CreateUseCase<MessageResponse, Mess
                         .previewText(notificationPreview(savedMessage))
                         .build()
         );
+    }
+
+    private String normalizeClientMessageId(String raw) {
+        return (raw != null && !raw.isBlank()) ? raw.trim() : null;
     }
 
     private String trimAndValidateContent(String rawContent, boolean hasFile) {

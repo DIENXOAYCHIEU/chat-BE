@@ -1,8 +1,8 @@
-package com.dienxoaychieu.chat.modules.audit.application;
+package com.dienxoaychieu.chat.modules.analytics.application;
 
-import com.dienxoaychieu.chat.modules.audit.api.dto.DashboardOverviewResponse;
-import com.dienxoaychieu.chat.modules.audit.api.dto.GrowthStatResponse;
-import com.dienxoaychieu.chat.modules.audit.api.dto.StorageStatResponse;
+import com.dienxoaychieu.chat.modules.analytics.api.dto.DashboardOverviewResponse;
+import com.dienxoaychieu.chat.modules.analytics.api.dto.GrowthStatResponse;
+import com.dienxoaychieu.chat.modules.analytics.api.dto.StorageStatResponse;
 import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
 import com.dienxoaychieu.chat.modules.message.domain.enums.MessageTypeEnum;
 import com.dienxoaychieu.chat.modules.moderation.domain.repository.ModerationAlertRepository;

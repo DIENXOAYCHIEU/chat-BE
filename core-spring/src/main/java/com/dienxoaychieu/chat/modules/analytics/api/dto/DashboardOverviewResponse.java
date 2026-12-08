@@ -1,4 +1,4 @@
-package com.dienxoaychieu.chat.modules.audit.api.dto;
+package com.dienxoaychieu.chat.modules.analytics.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;

@@ -1,5 +1,6 @@
 package com.dienxoaychieu.chat.infrastructure.properties;
 
+import java.time.Duration;
 import java.util.List;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -25,6 +26,7 @@ public class AppProperties {
     @Data
     public static class Realtime {
         private Channels channels = new Channels();
+        private Duration roomMembersCacheTtl = Duration.ofHours(6);
     }
 
     @Data
@@ -53,6 +55,8 @@ public class AppProperties {
     @Data
     public static class Storage {
         private String type = "local";
+        private String localDir = System.getProperty("user.home") + "/chat-uploads";
+        private String publicBaseUrl = "/uploads";
     }
 
     public boolean isProd() {

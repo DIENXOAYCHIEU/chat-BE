@@ -26,6 +26,9 @@ public class MessageCreateRequest {
     private MultipartFile fileUrl;
 
     @Schema(nullable = true)
+    private String clientMessageId;
+
+    @Schema(nullable = true)
     private Long replyToId;
     private List<Long> mentionedUserIds;
 }

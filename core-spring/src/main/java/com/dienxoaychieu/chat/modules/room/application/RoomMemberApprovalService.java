@@ -3,7 +3,8 @@ package com.dienxoaychieu.chat.modules.room.application;
 import com.dienxoaychieu.chat.modules.room.api.mapper.RoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomMemberApprovalRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomMemberResponse;
-import com.dienxoaychieu.chat.modules.room.application.port.RoomMemberCachePort;
+import com.dienxoaychieu.chat.modules.room.event.RoomMembersChangedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
 import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.modules.room.domain.model.Room;
@@ -28,7 +29,7 @@ public class RoomMemberApprovalService implements UpdateUseCase<RoomMemberRespon
     private final UserQueryService baseUserService;
     private final RoomMemberValidator roomMemberValidator;
     private final RoomNotificationHelper roomNotificationHelper;
-    private final RoomMemberCachePort roomMemberCachePort;
+    private final ApplicationEventPublisher eventPublisher;
     private final RoomMapper roomMapper;
     private final RoomLockValidator roomLockValidator;
 
@@ -59,7 +60,7 @@ public class RoomMemberApprovalService implements UpdateUseCase<RoomMemberRespon
 
         RoomDetail savedDetail = roomDetailRepository.save(targetDetail);
         if (request.getStatus() == MemberStatusEnum.APPROVED) {
-            roomMemberCachePort.syncRoomMembers(room.getId());
+            eventPublisher.publishEvent(new RoomMembersChangedEvent(room.getId()));
         }
 
         roomNotificationHelper.notifyJoinRequestDecision(room, admin, savedDetail.getUser(), request.getStatus());

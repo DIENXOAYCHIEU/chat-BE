@@ -8,6 +8,7 @@ import java.util.Objects;
 // Payload sự kiện gửi tin nhắn từ Redis Stream chat:inbound
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record InboundMessagePayload(
+        String clientMessageId,
         String type,
         String content,
         Long replyToId,

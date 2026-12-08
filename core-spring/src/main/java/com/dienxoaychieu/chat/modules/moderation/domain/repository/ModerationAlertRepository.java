@@ -14,6 +14,8 @@ import com.dienxoaychieu.chat.modules.moderation.domain.model.ModerationAlert;
 @Repository
 public interface ModerationAlertRepository extends JpaRepository<ModerationAlert, Long> {
 
+    boolean existsByAiIdempotencyKey(String aiIdempotencyKey);
+
     // Lọc danh sách cảnh báo vi phạm theo trạng thái, loại đối tượng, danh mục (kèm thông tin người vi phạm, phòng, admin duyệt)
     @Query(
         value = """

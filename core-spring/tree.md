@@ -1,52 +1,60 @@
 # Cấu trúc thư mục dự án (`backend/core-spring`) — Modular Monolith + Clean Architecture
 
-> Kiến trúc chia 2 tầng: **`shared/`** (hạ tầng & dùng chung thuần kỹ thuật với các DIP ports `FileStoragePort`, `TokenRevocationPort`, `InboundUserResolverPort`, `PresenceHeartbeatPort`, RBAC capabilities `AppPermission` sẵn sàng mở rộng vai trò mới như `CREATOR`) và **`modules/`** (7 module nghiệp vụ độc lập theo Vertical Slice: `auth`, `user`, `room`, `message`, `notification`, `moderation`, `audit`, giao tiếp bất đồng bộ qua Spring Events).
+> Kiến trúc chia 3 tầng rõ ràng:
+> - **`common/`**: Thành phần dùng chung thuần kỹ thuật (`constants/`, `exception/`, `usecase/` không tiền tố `I`, `web/`).
+> - **`infrastructure/`**: Hạ tầng kỹ thuật toàn cục (`config/` kèm `GroupedOpenApi` tách `user` & `admin`, `mail/`, `properties/`, `realtime/`, `security/`, `storage/` lưu file ngoài source code qua biến môi trường).
+> - **`modules/`**: 8 module nghiệp vụ độc lập theo Vertical Slice (`auth`, `user`, `room`, `message`, `notification`, `moderation`, `audit`, `analytics`), chuẩn hóa cấu trúc `api/{admin,user,dto,mapper}`, `application/{port/}`, `domain/{model,enums,repository}`, `event/`, `listener/`, `infrastructure/`. Giao tiếp xuyên module qua Spring Events (`@TransactionalEventListener(AFTER_COMMIT)`) và Port interfaces, được kiểm soát tự động bằng **ArchUnit** (`ModuleArchitectureTest`).
+>
 > Mỗi thư mục hiển thị tối đa **2 file mẫu tiêu biểu** làm minh họa (`...` biểu thị còn các file khác; bỏ qua `target/`).
 
 ```text
 core-spring/
 ├── .mvn/wrapper/
 │   └── maven-wrapper.properties
-├── uploads/
-│   ├── avatars/
-│   ├── backgrounds/
-│   ├── room-avatars/
-│   └── room-backgrounds/
 ├── Dockerfile
-├── pom.xml
+├── pom.xml                                      # Tích hợp Flyway, ArchUnit, SpringDoc GroupedOpenApi
 └── src/
     ├── test/java/com/dienxoaychieu/chat/
     │   ├── ChatApplicationTests.java
-    │   └── OpenApiContractExportTest.java       # Xuất contracts/rest/openapi.json
+    │   ├── ModuleArchitectureTest.java          # ArchUnit kiểm soát ranh giới Modular Monolith
+    │   └── OpenApiContractExportTest.java       # Xuất contracts/rest/openapi-user.json & openapi-admin.json
     └── main/
         ├── resources/
+        │   ├── db/migration/                    # Flyway SQL Migration
+        │   │   ├── V1__init_schema.sql
+        │   │   └── V2__add_idempotency_constraints.sql
         │   ├── application.properties
-        │   └── example.application.properties
+        │   └── example.application.properties   # ddl-auto=validate, app.storage.local-dir ngoài project
         └── java/com/dienxoaychieu/chat/
             ├── ChatApplication.java
             │
-            ├── shared/                          # [TẦNG 1: HẠ TẦNG & DÙNG CHUNG THUẦN KỸ THUẬT]
-            │   ├── config/
-            │   │   ├── JpaAuditingConfig.java
-            │   │   ├── OpenApiConfig.java       # Kèm Customizer xuất ErrorCode & nullable 3.1 vào OpenAPI
-            │   │   └── ...
-            │   ├── enums/
-            │   │   └── RoleEnum.java            # Map với AppPermission (sẵn sàng mở rộng role mới)
-            │   ├── events/                      # Spring Domain Events (gỡ vòng phụ thuộc giữa các module)
-            │   │   ├── AuditLogEvent.java
-            │   │   ├── UserLockedEvent.java
-            │   │   └── ...
-            │   ├── exceptions/
+            ├── common/                          # [TẦNG 1: DÙNG CHUNG THUẦN KỸ THUẬT]
+            │   ├── constants/
+            │   │   └── AppConstants.java
+            │   ├── exception/
             │   │   ├── BaseException.java
             │   │   ├── BadRequestException.java
             │   │   └── ...
+            │   ├── usecase/                     # Interface UseCase chuẩn Java (bỏ tiền tố I)
+            │   │   ├── CreateUseCase.java
+            │   │   ├── UpdateUseCase.java
+            │   │   └── ...
+            │   └── web/
+            │       ├── GlobalExceptionHandler.java
+            │       ├── SuccessResponse.java
+            │       └── ...
+            │
+            ├── infrastructure/                  # [TẦNG 2: HẠ TẦNG KỸ THUẬT TOÀN CỤC]
+            │   ├── config/
+            │   │   ├── OpenApiConfig.java       # GroupedOpenApi (user & admin) + ErrorResponse + nullable 3.1
+            │   │   ├── WebConfig.java           # Phục vụ static resource từ APP_STORAGE_LOCAL_DIR
+            │   │   └── ...
             │   ├── mail/
-            │   │   ├── MailService.java
-            │   │   └── VerificationTypeEnum.java
+            │   │   └── MailService.java
             │   ├── properties/
             │   │   ├── AppProperties.java
             │   │   └── JwtProperties.java
-            │   ├── realtime/                    # Cầu nối giao tiếp với realtime-go
+            │   ├── realtime/                    # Cầu nối giao tiếp Redis với realtime-go
             │   │   ├── broker/
             │   │   │   ├── RedisInboundConsumer.java
             │   │   │   ├── RedisOutboundPublisher.java
@@ -60,23 +68,15 @@ core-spring/
             │   │       ├── RealtimeOutboundTransport.java
             │   │       └── ...
             │   ├── security/
-            │   │   ├── AppPermission.java       # Quyền hạn mức hệ thống (OCP)
-            │   │   ├── TokenRevocationPort.java # Port kiểm tra blacklist token (DIP)
+            │   │   ├── SecurityConfig.java
+            │   │   ├── TokenRevocationPort.java # Port thu hồi & kiểm tra blacklist token (DIP)
             │   │   └── ...
-            │   ├── storage/
-            │   │   ├── FileStoragePort.java     # Interface (dễ đổi Local -> S3/MinIO)
-            │   │   ├── LocalFileStorageService.java
-            │   │   └── ...
-            │   └── web/
-            │       ├── interfaces/
-            │       │   ├── ICreate.java
-            │       │   ├── IUpdate.java
-            │       │   └── ...
-            │       ├── GlobalExceptionHandler.java
-            │       ├── SuccessResponse.java
+            │   └── storage/
+            │       ├── FileStoragePort.java     # Port lưu trữ tệp (dễ đổi Local -> S3/MinIO)
+            │       ├── LocalFileStorageService.java
             │       └── ...
             │
-            └── modules/                         # [TẦNG 2: CÁC MODULE NGHIỆP VỤ ĐỘC LẬP]
+            └── modules/                         # [TẦNG 3: CÁC MODULE NGHIỆP VỤ ĐỘC LẬP]
                 ├── auth/                        # 1. Xác thực, Mật khẩu & Quản lý phiên
                 │   ├── api/
                 │   │   ├── admin/
@@ -85,19 +85,26 @@ core-spring/
                 │   │   │   ├── AuthResult.java
                 │   │   │   ├── LoginRequest.java
                 │   │   │   └── ...
-                │   │   ├── user/
-                │   │   │   ├── AuthController.java
-                │   │   │   └── AuthPasswordController.java
-                │   │   └── AuthMapper.java
+                │   │   ├── mapper/
+                │   │   │   └── AuthMapper.java
+                │   │   └── user/
+                │   │       ├── AuthController.java
+                │   │       └── AuthPasswordController.java
                 │   ├── application/
                 │   │   ├── AuthService.java
                 │   │   ├── UserSessionControlService.java
                 │   │   └── ...
                 │   ├── domain/
-                │   │   ├── VerificationToken.java
-                │   │   └── VerificationTokenRepository.java
-                │   └── event/
-                │       └── UserSessionEventListener.java  # Lắng nghe UserLockedEvent -> thu hồi token
+                │   │   ├── enums/
+                │   │   │   └── VerificationTypeEnum.java
+                │   │   ├── model/
+                │   │   │   └── VerificationToken.java
+                │   │   └── repository/
+                │   │       └── VerificationTokenRepository.java
+                │   ├── infrastructure/
+                │   │   └── RedisTokenRevocationAdapter.java
+                │   └── listener/
+                │       └── UserSessionEventListener.java  # @TransactionalEventListener(AFTER_COMMIT)
                 │
                 ├── user/                        # 2. Người dùng, Hồ sơ, Danh bạ & Presence
                 │   ├── api/
@@ -107,23 +114,35 @@ core-spring/
                 │   │   │   ├── UserDto.java
                 │   │   │   ├── ContactResponse.java
                 │   │   │   └── ...
-                │   │   ├── user/
-                │   │   │   ├── UserController.java
-                │   │   │   ├── ContactController.java
+                │   │   ├── mapper/
+                │   │   │   ├── UserMapper.java
                 │   │   │   └── ...
-                │   │   ├── UserMapper.java
-                │   │   └── ...
+                │   │   └── user/
+                │   │       ├── UserController.java
+                │   │       ├── ContactController.java
+                │   │       └── ...
                 │   ├── application/
-                │   │   ├── BaseUserService.java
+                │   │   ├── port/
+                │   │   │   ├── PresencePort.java
+                │   │   │   └── PresenceSnapshot.java
+                │   │   ├── UserQueryService.java
                 │   │   ├── ContactCreateService.java
                 │   │   └── ...
-                │   ├── broker/
-                │   │   ├── RedisPresenceListener.java
-                │   │   ├── RedisPresenceService.java
-                │   │   └── ...
-                │   └── domain/
-                │       ├── User.java
-                │       ├── Contact.java
+                │   ├── domain/
+                │   │   ├── enums/
+                │   │   │   ├── RoleEnum.java
+                │   │   │   └── AppPermission.java
+                │   │   ├── model/
+                │   │   │   ├── User.java
+                │   │   │   └── Contact.java
+                │   │   └── repository/
+                │   │       ├── UserRepository.java
+                │   │       └── ContactRepository.java
+                │   ├── event/
+                │   │   └── UserLockedEvent.java
+                │   └── infrastructure/
+                │       ├── RedisPresenceListener.java
+                │       ├── RedisPresenceService.java
                 │       └── ...
                 │
                 ├── room/                        # 3. Phòng chat, Thành viên, Lời mời & Ghim
@@ -131,27 +150,42 @@ core-spring/
                 │   │   ├── admin/
                 │   │   │   └── AdminRoomController.java
                 │   │   ├── dto/
-                │   │   │   ├── RoomResponse.java
-                │   │   │   ├── AdminRoomDetailResponse.java
+                │   │   │   ├── request/
+                │   │   │   └── response/
+                │   │   ├── mapper/
+                │   │   │   ├── RoomMapper.java
                 │   │   │   └── ...
-                │   │   ├── user/
-                │   │   │   ├── RoomController.java
-                │   │   │   ├── RoomMemberController.java
-                │   │   │   └── ...
-                │   │   ├── RoomMapper.java
-                │   │   └── ...
+                │   │   └── user/
+                │   │       ├── RoomController.java
+                │   │       ├── RoomMemberController.java
+                │   │       └── ...
                 │   ├── application/
-                │   │   ├── BaseRoomService.java
+                │   │   ├── port/
+                │   │   │   └── RoomMemberCachePort.java
+                │   │   ├── RoomQueryService.java
                 │   │   ├── RoomPinService.java
                 │   │   └── ...
-                │   ├── broker/
-                │   │   ├── RoomMemberCacheService.java    # Đồng bộ room:members:* cho Go
+                │   ├── domain/
+                │   │   ├── enums/
+                │   │   │   ├── MemberRoleEnum.java
+                │   │   │   ├── RoomPermission.java
+                │   │   │   └── ...
+                │   │   ├── model/
+                │   │   │   ├── Room.java
+                │   │   │   ├── RoomDetail.java
+                │   │   │   └── ...
+                │   │   └── repository/
+                │   │       ├── RoomRepository.java
+                │   │       ├── RoomDetailRepository.java
+                │   │       └── ...
+                │   ├── event/
+                │   │   └── RoomMembersChangedEvent.java
+                │   ├── infrastructure/
+                │   │   ├── RoomMemberCacheService.java    # Đồng bộ Redis (TTL + fallback load)
                 │   │   ├── InboundReadReceiptHandler.java
                 │   │   └── ...
-                │   └── domain/
-                │       ├── Room.java
-                │       ├── MemberRoleEnum.java            # Gắn RoomPermission + hierarchyLevel (sẵn sàng Creator)
-                │       └── ...
+                │   └── listener/
+                │       └── RoomMemberCacheListener.java   # @TransactionalEventListener(AFTER_COMMIT)
                 │
                 ├── message/                     # 4. Tin nhắn & Lịch sử hội thoại
                 │   ├── api/
@@ -159,20 +193,26 @@ core-spring/
                 │   │   │   ├── MessageCreateRequest.java
                 │   │   │   ├── MessageResponse.java
                 │   │   │   └── ...
-                │   │   ├── user/
-                │   │   │   └── MessageController.java
-                │   │   └── MessageMapper.java
+                │   │   ├── mapper/
+                │   │   │   └── MessageMapper.java
+                │   │   └── user/
+                │   │       └── MessageController.java
                 │   ├── application/
-                │   │   ├── MessageCreateService.java
+                │   │   ├── MessageCreateService.java      # Idempotency theo clientMessageId
                 │   │   ├── MessageDispatchHelper.java
                 │   │   └── ...
-                │   ├── broker/
-                │   │   ├── InboundMessageHandler.java     # Nhận từ Redis Stream chat:inbound
-                │   │   ├── InboundMessagePayload.java
-                │   │   └── ...
-                │   └── domain/
-                │       ├── Message.java
-                │       ├── MessageRepository.java
+                │   ├── domain/
+                │   │   ├── enums/
+                │   │   │   └── MessageTypeEnum.java
+                │   │   ├── model/
+                │   │   │   ├── Message.java
+                │   │   │   └── MessageReaction.java
+                │   │   └── repository/
+                │   │       ├── MessageRepository.java
+                │   │       └── MessageReactionRepository.java
+                │   └── infrastructure/
+                │       ├── InboundMessageHandler.java     # Bắt buộc clientMessageId (UUID) từ chat:inbound
+                │       ├── InboundMessagePayload.java
                 │       └── ...
                 │
                 ├── notification/                # 5. Thông báo hệ thống & Tương tác
@@ -183,62 +223,92 @@ core-spring/
                 │   │   │   ├── NotificationResponse.java
                 │   │   │   ├── AdminNotificationCreateRequest.java
                 │   │   │   └── ...
-                │   │   ├── user/
-                │   │   │   └── NotificationController.java
-                │   │   ├── NotificationMapper.java
-                │   │   └── AdminNotificationMapper.java
+                │   │   ├── mapper/
+                │   │   │   ├── NotificationMapper.java
+                │   │   │   └── AdminNotificationMapper.java
+                │   │   └── user/
+                │   │       └── NotificationController.java
                 │   ├── application/
                 │   │   ├── NotificationQueryService.java
                 │   │   ├── AdminNotificationCreateService.java
                 │   │   └── ...
                 │   ├── domain/
-                │   │   ├── Notification.java
-                │   │   ├── NotificationRepository.java
-                │   │   └── ...
+                │   │   ├── enums/
+                │   │   │   ├── NotificationTypeEnum.java
+                │   │   │   └── ...
+                │   │   ├── model/
+                │   │   │   ├── Notification.java
+                │   │   │   └── NotificationRecipient.java
+                │   │   └── repository/
+                │   │       ├── NotificationRepository.java
+                │   │       └── NotificationRecipientRepository.java
                 │   └── listener/
-                │       └── NotificationDomainEventListener.java  # Lắng nghe Spring Events thông báo
+                │       └── NotificationDomainEventListener.java
                 │
                 ├── moderation/                  # 6. Kiểm duyệt nội dung, Từ cấm & Báo cáo vi phạm
                 │   ├── api/
                 │   │   ├── admin/
                 │   │   │   └── AdminModerationController.java
                 │   │   ├── dto/
-                │   │   │   ├── ReportCreateRequest.java
-                │   │   │   ├── ModerationAlertResponse.java
-                │   │   │   └── ...
-                │   │   ├── user/
-                │   │   │   └── ReportController.java
-                │   │   └── AdminModerationMapper.java
+                │   │   │   ├── request/
+                │   │   │   └── response/
+                │   │   ├── mapper/
+                │   │   │   └── AdminModerationMapper.java
+                │   │   └── user/
+                │   │       └── ReportController.java
                 │   ├── application/
+                │   │   ├── port/
+                │   │   │   └── AiModerationPort.java
                 │   │   ├── ContentModerationService.java
                 │   │   ├── ReportCreateService.java
                 │   │   └── ...
-                │   ├── broker/                  # Giao tiếp với AI Moderation Worker
-                │   │   ├── ModerationTaskPayload.java
-                │   │   ├── ModerationResultPayload.java
-                │   │   └── ...
-                │   └── domain/
-                │       ├── BannedWord.java
-                │       ├── ModerationAlert.java
+                │   ├── domain/
+                │   │   ├── enums/
+                │   │   │   ├── ModerationStatusEnum.java
+                │   │   │   └── ...
+                │   │   ├── model/
+                │   │   │   ├── BannedWord.java
+                │   │   │   └── ModerationAlert.java
+                │   │   └── repository/
+                │   │       ├── BannedWordRepository.java
+                │   │       └── ModerationAlertRepository.java
+                │   ├── event/
+                │   │   └── AdminWarningNotificationEvent.java
+                │   └── infrastructure/              # Giao tiếp với AI Moderation Worker (idempotent)
+                │       ├── RedisModerationProducer.java
+                │       ├── RedisModerationResultConsumer.java
                 │       └── ...
                 │
-                └── audit/                       # 7. Nhật ký quản trị & Thống kê Dashboard
+                ├── audit/                       # 7. Nhật ký quản trị (Audit Log)
+                │   ├── api/
+                │   │   ├── admin/
+                │   │   │   └── AdminAuditLogController.java
+                │   │   ├── dto/
+                │   │   │   └── AdminAuditLogResponse.java
+                │   │   └── mapper/
+                │   │       └── AdminAuditLogMapper.java
+                │   ├── application/
+                │   │   └── AdminAuditLogService.java
+                │   ├── domain/
+                │   │   ├── enums/
+                │   │   │   └── AuditActionEnum.java
+                │   │   ├── model/
+                │   │   │   └── AdminAuditLog.java
+                │   │   └── repository/
+                │   │       └── AdminAuditLogRepository.java
+                │   ├── event/
+                │   │   └── AuditLogEvent.java
+                │   └── listener/
+                │       └── AuditLogEventListener.java
+                │
+                └── analytics/                   # 8. Thống kê tổng quan Dashboard (chỉ đọc)
                     ├── api/
                     │   ├── admin/
-                    │   │   ├── AdminAuditLogController.java
                     │   │   └── AdminDashboardController.java
-                    │   ├── dto/
-                    │   │   ├── AdminAuditLogResponse.java
-                    │   │   ├── DashboardOverviewResponse.java
-                    │   │   └── ...
-                    │   └── AdminAuditLogMapper.java
-                    ├── application/
-                    │   ├── AdminAuditLogService.java
-                    │   └── DashboardQueryService.java
-                    ├── domain/
-                    │   ├── AdminAuditLog.java
-                    │   ├── AuditActionEnum.java
-                    │   └── ...
-                    └── listener/
-                        └── AuditLogEventListener.java     # Tự động ghi Audit Log qua AuditLogEvent
+                    │   └── dto/
+                    │       ├── DashboardOverviewResponse.java
+                    │       ├── GrowthStatResponse.java
+                    │       └── StorageStatResponse.java
+                    └── application/
+                        └── DashboardQueryService.java
 ```

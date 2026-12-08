@@ -1,6 +1,7 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.application.port.RoomMemberCachePort;
+import com.dienxoaychieu.chat.modules.room.event.RoomMembersChangedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
 import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
 import com.dienxoaychieu.chat.modules.room.domain.model.Room;
@@ -24,7 +25,7 @@ public class RoomMemberManagementHelper {
     private final RoomDetailRepository roomDetailRepository;
     private final UserQueryService userQueryService;
     private final RoomNotificationHelper roomNotificationHelper;
-    private final RoomMemberCachePort roomMemberCachePort;
+    private final ApplicationEventPublisher eventPublisher;
     private final RoomMemberValidator roomMemberValidator;
 
     // 1. Gửi lời mời vào nhóm (chưa thêm thành viên ngay, đợi đối phương đồng ý)
@@ -64,7 +65,7 @@ public class RoomMemberManagementHelper {
                 .toList();
 
         roomDetailRepository.deleteAllByRoomIdAndUserIdsAndStatus(room.getId(), removeIds, MemberStatusEnum.APPROVED);
-        roomMemberCachePort.syncRoomMembers(room.getId());
+        eventPublisher.publishEvent(new RoomMembersChangedEvent(room.getId()));
         roomNotificationHelper.notifyMembersRemoved(room, currentUser, removedUsers);
 
         return currentDetails.stream()
@@ -98,7 +99,7 @@ public class RoomMemberManagementHelper {
 
         RoomDetail saved = roomDetailRepository.save(detail);
         if (targetStatus == MemberStatusEnum.APPROVED) {
-            roomMemberCachePort.syncRoomMembers(room.getId());
+            eventPublisher.publishEvent(new RoomMembersChangedEvent(room.getId()));
         }
         return saved;
     }

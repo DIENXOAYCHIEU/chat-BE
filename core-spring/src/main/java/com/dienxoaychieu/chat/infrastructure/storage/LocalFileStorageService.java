@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.infrastructure.storage;
 
-import com.dienxoaychieu.chat.infrastructure.storage.FileStoragePort;
 import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.infrastructure.properties.AppProperties;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -9,28 +9,29 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-// Quản lý lưu trữ và xóa tệp vật lý cục bộ trong thư mục upload cấu hình
+// Quản lý lưu trữ và xóa tệp vật lý ở thư mục ngoài project (cấu hình qua biến môi trường APP_STORAGE_LOCAL_DIR)
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class LocalFileStorageService implements FileStoragePort {
 
-    @Value("${app.upload.dir:uploads}")
-    private String uploadDir;
+    private final AppProperties appProperties;
 
     // Lưu tệp tải lên vào thư mục con chỉ định và trả về đường dẫn URL tương đối
+    @Override
     public String uploadFile(MultipartFile file, String folder) {
         if (file == null || file.isEmpty()) {
             throw new BadRequestException("Tệp tải lên không được để trống.");
         }
 
         try {
-            Path rootLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Path rootLocation = resolveRootLocation();
             Path targetDir = rootLocation.resolve(folder).normalize();
 
             // Ngăn chặn lỗ hổng Path Traversal (VD: folder chứa "../")
@@ -54,25 +55,30 @@ public class LocalFileStorageService implements FileStoragePort {
                 Files.copy(inputStream, targetLocation, StandardCopyOption.REPLACE_EXISTING);
             }
 
-            return "/" + uploadDir + "/" + folder + "/" + newFileName;
+            return normalizePublicBaseUrl() + "/" + folder + "/" + newFileName;
         } catch (IOException ex) {
             throw new BadRequestException("Không thể lưu file: " + ex.getMessage());
         }
     }
 
-    // Xóa tệp vật lý khỏi ổ đĩa theo đường dẫn URL tương đối (an toàn trong phạm vi uploadDir)
+    // Xóa tệp vật lý khỏi ổ đĩa theo đường dẫn URL tương đối (an toàn trong phạm vi localDir)
+    @Override
     public void deleteFile(String fileUrl) {
         if (fileUrl == null || fileUrl.isBlank()) {
             return;
         }
         try {
-            Path rootLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
-            String relativePath = fileUrl.startsWith("/") ? fileUrl.substring(1) : fileUrl;
-            Path filePath = Paths.get(relativePath).toAbsolutePath().normalize();
+            Path rootLocation = resolveRootLocation();
+            String baseUrl = normalizePublicBaseUrl();
+            String relativePath = fileUrl.startsWith(baseUrl + "/")
+                    ? fileUrl.substring(baseUrl.length() + 1)
+                    : (fileUrl.startsWith("/") ? fileUrl.substring(1) : fileUrl);
 
-            // Chỉ cho phép xóa các tệp nằm bên trong thư mục uploadDir
+            Path filePath = rootLocation.resolve(relativePath).normalize();
+
+            // Chỉ cho phép xóa các tệp nằm bên trong thư mục cấu hình
             if (!filePath.startsWith(rootLocation)) {
-                log.warn("Từ chối xóa tệp ngoài thư mục upload: {}", fileUrl);
+                log.warn("Từ chối xóa tệp ngoài thư mục lưu trữ: {}", fileUrl);
                 return;
             }
 
@@ -80,5 +86,21 @@ public class LocalFileStorageService implements FileStoragePort {
         } catch (IOException ex) {
             log.warn("Không thể xóa tệp cũ {}: {}", fileUrl, ex.getMessage());
         }
+    }
+
+    private Path resolveRootLocation() {
+        return Paths.get(appProperties.getStorage().getLocalDir()).toAbsolutePath().normalize();
+    }
+
+    private String normalizePublicBaseUrl() {
+        String base = appProperties.getStorage().getPublicBaseUrl();
+        if (base == null || base.isBlank()) {
+            return "/uploads";
+        }
+        String trimmed = base.trim();
+        if (!trimmed.startsWith("/")) {
+            trimmed = "/" + trimmed;
+        }
+        return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
     }
 }

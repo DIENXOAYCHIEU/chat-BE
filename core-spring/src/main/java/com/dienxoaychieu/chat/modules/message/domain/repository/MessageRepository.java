@@ -17,6 +17,8 @@ import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
 
+    Optional<Message> findByClientMessageId(String clientMessageId);
+
     boolean existsByIdAndRoomId(Long id, Long roomId);
 
     @Query(
