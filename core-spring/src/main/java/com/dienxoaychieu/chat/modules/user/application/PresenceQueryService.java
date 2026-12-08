@@ -1,15 +1,15 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
 import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserPresenceResponse;
-import com.dienxoaychieu.chat.modules.user.broker.PresenceSnapshot;
-import com.dienxoaychieu.chat.modules.user.broker.RedisPresenceService;
-import com.dienxoaychieu.chat.modules.user.domain.Contact;
-import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
+import com.dienxoaychieu.chat.modules.user.application.port.PresenceSnapshot;
+import com.dienxoaychieu.chat.modules.user.application.port.PresencePort;
+import com.dienxoaychieu.chat.modules.user.domain.model.Contact;
+import com.dienxoaychieu.chat.modules.user.domain.repository.ContactRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -31,7 +31,7 @@ public class PresenceQueryService {
     private final UserRepository userRepository;
     private final RoomDetailRepository roomDetailRepository;
     private final ContactRepository contactRepository;
-    private final RedisPresenceService redisPresenceService;
+    private final PresencePort presencePort;
 
     // Lấy trạng thái online / lastSeen của một người dùng
     public UserPresenceResponse getUserPresence(Long userId) {
@@ -83,7 +83,7 @@ public class PresenceQueryService {
                 .distinct()
                 .toList();
 
-        Map<String, PresenceSnapshot> presenceMap = redisPresenceService.getPresenceMap(usernames);
+        Map<String, PresenceSnapshot> presenceMap = presencePort.getPresenceMap(usernames);
         return users.stream()
                 .map(user -> toResponse(user, presenceMap.get(user.getUsername())))
                 .toList();

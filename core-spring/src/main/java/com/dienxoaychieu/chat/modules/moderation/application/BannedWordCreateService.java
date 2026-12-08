@@ -1,16 +1,16 @@
 package com.dienxoaychieu.chat.modules.moderation.application;
 
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.dienxoaychieu.chat.modules.moderation.api.AdminModerationMapper;
+import com.dienxoaychieu.chat.modules.moderation.api.mapper.AdminModerationMapper;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.BannedWordCreateRequest;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.BannedWordResponse;
-import com.dienxoaychieu.chat.modules.moderation.domain.BannedWord;
-import com.dienxoaychieu.chat.modules.moderation.domain.BannedWordRepository;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.BannedWord;
+import com.dienxoaychieu.chat.modules.moderation.domain.repository.BannedWordRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.DuplicateResourceException;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.DuplicateResourceException;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Thêm từ khóa cấm mới vào hệ thống kiểm duyệt
 @Service
 @RequiredArgsConstructor
-public class BannedWordCreateService implements ICreate<BannedWordResponse, BannedWordCreateRequest> {
+public class BannedWordCreateService implements CreateUseCase<BannedWordResponse, BannedWordCreateRequest> {
 
     private final BannedWordRepository bannedWordRepository;
     private final UserQueryService userQueryService;

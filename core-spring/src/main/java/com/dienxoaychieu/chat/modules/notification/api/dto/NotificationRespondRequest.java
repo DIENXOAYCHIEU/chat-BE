@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.notification.api.dto;
 
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationStatusEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationStatusEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 

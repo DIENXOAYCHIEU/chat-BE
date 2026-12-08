@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomInviteRevokeRequest;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomInvite;
-import com.dienxoaychieu.chat.modules.room.domain.RoomInviteRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomInvite;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomInviteRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Thu hồi link mời tham gia nhóm
 @Service("roomInviteRevokeService")
 @RequiredArgsConstructor
-public class RoomInviteRevokeService implements IDelete<Void, RoomInviteRevokeRequest> {
+public class RoomInviteRevokeService implements DeleteUseCase<Void, RoomInviteRevokeRequest> {
 
     private final RoomInviteRepository roomInviteRepository;
     private final RoomQueryService baseRoomService;

@@ -2,17 +2,17 @@ package com.dienxoaychieu.chat.modules.room.application;
 
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomInviteJoinResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
-import com.dienxoaychieu.chat.modules.room.domain.MemberRoleEnum;
-import com.dienxoaychieu.chat.modules.room.domain.MemberStatusEnum;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomInvite;
-import com.dienxoaychieu.chat.modules.room.domain.RoomInviteRepository;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomInvite;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomInviteRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Xử lý tham gia nhóm qua link mời (vào thẳng hoặc vào hàng đợi duyệt)
 @Service("roomInviteJoinService")
 @RequiredArgsConstructor
-public class RoomInviteJoinService implements ICreate<RoomInviteJoinResponse, String> {
+public class RoomInviteJoinService implements CreateUseCase<RoomInviteJoinResponse, String> {
 
     private final RoomInviteRepository roomInviteRepository;
     private final RoomDetailRepository roomDetailRepository;

@@ -8,9 +8,9 @@ import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateMemberRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateRoleRequest;
 import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -25,14 +25,14 @@ import org.springframework.web.bind.annotation.*;
 public class RoomMemberController {
 
     private final RoomQueryService roomQueryService;
-    private final IUpdate<RoomResponse, RoomUpdateMemberRequest> roomAddMemberService;
-    private final IUpdate<RoomResponse, RoomUpdateMemberRequest> roomDeleteMemberService;
-    private final IUpdate<NotificationResponse, NotificationRespondRequest> roomUpdateMemberService;
-    private final IUpdate<RoomMemberResponse, RoomUpdateRoleRequest> roomUpdateRoleService;
-    private final IUpdate<RoomMemberResponse, RoomMemberApprovalRequest> roomMemberApprovalService;
+    private final UpdateUseCase<RoomResponse, RoomUpdateMemberRequest> roomAddMemberService;
+    private final UpdateUseCase<RoomResponse, RoomUpdateMemberRequest> roomDeleteMemberService;
+    private final UpdateUseCase<NotificationResponse, NotificationRespondRequest> roomUpdateMemberService;
+    private final UpdateUseCase<RoomMemberResponse, RoomUpdateRoleRequest> roomUpdateRoleService;
+    private final UpdateUseCase<RoomMemberResponse, RoomMemberApprovalRequest> roomMemberApprovalService;
 
     @Qualifier("roomCancelJoinRequestService")
-    private final IDelete<Void, Long> roomCancelJoinRequestService;
+    private final DeleteUseCase<Void, Long> roomCancelJoinRequestService;
 
     // Lấy danh sách thành viên chính thức của phòng
     @GetMapping("/{roomId}/members")

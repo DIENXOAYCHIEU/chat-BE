@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.shared.storage.FileStoragePort;
-import com.dienxoaychieu.chat.modules.user.api.UserMapper;
+import com.dienxoaychieu.chat.infrastructure.storage.FileStoragePort;
+import com.dienxoaychieu.chat.modules.user.api.mapper.UserMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.storage.ImageFileValidator;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.infrastructure.storage.ImageFileValidator;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 // Cập nhật ảnh bìa (background) cá nhân và xóa ảnh cũ
 @Service("userUpdateBgService")
 @RequiredArgsConstructor
-public class UserUpdateBgService implements IUpdate<UserDto, MultipartFile> {
+public class UserUpdateBgService implements UpdateUseCase<UserDto, MultipartFile> {
 
     private final UserQueryService baseUserService;
     private final UserRepository userRepository;

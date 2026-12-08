@@ -4,9 +4,9 @@ import com.dienxoaychieu.chat.modules.user.api.dto.ChangePasswordRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.UpdateProfileRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserSearchRequest;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ISearch;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.SearchUseCase;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -25,19 +25,19 @@ import org.springframework.web.multipart.MultipartFile;
 public class UserController {
 
     @Qualifier("userChangePasswordService")
-    private final IUpdate<UserDto, ChangePasswordRequest> userChangePasswordService;
+    private final UpdateUseCase<UserDto, ChangePasswordRequest> userChangePasswordService;
 
     @Qualifier("userUpdateProfileService")
-    private final IUpdate<UserDto, UpdateProfileRequest> userUpdateProfileService;
+    private final UpdateUseCase<UserDto, UpdateProfileRequest> userUpdateProfileService;
 
     @Qualifier("userUpdateAvtService")
-    private final IUpdate<UserDto, MultipartFile> userUpdateAvtService;
+    private final UpdateUseCase<UserDto, MultipartFile> userUpdateAvtService;
 
     @Qualifier("userUpdateBgService")
-    private final IUpdate<UserDto, MultipartFile> userUpdateBgService;
+    private final UpdateUseCase<UserDto, MultipartFile> userUpdateBgService;
 
     @Qualifier("userSearchService")
-    private final ISearch<Page<UserDto>, UserSearchRequest> userSearchService;
+    private final SearchUseCase<Page<UserDto>, UserSearchRequest> userSearchService;
 
     // Tìm kiếm người dùng theo từ khóa (tên, username, email) có phân trang
     @GetMapping("/search")

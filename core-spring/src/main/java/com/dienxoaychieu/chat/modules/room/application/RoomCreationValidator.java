@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomCreateRequest;
-import com.dienxoaychieu.chat.modules.room.domain.RoomTypeEnum;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 

@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.moderation.application;
 
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.dienxoaychieu.chat.modules.moderation.domain.BannedWord;
-import com.dienxoaychieu.chat.modules.moderation.domain.BannedWordRepository;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.BannedWord;
+import com.dienxoaychieu.chat.modules.moderation.domain.repository.BannedWordRepository;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Xóa từ khóa cấm khỏi hệ thống kiểm duyệt
 @Service
 @RequiredArgsConstructor
-public class BannedWordDeleteService implements IDelete<Void, Long> {
+public class BannedWordDeleteService implements DeleteUseCase<Void, Long> {
 
     private final BannedWordRepository bannedWordRepository;
     private final ApplicationEventPublisher eventPublisher;

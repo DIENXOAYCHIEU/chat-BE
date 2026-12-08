@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.auth.application;
 
-import com.dienxoaychieu.chat.modules.auth.broker.RedisTokenRevocationAdapter;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.realtime.events.ControlRealtimeEvents;
-import com.dienxoaychieu.chat.shared.realtime.events.ForceDisconnectPayload;
-import com.dienxoaychieu.chat.shared.realtime.transport.RealtimeDestinations;
-import com.dienxoaychieu.chat.shared.realtime.transport.RealtimeEventPublisher;
-import com.dienxoaychieu.chat.shared.realtime.transport.RealtimePayload;
+import com.dienxoaychieu.chat.infrastructure.security.TokenRevocationPort;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.infrastructure.realtime.events.ControlRealtimeEvents;
+import com.dienxoaychieu.chat.infrastructure.realtime.events.ForceDisconnectPayload;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.RealtimeDestinations;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.RealtimeEventPublisher;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.RealtimePayload;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UserSessionControlService {
 
-    private final RedisTokenRevocationAdapter redisTokenRevocationAdapter;
+    private final TokenRevocationPort tokenRevocationPort;
     private final RealtimeEventPublisher realtimeEventPublisher;
 
     public void blacklistAndForceDisconnect(User user, String reason) {
@@ -28,7 +28,7 @@ public class UserSessionControlService {
             return;
         }
 
-        redisTokenRevocationAdapter.revokeAccessTokens(userId, username);
+        tokenRevocationPort.revokeAccessTokens(userId, username);
 
         String disconnectReason = (reason != null && !reason.isBlank())
                 ? reason

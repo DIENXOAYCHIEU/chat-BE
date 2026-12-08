@@ -1,10 +1,10 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
 import com.dienxoaychieu.chat.modules.user.api.dto.ContactResponse;
-import com.dienxoaychieu.chat.modules.user.domain.Contact;
-import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.user.domain.model.Contact;
+import com.dienxoaychieu.chat.modules.user.domain.repository.ContactRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Xóa mềm liên hệ khỏi danh bạ của người dùng hiện tại
 @Service("contactDeleteService")
 @RequiredArgsConstructor
-public class ContactDeleteService implements IDelete<ContactResponse, Long> {
+public class ContactDeleteService implements DeleteUseCase<ContactResponse, Long> {
 
     private final ContactRepository contactRepository;
     private final ContactQueryService contactQueryService;

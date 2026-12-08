@@ -1,16 +1,16 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.domain.RoomPermission;
-import com.dienxoaychieu.chat.modules.room.api.RoomMapper;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomPermission;
+import com.dienxoaychieu.chat.modules.room.api.mapper.RoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateRoleRequest;
-import com.dienxoaychieu.chat.modules.room.domain.MemberRoleEnum;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Thay đổi vai trò (ADMIN/MEMBER) của thành viên trong nhóm
 @Service("roomUpdateRoleService")
 @RequiredArgsConstructor
-public class RoomUpdateRoleService implements IUpdate<RoomMemberResponse, RoomUpdateRoleRequest> {
+public class RoomUpdateRoleService implements UpdateUseCase<RoomMemberResponse, RoomUpdateRoleRequest> {
 
     private final RoomDetailRepository roomDetailRepository;
     private final RoomQueryService roomQueryService;

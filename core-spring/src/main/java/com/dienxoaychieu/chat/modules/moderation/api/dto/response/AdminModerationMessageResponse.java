@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.moderation.api.dto.response;
 
-import com.dienxoaychieu.chat.modules.message.domain.MessageTypeEnum;
+import com.dienxoaychieu.chat.modules.message.domain.enums.MessageTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;

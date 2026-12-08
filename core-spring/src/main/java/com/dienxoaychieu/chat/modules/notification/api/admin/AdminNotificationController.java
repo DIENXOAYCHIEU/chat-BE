@@ -4,9 +4,9 @@ import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationBroa
 import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationCreateRequest;
 import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationResponse;
 import com.dienxoaychieu.chat.modules.notification.application.AdminNotificationQueryService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,9 +24,9 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AdminNotificationController {
 
-    private final ICreate<AdminNotificationResponse, AdminNotificationCreateRequest> adminNotificationCreateService;
+    private final CreateUseCase<AdminNotificationResponse, AdminNotificationCreateRequest> adminNotificationCreateService;
     private final AdminNotificationQueryService adminNotificationQueryService;
-    private final IDelete<Void, Long> adminRevokeNotificationService;
+    private final DeleteUseCase<Void, Long> adminRevokeNotificationService;
 
     // 1. Gửi thông báo hệ thống (cho 1, nhóm hoặc toàn bộ người dùng)
     @PostMapping

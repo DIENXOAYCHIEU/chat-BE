@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.notification.application;
 
 import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationResponse;
-import com.dienxoaychieu.chat.shared.realtime.transport.BaseRealtimeService;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.BaseRealtimeService;
 import java.util.Collection;
 import org.springframework.stereotype.Component;
 

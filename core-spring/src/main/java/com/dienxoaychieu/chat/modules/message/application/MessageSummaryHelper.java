@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.modules.message.api.MessageMapper;
+import com.dienxoaychieu.chat.modules.message.api.mapper.MessageMapper;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.message.domain.MessageRepository;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;

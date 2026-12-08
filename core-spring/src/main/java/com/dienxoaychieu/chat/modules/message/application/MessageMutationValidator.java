@@ -1,16 +1,16 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.modules.room.domain.RoomPermission;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.message.domain.MessageTypeEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomPermission;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.message.domain.enums.MessageTypeEnum;
 import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
 import com.dienxoaychieu.chat.modules.room.application.RoomLockValidator;
-import com.dienxoaychieu.chat.modules.room.domain.MemberRoleEnum;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
-import com.dienxoaychieu.chat.shared.web.AppConstants;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
+import com.dienxoaychieu.chat.common.constants.AppConstants;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;

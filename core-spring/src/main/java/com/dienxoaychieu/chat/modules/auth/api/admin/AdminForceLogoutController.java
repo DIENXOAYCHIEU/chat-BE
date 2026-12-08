@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.auth.api.admin;
 
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AdminForceLogoutController {
 
-    private final IUpdate<Void, Long> adminForceLogoutService;
+    private final UpdateUseCase<Void, Long> adminForceLogoutService;
 
     @PostMapping("/{userId}/force-logout")
     public ResponseEntity<SuccessResponse<Void>> forceLogoutUser(@PathVariable Long userId) {

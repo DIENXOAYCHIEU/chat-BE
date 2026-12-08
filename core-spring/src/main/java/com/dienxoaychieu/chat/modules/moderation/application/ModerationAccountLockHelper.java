@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.moderation.application;
 
 import com.dienxoaychieu.chat.modules.user.application.UserAccountStateService;
-import com.dienxoaychieu.chat.shared.events.UserLockedEvent;
+import com.dienxoaychieu.chat.modules.user.event.UserLockedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

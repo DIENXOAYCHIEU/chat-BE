@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.modules.user.api.UserMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.UserMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.UpdateProfileRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Cập nhật thông tin hồ sơ cá nhân của người dùng
 @Service("userUpdateProfileService")
 @RequiredArgsConstructor
-public class UserUpdateProfileService implements IUpdate<UserDto, UpdateProfileRequest> {
+public class UserUpdateProfileService implements UpdateUseCase<UserDto, UpdateProfileRequest> {
 
     private final UserQueryService baseUserService;
     private final UserRepository userRepository;

@@ -5,10 +5,10 @@ import com.dienxoaychieu.chat.modules.message.application.MessageQueryService;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomCreateRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
 import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
-import com.dienxoaychieu.chat.modules.room.domain.RoomTypeEnum;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -31,10 +31,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RoomController {
 
-    private final ICreate<RoomResponse, RoomCreateRequest> roomCreateService;
+    private final CreateUseCase<RoomResponse, RoomCreateRequest> roomCreateService;
     private final RoomQueryService roomQueryService;
     private final MessageQueryService messageQueryService;
-    private final IDelete<RoomResponse, Long> roomDeleteGroupService;
+    private final DeleteUseCase<RoomResponse, Long> roomDeleteGroupService;
 
     @PostMapping
     public ResponseEntity<SuccessResponse<RoomResponse>> createRoom(@Valid @RequestBody RoomCreateRequest request) {

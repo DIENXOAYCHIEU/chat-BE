@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
 import com.dienxoaychieu.chat.modules.user.application.UserAccountStateService;
-import com.dienxoaychieu.chat.modules.user.api.UserMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.UserMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.ChangePasswordRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Đổi mật khẩu tài khoản hiện tại và thu hồi refresh token cũ
 @Service("userChangePasswordService")
 @RequiredArgsConstructor
-public class UserChangePasswordService implements IUpdate<UserDto, ChangePasswordRequest> {
+public class UserChangePasswordService implements UpdateUseCase<UserDto, ChangePasswordRequest> {
 
     private final UserQueryService baseUserService;
     private final UserAccountStateService userAccountStateService;

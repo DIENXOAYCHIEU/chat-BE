@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.modules.message.api.MessageMapper;
+import com.dienxoaychieu.chat.modules.message.api.mapper.MessageMapper;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.message.domain.MessageRepository;
-import com.dienxoaychieu.chat.modules.message.domain.MessageTypeEnum;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
+import com.dienxoaychieu.chat.modules.message.domain.enums.MessageTypeEnum;
 import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

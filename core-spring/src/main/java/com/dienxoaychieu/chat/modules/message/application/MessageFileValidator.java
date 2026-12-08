@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.modules.message.domain.MessageTypeEnum;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.storage.FileMagicBytesDetector;
-import com.dienxoaychieu.chat.shared.web.AppConstants;
+import com.dienxoaychieu.chat.modules.message.domain.enums.MessageTypeEnum;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.infrastructure.storage.FileMagicBytesDetector;
+import com.dienxoaychieu.chat.common.constants.AppConstants;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

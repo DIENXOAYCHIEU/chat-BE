@@ -1,18 +1,18 @@
 package com.dienxoaychieu.chat.modules.notification.application;
 
-import com.dienxoaychieu.chat.modules.notification.api.NotificationMapper;
+import com.dienxoaychieu.chat.modules.notification.api.mapper.NotificationMapper;
 import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationResponse;
-import com.dienxoaychieu.chat.modules.notification.domain.Notification;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipient;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipientRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationStatusEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTypeEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.model.NotificationRecipient;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
 import com.dienxoaychieu.chat.modules.user.application.FriendRequestValidator;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Tạo và gửi thông báo lời mời kết bạn mới
 @Service("notificationFriendCreateService")
 @RequiredArgsConstructor
-public class NotificationFriendCreateService implements ICreate<NotificationResponse, Long> {
+public class NotificationFriendCreateService implements CreateUseCase<NotificationResponse, Long> {
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;

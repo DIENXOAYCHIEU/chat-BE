@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomTypeEnum;
-import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.modules.user.domain.repository.ContactRepository;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

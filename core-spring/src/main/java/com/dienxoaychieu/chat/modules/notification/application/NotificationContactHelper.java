@@ -1,16 +1,16 @@
 package com.dienxoaychieu.chat.modules.notification.application;
 
-import com.dienxoaychieu.chat.modules.notification.api.NotificationMapper;
-import com.dienxoaychieu.chat.modules.notification.domain.Notification;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipient;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipientRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationStatusEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTypeEnum;
-import com.dienxoaychieu.chat.modules.user.domain.Contact;
-import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
-import com.dienxoaychieu.chat.modules.user.domain.User;
+import com.dienxoaychieu.chat.modules.notification.api.mapper.NotificationMapper;
+import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.model.NotificationRecipient;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.modules.user.domain.model.Contact;
+import com.dienxoaychieu.chat.modules.user.domain.repository.ContactRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

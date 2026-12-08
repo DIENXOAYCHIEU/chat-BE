@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.notification.application;
 
-import com.dienxoaychieu.chat.modules.notification.api.NotificationMapper;
-import com.dienxoaychieu.chat.modules.notification.domain.Notification;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipient;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.modules.notification.api.mapper.NotificationMapper;
+import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.model.NotificationRecipient;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRecipientRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.realtime.events.NotificationRealtimeEvents;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.infrastructure.realtime.events.NotificationRealtimeEvents;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Xóa một thông báo khỏi hộp thư cá nhân của người dùng
 @Service("notificationDeleteService")
 @RequiredArgsConstructor
-public class NotificationDeleteService implements IDelete<Void, Long> {
+public class NotificationDeleteService implements DeleteUseCase<Void, Long> {
 
     private final NotificationRecipientRepository recipientRepository;
     private final UserQueryService baseUserService;

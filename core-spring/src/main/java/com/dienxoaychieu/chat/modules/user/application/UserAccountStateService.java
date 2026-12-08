@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
-import com.dienxoaychieu.chat.shared.realtime.broker.InboundUserContext;
-import com.dienxoaychieu.chat.shared.realtime.broker.InboundUserResolverPort;
-import com.dienxoaychieu.chat.shared.web.AppConstants;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
+import com.dienxoaychieu.chat.infrastructure.realtime.broker.InboundUserContext;
+import com.dienxoaychieu.chat.infrastructure.realtime.broker.InboundUserResolverPort;
+import com.dienxoaychieu.chat.common.constants.AppConstants;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

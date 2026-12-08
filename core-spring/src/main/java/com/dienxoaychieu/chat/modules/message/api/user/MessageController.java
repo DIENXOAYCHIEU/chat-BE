@@ -9,10 +9,10 @@ import com.dienxoaychieu.chat.modules.message.api.dto.MessageUpdateRequest;
 import com.dienxoaychieu.chat.modules.message.application.MessageForwardService;
 import com.dienxoaychieu.chat.modules.message.application.MessageQueryService;
 import com.dienxoaychieu.chat.modules.message.application.MessageReactionService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -30,10 +30,10 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class MessageController {
 
-    private final ICreate<MessageResponse, MessageCreateRequest> messageCreateService;
-    private final IUpdate<MessageResponse, MessageUpdateRequest> messageUpdateService;
+    private final CreateUseCase<MessageResponse, MessageCreateRequest> messageCreateService;
+    private final UpdateUseCase<MessageResponse, MessageUpdateRequest> messageUpdateService;
     private final MessageQueryService messageQueryService;
-    private final IDelete<MessageResponse, Long> messageDeleteService;
+    private final DeleteUseCase<MessageResponse, Long> messageDeleteService;
     private final MessageReactionService messageReactionService;
     private final MessageForwardService messageForwardService;
 

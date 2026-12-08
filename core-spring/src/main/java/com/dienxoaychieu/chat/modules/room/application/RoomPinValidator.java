@@ -1,15 +1,15 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.domain.RoomPermission;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.room.domain.MemberRoleEnum;
-import com.dienxoaychieu.chat.modules.room.domain.PinnedMessageRepository;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomTypeEnum;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.DuplicateResourceException;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomPermission;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.modules.room.domain.repository.PinnedMessageRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.DuplicateResourceException;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

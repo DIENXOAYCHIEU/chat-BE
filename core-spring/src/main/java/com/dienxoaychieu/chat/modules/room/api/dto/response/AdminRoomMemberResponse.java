@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.room.api.dto.response;
 
-import com.dienxoaychieu.chat.modules.room.domain.MemberRoleEnum;
-import com.dienxoaychieu.chat.modules.room.domain.MemberStatusEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;

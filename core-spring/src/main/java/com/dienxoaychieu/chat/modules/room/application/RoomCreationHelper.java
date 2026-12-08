@@ -1,16 +1,16 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.api.RoomMapper;
+import com.dienxoaychieu.chat.modules.room.api.mapper.RoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomCreateRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
-import com.dienxoaychieu.chat.modules.room.domain.MemberRoleEnum;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomTypeEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomRepository;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;

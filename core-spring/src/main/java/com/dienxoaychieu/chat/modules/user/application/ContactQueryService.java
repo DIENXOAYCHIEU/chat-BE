@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.modules.user.api.ContactMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.ContactMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.ContactResponse;
-import com.dienxoaychieu.chat.modules.user.broker.RedisPresenceService;
-import com.dienxoaychieu.chat.modules.user.domain.Contact;
-import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
+import com.dienxoaychieu.chat.modules.user.application.port.PresencePort;
+import com.dienxoaychieu.chat.modules.user.domain.model.Contact;
+import com.dienxoaychieu.chat.modules.user.domain.repository.ContactRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +26,7 @@ public class ContactQueryService {
     private final ContactRepository contactRepository;
     private final UserQueryService baseUserService;
     private final ContactMapper contactMapper;
-    private final RedisPresenceService redisPresenceService;
+    private final PresencePort presencePort;
 
     // Danh sách các trường hợp lệ cho phép client truyền vào tham số ?sort=
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
@@ -91,7 +91,7 @@ public class ContactQueryService {
     }
 
     private void enrichPresence(List<ContactResponse> contacts) {
-        redisPresenceService.applyPresence(
+        presencePort.applyPresence(
                 contacts,
                 ContactResponse::getUsername,
                 (contact, snapshot) -> {

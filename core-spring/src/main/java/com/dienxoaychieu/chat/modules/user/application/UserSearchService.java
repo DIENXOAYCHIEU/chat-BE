@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.modules.user.api.UserMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.UserMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserSearchRequest;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.web.interfaces.ISearch;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.usecase.SearchUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service("userSearchService")
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class UserSearchService implements ISearch<Page<UserDto>, UserSearchRequest> {
+public class UserSearchService implements SearchUseCase<Page<UserDto>, UserSearchRequest> {
 
     private final UserRepository userRepository;
     private final UserQueryService baseUserService;

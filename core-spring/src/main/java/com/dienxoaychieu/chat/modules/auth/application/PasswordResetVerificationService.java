@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.auth.application;
 
-import com.dienxoaychieu.chat.modules.auth.domain.VerificationTokenRepository;
-import com.dienxoaychieu.chat.shared.mail.MailService;
-import com.dienxoaychieu.chat.shared.mail.VerificationTypeEnum;
+import com.dienxoaychieu.chat.modules.auth.domain.repository.VerificationTokenRepository;
+import com.dienxoaychieu.chat.infrastructure.mail.MailService;
+import com.dienxoaychieu.chat.modules.auth.domain.enums.VerificationTypeEnum;
 import java.security.SecureRandom;
 import org.springframework.stereotype.Service;
 

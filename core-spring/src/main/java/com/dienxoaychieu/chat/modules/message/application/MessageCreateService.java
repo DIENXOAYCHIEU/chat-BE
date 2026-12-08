@@ -1,22 +1,22 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.shared.storage.FileStoragePort;
-import com.dienxoaychieu.chat.modules.message.api.MessageMapper;
+import com.dienxoaychieu.chat.infrastructure.storage.FileStoragePort;
+import com.dienxoaychieu.chat.modules.message.api.mapper.MessageMapper;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageCreateRequest;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.message.domain.MessageRepository;
-import com.dienxoaychieu.chat.modules.message.domain.MessageTypeEnum;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
+import com.dienxoaychieu.chat.modules.message.domain.enums.MessageTypeEnum;
 import com.dienxoaychieu.chat.modules.moderation.application.ContentModerationService;
-import com.dienxoaychieu.chat.modules.moderation.domain.BannedWord;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.BannedWord;
 import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 // Dịch vụ tạo và gửi tin nhắn mới (văn bản hoặc đính kèm tệp) vào phòng chat
 @Service("messageCreateService")
 @RequiredArgsConstructor
-public class MessageCreateService implements ICreate<MessageResponse, MessageCreateRequest> {
+public class MessageCreateService implements CreateUseCase<MessageResponse, MessageCreateRequest> {
 
     private final MessageRepository messageRepository;
     private final RoomQueryService roomQueryService;

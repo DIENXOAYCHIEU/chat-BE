@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.modules.notification.domain.Notification;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationStatusEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTypeEnum;
-import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.DuplicateResourceException;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
+import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.modules.user.domain.repository.ContactRepository;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.DuplicateResourceException;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

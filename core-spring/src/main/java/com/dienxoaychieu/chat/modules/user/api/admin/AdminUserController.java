@@ -6,11 +6,11 @@ import com.dienxoaychieu.chat.modules.user.api.dto.AdminUserDetailResponse;
 import com.dienxoaychieu.chat.modules.user.api.dto.AdminUserFilterRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.AdminUserResponse;
 import com.dienxoaychieu.chat.modules.user.application.AdminUserQueryService;
-import com.dienxoaychieu.chat.shared.enums.RoleEnum;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
-import com.dienxoaychieu.chat.shared.web.interfaces.IRestore;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.enums.RoleEnum;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
+import com.dienxoaychieu.chat.common.usecase.RestoreUseCase;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -29,10 +29,10 @@ import org.springframework.web.bind.annotation.*;
 public class AdminUserController {
 
     private final AdminUserQueryService adminUserQueryService;
-    private final IUpdate<AdminUserResponse, AdminUpdateUserStatusRequest> adminUpdateUserStatusService;
-    private final IUpdate<AdminUserResponse, AdminUpdateUserRoleRequest> adminUpdateUserRoleService;
-    private final IDelete<Void, Long> adminDeleteUserService;
-    private final IRestore<AdminUserResponse, Long> adminRestoreUserService;
+    private final UpdateUseCase<AdminUserResponse, AdminUpdateUserStatusRequest> adminUpdateUserStatusService;
+    private final UpdateUseCase<AdminUserResponse, AdminUpdateUserRoleRequest> adminUpdateUserRoleService;
+    private final DeleteUseCase<Void, Long> adminDeleteUserService;
+    private final RestoreUseCase<AdminUserResponse, Long> adminRestoreUserService;
 
     // 1. Lấy danh sách & lọc người dùng (theo keyword, role, trạng thái xác thực, khóa, xóa)
     @GetMapping

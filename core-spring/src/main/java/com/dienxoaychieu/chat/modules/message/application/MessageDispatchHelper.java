@@ -1,15 +1,15 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.modules.message.api.MessageMapper;
+import com.dienxoaychieu.chat.modules.message.api.mapper.MessageMapper;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
 import com.dienxoaychieu.chat.modules.moderation.application.ContentModerationService;
-import com.dienxoaychieu.chat.modules.moderation.broker.RedisModerationProducer;
+import com.dienxoaychieu.chat.modules.moderation.application.port.AiModerationPort;
 import com.dienxoaychieu.chat.modules.notification.application.NotificationMessageHelper;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateLastMsgDtRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateLastMsgRequest;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,13 +18,13 @@ import org.springframework.stereotype.Component;
 public class MessageDispatchHelper {
 
     private final ContentModerationService contentModerationService;
-    private final RedisModerationProducer redisModerationProducer;
+    private final AiModerationPort aiModerationPort;
     private final NotificationMessageHelper notificationMessageHelper;
     private final MessageMapper messageMapper;
     private final MessageRealtimeHelper messageRealtimeHelper;
 
-    private final IUpdate<RoomResponse, RoomUpdateLastMsgRequest> roomUpdateLastMsgService;
-    private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
+    private final UpdateUseCase<RoomResponse, RoomUpdateLastMsgRequest> roomUpdateLastMsgService;
+    private final UpdateUseCase<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
 
     public MessageResponse dispatchSavedMessage(MessageDispatchContext ctx) {
         handleModeration(ctx);
@@ -38,7 +38,7 @@ public class MessageDispatchHelper {
     private void handleModeration(MessageDispatchContext ctx) {
         ctx.softBannedWord().ifPresent(word ->
                 contentModerationService.createPendingKeywordAlert(ctx.savedMessage(), word));
-        redisModerationProducer.enqueueForAiModeration(ctx.savedMessage());
+        aiModerationPort.enqueueForAiModeration(ctx.savedMessage());
     }
 
     private void updateRoomReadStates(MessageDispatchContext ctx) {

@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.notification.application;
 
-import com.dienxoaychieu.chat.shared.realtime.events.NotificationRealtimeEvents;
-import com.dienxoaychieu.chat.shared.realtime.transport.BaseRealtimeService;
-import com.dienxoaychieu.chat.shared.realtime.transport.RealtimeDestinations;
+import com.dienxoaychieu.chat.infrastructure.realtime.events.NotificationRealtimeEvents;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.BaseRealtimeService;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.RealtimeDestinations;
 import java.util.Collection;
 import lombok.RequiredArgsConstructor;
 

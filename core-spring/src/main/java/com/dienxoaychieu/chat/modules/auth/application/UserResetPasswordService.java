@@ -3,10 +3,10 @@ package com.dienxoaychieu.chat.modules.auth.application;
 import com.dienxoaychieu.chat.modules.user.application.UserAccountStateService;
 import com.dienxoaychieu.chat.modules.auth.api.dto.ResetPasswordRequest;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,11 +15,11 @@ import org.springframework.transaction.annotation.Transactional;
 // Xác thực OTP và đặt lại mật khẩu mới cho người dùng
 @Service("userResetPasswordService")
 @RequiredArgsConstructor
-public class UserResetPasswordService implements IUpdate<String, ResetPasswordRequest> {
+public class UserResetPasswordService implements UpdateUseCase<String, ResetPasswordRequest> {
 
     private final UserQueryService baseUserService;
     private final UserAccountStateService userAccountStateService;
-    private final IVerification passwordResetVerificationService;
+    private final VerificationService passwordResetVerificationService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 

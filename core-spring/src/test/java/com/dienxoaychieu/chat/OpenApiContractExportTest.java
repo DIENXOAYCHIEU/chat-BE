@@ -4,22 +4,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.dienxoaychieu.chat.shared.config.OpenApiConfig;
-import com.dienxoaychieu.chat.shared.web.ErrorCode;
-import com.dienxoaychieu.chat.shared.web.GlobalExceptionHandler;
+import com.dienxoaychieu.chat.common.web.ErrorCode;
+import com.dienxoaychieu.chat.common.web.GlobalExceptionHandler;
+import com.dienxoaychieu.chat.infrastructure.config.OpenApiConfig;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.lang.reflect.Constructor;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Map;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.properties.SwaggerUiConfigProperties;
-import org.springdoc.webmvc.api.OpenApiWebMvcResource;
+import org.springdoc.webmvc.api.MultipleOpenApiWebMvcResource;
+import org.springdoc.webmvc.core.configuration.MultipleOpenApiSupportConfiguration;
 import org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
@@ -34,7 +35,7 @@ import org.springframework.web.context.support.AnnotationConfigWebApplicationCon
 class OpenApiContractExportTest {
 
     @Test
-    void shouldExportOpenApiSpecWithStandardErrorResponses() throws Exception {
+    void shouldExportUserAndAdminOpenApiSpecsWithStandardErrorResponses() throws Exception {
         OpenApiConfig config = new OpenApiConfig();
         OpenAPI api = config.customOpenAPI();
         config.globalErrorResponsesCustomizer().customise(api);
@@ -43,7 +44,7 @@ class OpenApiContractExportTest {
         assertNotNull(api.getComponents().getSchemas().get("ErrorCode"));
         assertTrue(ErrorCode.values().length >= 10);
 
-        // Quét toàn bộ @RestController và xuất openapi.json không cần kết nối MySQL/Redis
+        // Quét toàn bộ @RestController và xuất riêng openapi-user.json & openapi-admin.json không cần MySQL/Redis
         try (AnnotationConfigWebApplicationContext ctx = new AnnotationConfigWebApplicationContext()) {
             ctx.setServletContext(new MockServletContext());
             ctx.register(
@@ -51,6 +52,7 @@ class OpenApiContractExportTest {
                     WebMvcAutoConfiguration.class,
                     SpringDocConfiguration.class,
                     SpringDocWebMvcConfiguration.class,
+                    MultipleOpenApiSupportConfiguration.class,
                     SpringDocConfigProperties.class,
                     SwaggerUiConfigProperties.class,
                     OpenApiConfig.class,
@@ -77,22 +79,34 @@ class OpenApiContractExportTest {
 
             ctx.refresh();
 
-            OpenApiWebMvcResource resource = ctx.getBean(OpenApiWebMvcResource.class);
-            MockHttpServletRequest req = new MockHttpServletRequest("GET", "/v3/api-docs");
-            req.setServerName("localhost");
-            req.setServerPort(8080);
+            MultipleOpenApiWebMvcResource resource = ctx.getBean(MultipleOpenApiWebMvcResource.class);
 
-            byte[] openApiBytes = resource.openapiJson(req, "", java.util.Locale.ENGLISH);
-            assertNotNull(openApiBytes);
-            String json = new String(openApiBytes, StandardCharsets.UTF_8);
-            assertFalse(json.isBlank());
-            assertTrue(json.contains("\"ErrorResponse\""));
-            assertTrue(json.contains("\"/api/v1/auth/login\""));
+            String userJson = exportGroup(resource, "user");
+            assertTrue(userJson.contains("\"ErrorResponse\""));
+            assertTrue(userJson.contains("\"/api/v1/auth/login\""));
+            assertFalse(userJson.contains("\"/api/v1/admin/"));
 
-            Path outPath = Path.of("..", "contracts", "rest", "openapi.json").normalize();
-            Files.createDirectories(outPath.getParent());
-            Files.writeString(outPath, json, StandardCharsets.UTF_8);
+            String adminJson = exportGroup(resource, "admin");
+            assertTrue(adminJson.contains("\"ErrorResponse\""));
+            assertTrue(adminJson.contains("\"/api/v1/admin/"));
+            assertFalse(adminJson.contains("\"/api/v1/auth/login\""));
+
+            Path outDir = Path.of("..", "contracts", "rest").normalize();
+            Files.createDirectories(outDir);
+            Files.writeString(outDir.resolve("openapi-user.json"), userJson, StandardCharsets.UTF_8);
+            Files.writeString(outDir.resolve("openapi-admin.json"), adminJson, StandardCharsets.UTF_8);
         }
+    }
+
+    private static String exportGroup(MultipleOpenApiWebMvcResource resource, String group) throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/v3/api-docs/" + group);
+        req.setServerName("localhost");
+        req.setServerPort(8080);
+        byte[] bytes = resource.openapiJson(req, "", group, Locale.ENGLISH);
+        assertNotNull(bytes);
+        String json = new String(bytes, StandardCharsets.UTF_8);
+        assertFalse(json.isBlank());
+        return json;
     }
 
     private static Object instantiateWithMocks(Class<?> clazz) {

@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.modules.user.api.ContactMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.ContactMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.ContactCreateRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.ContactResponse;
-import com.dienxoaychieu.chat.modules.user.domain.Contact;
-import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.DuplicateResourceException;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.Contact;
+import com.dienxoaychieu.chat.modules.user.domain.repository.ContactRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.DuplicateResourceException;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Tạo liên hệ mới hoặc khôi phục liên hệ đã xóa giữa hai người dùng
 @Service("contactCreateService")
 @RequiredArgsConstructor
-public class ContactCreateService implements ICreate<ContactResponse, ContactCreateRequest> {
+public class ContactCreateService implements CreateUseCase<ContactResponse, ContactCreateRequest> {
 
     private final ContactRepository contactRepository;
     private final UserQueryService baseUserService;

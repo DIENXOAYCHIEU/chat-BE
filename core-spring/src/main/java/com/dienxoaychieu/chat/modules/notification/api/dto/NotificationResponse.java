@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.notification.api.dto;
 
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationStatusEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTypeEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.*;

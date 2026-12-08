@@ -1,17 +1,17 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.shared.storage.FileStoragePort;
-import com.dienxoaychieu.chat.modules.room.api.RoomMapper;
+import com.dienxoaychieu.chat.infrastructure.storage.FileStoragePort;
+import com.dienxoaychieu.chat.modules.room.api.mapper.RoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateBgRequest;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.storage.ImageFileValidator;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.infrastructure.storage.ImageFileValidator;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ import java.util.List;
 // Cập nhật ảnh nền cho phòng chat
 @Service("roomUpdateBgService")
 @RequiredArgsConstructor
-public class RoomUpdateBgService implements IUpdate<RoomResponse, RoomUpdateBgRequest> {
+public class RoomUpdateBgService implements UpdateUseCase<RoomResponse, RoomUpdateBgRequest> {
 
     private final RoomRepository roomRepository;
     private final RoomDetailRepository roomDetailRepository;

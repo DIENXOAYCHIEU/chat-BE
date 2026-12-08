@@ -1,15 +1,15 @@
 package com.dienxoaychieu.chat.modules.notification.application;
 
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.dienxoaychieu.chat.modules.notification.domain.Notification;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipientRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTypeEnum;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Thu hồi thông báo hệ thống đã gửi và đồng bộ xóa realtime
 @Service
 @RequiredArgsConstructor
-public class AdminRevokeNotificationService implements IDelete<Void, Long> {
+public class AdminRevokeNotificationService implements DeleteUseCase<Void, Long> {
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;

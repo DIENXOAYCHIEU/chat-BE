@@ -4,11 +4,11 @@ import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationRespondRe
 import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationResponse;
 import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationUnreadCountResponse;
 import com.dienxoaychieu.chat.modules.notification.application.NotificationQueryService;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTypeEnum;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -27,16 +27,16 @@ import org.springframework.web.bind.annotation.*;
 public class NotificationController {
 
     private final NotificationQueryService notificationQueryService;
-    private final ICreate<NotificationResponse, Long> notificationFriendCreateService;
-    private final IUpdate<NotificationResponse, NotificationRespondRequest> notificationFriendRespondService;
-    private final IUpdate<NotificationResponse, Long> notificationMarkReadService;
-    private final IUpdate<Void, Void> notificationMarkAllReadService;
+    private final CreateUseCase<NotificationResponse, Long> notificationFriendCreateService;
+    private final UpdateUseCase<NotificationResponse, NotificationRespondRequest> notificationFriendRespondService;
+    private final UpdateUseCase<NotificationResponse, Long> notificationMarkReadService;
+    private final UpdateUseCase<Void, Void> notificationMarkAllReadService;
 
     @Qualifier("notificationDeleteService")
-    private final IDelete<Void, Long> notificationDeleteService;
+    private final DeleteUseCase<Void, Long> notificationDeleteService;
 
     @Qualifier("notificationFriendCancelService")
-    private final IDelete<Void, Long> notificationFriendCancelService;
+    private final DeleteUseCase<Void, Long> notificationFriendCancelService;
 
     // 1. Gửi lời mời kết bạn (tạo thông báo chờ đối phương xác nhận)
     @PostMapping("/friend-requests/{targetUserId}")

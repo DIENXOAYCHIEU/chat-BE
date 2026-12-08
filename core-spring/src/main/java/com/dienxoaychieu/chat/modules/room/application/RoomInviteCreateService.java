@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.api.RoomInviteMapper;
+import com.dienxoaychieu.chat.modules.room.api.mapper.RoomInviteMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomInviteCreateRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomInviteResponse;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomInvite;
-import com.dienxoaychieu.chat.modules.room.domain.RoomInviteRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomInvite;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomInviteRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import java.security.SecureRandom;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Tạo mã/link mời tham gia phòng chat nhóm
 @Service("roomInviteCreateService")
 @RequiredArgsConstructor
-public class RoomInviteCreateService implements ICreate<RoomInviteResponse, RoomInviteCreateRequest> {
+public class RoomInviteCreateService implements CreateUseCase<RoomInviteResponse, RoomInviteCreateRequest> {
 
     private static final String INVITE_CODE_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     private static final int INVITE_CODE_LENGTH = 10;

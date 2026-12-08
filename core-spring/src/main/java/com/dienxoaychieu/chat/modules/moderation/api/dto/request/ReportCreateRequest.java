@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.moderation.api.dto.request;
 
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationTargetTypeEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.ViolationCategoryEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationTargetTypeEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ViolationCategoryEnum;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;

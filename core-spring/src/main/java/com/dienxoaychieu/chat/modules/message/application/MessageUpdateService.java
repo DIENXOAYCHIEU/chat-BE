@@ -1,17 +1,17 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.modules.message.api.MessageMapper;
+import com.dienxoaychieu.chat.modules.message.api.mapper.MessageMapper;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageUpdateRequest;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.message.domain.MessageRepository;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
 import com.dienxoaychieu.chat.modules.moderation.application.ContentModerationService;
-import com.dienxoaychieu.chat.modules.moderation.broker.RedisModerationProducer;
-import com.dienxoaychieu.chat.modules.moderation.domain.BannedWord;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
+import com.dienxoaychieu.chat.modules.moderation.application.port.AiModerationPort;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.BannedWord;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Chỉnh sửa nội dung tin nhắn văn bản và kiểm tra từ khóa cấm
 @Service("messageUpdateService")
 @RequiredArgsConstructor
-public class MessageUpdateService implements IUpdate<MessageResponse, MessageUpdateRequest> {
+public class MessageUpdateService implements UpdateUseCase<MessageResponse, MessageUpdateRequest> {
 
     private final MessageRepository messageRepository;
     private final BaseMessageService baseMessageService;
@@ -31,7 +31,7 @@ public class MessageUpdateService implements IUpdate<MessageResponse, MessageUpd
     private final MessageReactionHelper messageReactionHelper;
     private final MessageRealtimeHelper messageRealtimeHelper;
     private final ContentModerationService contentModerationService;
-    private final RedisModerationProducer redisModerationProducer;
+    private final AiModerationPort aiModerationPort;
     private final MessageAccessValidator messageAccessValidator;
     private final MessageMutationValidator messageMutationValidator;
     private final MessageMentionHelper messageMentionHelper;
@@ -61,7 +61,7 @@ public class MessageUpdateService implements IUpdate<MessageResponse, MessageUpd
 
         Message saved = messageRepository.save(message);
         softBannedWord.ifPresent(word -> contentModerationService.createPendingKeywordAlert(saved, word));
-        redisModerationProducer.enqueueForAiModeration(saved);
+        aiModerationPort.enqueueForAiModeration(saved);
 
         MessageResponse response = messageMapper.toMessageResponse(saved);
         messageReactionHelper.enrichReactions(List.of(response), currentUser.getId());

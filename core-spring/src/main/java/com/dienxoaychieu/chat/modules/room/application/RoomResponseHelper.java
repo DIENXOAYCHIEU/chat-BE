@@ -2,13 +2,13 @@ package com.dienxoaychieu.chat.modules.room.application;
 
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
 import com.dienxoaychieu.chat.modules.message.application.MessageSummaryHelper;
-import com.dienxoaychieu.chat.modules.room.api.RoomMapper;
+import com.dienxoaychieu.chat.modules.room.api.mapper.RoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomMemberResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
-import com.dienxoaychieu.chat.modules.user.broker.RedisPresenceService;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.user.application.port.PresencePort;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -27,7 +27,7 @@ public class RoomResponseHelper {
     private final RoomDetailRepository roomDetailRepository;
     private final MessageSummaryHelper messageSummaryHelper;
     private final RoomMapper roomMapper;
-    private final RedisPresenceService redisPresenceService;
+    private final PresencePort presencePort;
 
     // Chuyển đổi Room sang RoomResponse kèm thành viên, số tin nhắn chưa đọc và trạng thái online
     public RoomResponse toRoomResponse(Room room, Long currentUserId) {
@@ -89,7 +89,7 @@ public class RoomResponseHelper {
 
     // Cập nhật trạng thái online / lastSeen từ Redis cho danh sách thành viên phòng
     public void enrichMembersPresence(Collection<RoomMemberResponse> members) {
-        redisPresenceService.applyPresence(
+        presencePort.applyPresence(
                 members,
                 RoomMemberResponse::getUsername,
                 (member, snapshot) -> {

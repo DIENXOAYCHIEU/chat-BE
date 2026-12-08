@@ -2,8 +2,8 @@ package com.dienxoaychieu.chat.modules.moderation.api.user;
 
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.ReportCreateRequest;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ReportResponse;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ReportController {
 
     @Qualifier("reportCreateService")
-    private final ICreate<ReportResponse, ReportCreateRequest> reportCreateService;
+    private final CreateUseCase<ReportResponse, ReportCreateRequest> reportCreateService;
 
     // Gửi báo cáo vi phạm đối với tin nhắn, tài khoản hoặc phòng chat
     @PostMapping

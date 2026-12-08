@@ -1,18 +1,18 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.message.domain.MessageReactionRepository;
-import com.dienxoaychieu.chat.modules.message.domain.MessageRepository;
-import com.dienxoaychieu.chat.modules.room.api.RoomMapper;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageReactionRepository;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
+import com.dienxoaychieu.chat.modules.room.api.mapper.RoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
-import com.dienxoaychieu.chat.modules.room.domain.PinnedMessageRepository;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomInviteRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomRepository;
+import com.dienxoaychieu.chat.modules.room.domain.repository.PinnedMessageRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomInviteRepository;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Giải tán phòng chat nhóm và xóa toàn bộ dữ liệu liên quan
 @Service("roomDeleteGroupService")
 @RequiredArgsConstructor
-public class RoomDeleteGroupService implements IDelete<RoomResponse, Long> {
+public class RoomDeleteGroupService implements DeleteUseCase<RoomResponse, Long> {
 
     private final RoomRepository roomRepository;
     private final RoomDetailRepository roomDetailRepository;

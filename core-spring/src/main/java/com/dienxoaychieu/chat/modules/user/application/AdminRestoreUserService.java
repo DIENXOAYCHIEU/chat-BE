@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.dienxoaychieu.chat.modules.user.api.AdminUserMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.AdminUserMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.AdminUserResponse;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IRestore;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.RestoreUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Khôi phục tài khoản người dùng đã xóa mềm và ghi audit log
 @Service
 @RequiredArgsConstructor
-public class AdminRestoreUserService implements IRestore<AdminUserResponse, Long> {
+public class AdminRestoreUserService implements RestoreUseCase<AdminUserResponse, Long> {
 
     private final UserRepository userRepository;
     private final AdminUserMapper adminUserMapper;

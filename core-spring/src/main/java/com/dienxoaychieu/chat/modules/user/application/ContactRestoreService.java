@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.modules.user.api.ContactMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.ContactMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.ContactResponse;
-import com.dienxoaychieu.chat.modules.user.domain.Contact;
-import com.dienxoaychieu.chat.modules.user.domain.ContactRepository;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.DuplicateResourceException;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IRestore;
+import com.dienxoaychieu.chat.modules.user.domain.model.Contact;
+import com.dienxoaychieu.chat.modules.user.domain.repository.ContactRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.DuplicateResourceException;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.RestoreUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Khôi phục liên hệ đã xóa mềm trong danh bạ
 @Service("contactRestoreService")
 @RequiredArgsConstructor
-public class ContactRestoreService implements IRestore<ContactResponse, Long> {
+public class ContactRestoreService implements RestoreUseCase<ContactResponse, Long> {
 
     private final ContactRepository contactRepository;
     private final UserQueryService baseUserService;

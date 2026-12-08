@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.domain.RoomRepository;
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomRepository;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.AdminRoomLockRequest;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Khóa hoặc mở khóa phòng chat từ trang quản trị và ghi audit log
 @Service
 @RequiredArgsConstructor
-public class AdminRoomLockService implements IUpdate<Void, AdminRoomLockRequest> {
+public class AdminRoomLockService implements UpdateUseCase<Void, AdminRoomLockRequest> {
 
     private final RoomQueryService roomQueryService;
     private final RoomRepository roomRepository;

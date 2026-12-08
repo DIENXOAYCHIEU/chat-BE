@@ -1,18 +1,18 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.message.api.MessageMapper;
+import com.dienxoaychieu.chat.modules.message.api.mapper.MessageMapper;
 import com.dienxoaychieu.chat.modules.message.application.BaseMessageService;
 import com.dienxoaychieu.chat.modules.message.application.MessageRealtimeHelper;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.MessageUnpinnedPayload;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.PinnedMessageResponse;
-import com.dienxoaychieu.chat.modules.room.domain.PinnedMessage;
-import com.dienxoaychieu.chat.modules.room.domain.PinnedMessageRepository;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.model.PinnedMessage;
+import com.dienxoaychieu.chat.modules.room.domain.repository.PinnedMessageRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

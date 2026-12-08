@@ -1,23 +1,23 @@
 package com.dienxoaychieu.chat.modules.auth.application;
 
 import com.dienxoaychieu.chat.modules.user.application.UserAccountStateService;
-import com.dienxoaychieu.chat.modules.auth.api.AuthMapper;
+import com.dienxoaychieu.chat.modules.auth.api.mapper.AuthMapper;
 import com.dienxoaychieu.chat.modules.auth.api.dto.AuthResult;
 import com.dienxoaychieu.chat.modules.auth.api.dto.ForgotPasswordRequest;
 import com.dienxoaychieu.chat.modules.auth.api.dto.LoginRequest;
 import com.dienxoaychieu.chat.modules.auth.api.dto.LoginResponse;
 import com.dienxoaychieu.chat.modules.auth.api.dto.RegisterRequest;
 import com.dienxoaychieu.chat.modules.auth.api.dto.VerifyEmailRequest;
-import com.dienxoaychieu.chat.modules.user.api.UserMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.UserMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.UserDto;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
-import com.dienxoaychieu.chat.shared.exceptions.InvalidCredentialsException;
-import com.dienxoaychieu.chat.shared.security.JwtService;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
+import com.dienxoaychieu.chat.common.exception.InvalidCredentialsException;
+import com.dienxoaychieu.chat.infrastructure.security.JwtService;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -34,9 +34,9 @@ public class AuthService {
     private final UserAccountStateService userAccountStateService;
 
     @Qualifier("userCreateService")
-    private final ICreate<User, RegisterRequest> userCreateService;
+    private final CreateUseCase<User, RegisterRequest> userCreateService;
 
-    private final IVerification registerVerificationService;
+    private final VerificationService registerVerificationService;
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final AuthMapper authMapper;

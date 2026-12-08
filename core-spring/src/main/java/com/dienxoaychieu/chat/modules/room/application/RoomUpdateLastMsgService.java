@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.api.RoomMapper;
+import com.dienxoaychieu.chat.modules.room.api.mapper.RoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateLastMsgRequest;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomRepository;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomRepository;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +14,7 @@ import java.util.Collections;
 // Cập nhật ID tin nhắn cuối cùng của phòng chat
 @Service("roomUpdateLastMsgService")
 @RequiredArgsConstructor
-public class RoomUpdateLastMsgService implements IUpdate<RoomResponse, RoomUpdateLastMsgRequest> {
+public class RoomUpdateLastMsgService implements UpdateUseCase<RoomResponse, RoomUpdateLastMsgRequest> {
 
     private final RoomRepository roomRepository;
     private final RoomQueryService roomQueryService;

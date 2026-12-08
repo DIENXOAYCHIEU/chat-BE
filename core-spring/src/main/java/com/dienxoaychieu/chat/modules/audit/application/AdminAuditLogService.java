@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.audit.application;
 
-import com.dienxoaychieu.chat.modules.audit.api.AdminAuditLogMapper;
+import com.dienxoaychieu.chat.modules.audit.api.mapper.AdminAuditLogMapper;
 import com.dienxoaychieu.chat.modules.audit.api.dto.AdminAuditLogResponse;
-import com.dienxoaychieu.chat.modules.audit.domain.AdminAuditLog;
-import com.dienxoaychieu.chat.modules.audit.domain.AdminAuditLogRepository;
-import com.dienxoaychieu.chat.modules.audit.domain.AuditActionEnum;
+import com.dienxoaychieu.chat.modules.audit.domain.model.AdminAuditLog;
+import com.dienxoaychieu.chat.modules.audit.domain.repository.AdminAuditLogRepository;
+import com.dienxoaychieu.chat.modules.audit.domain.enums.AuditActionEnum;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;

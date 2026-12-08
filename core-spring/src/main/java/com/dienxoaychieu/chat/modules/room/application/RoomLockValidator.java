@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
 import org.springframework.stereotype.Component;
 
 // Kiểm tra phòng chat có đang bị khóa hay không trước khi cho phép thao tác

@@ -1,16 +1,16 @@
 package com.dienxoaychieu.chat.modules.user.application;
 
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.dienxoaychieu.chat.modules.moderation.application.AdminTargetUserValidator;
-import com.dienxoaychieu.chat.modules.user.api.AdminUserMapper;
+import com.dienxoaychieu.chat.modules.user.api.mapper.AdminUserMapper;
 import com.dienxoaychieu.chat.modules.user.api.dto.AdminUpdateUserRoleRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.AdminUserResponse;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.enums.RoleEnum;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.modules.user.domain.enums.RoleEnum;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Thay đổi vai trò hệ thống của người dùng (chỉ dành cho DEV)
 @Service
 @RequiredArgsConstructor
-public class AdminUpdateUserRoleService implements IUpdate<AdminUserResponse, AdminUpdateUserRoleRequest> {
+public class AdminUpdateUserRoleService implements UpdateUseCase<AdminUserResponse, AdminUpdateUserRoleRequest> {
 
     private final UserRepository userRepository;
     private final AdminUserMapper adminUserMapper;

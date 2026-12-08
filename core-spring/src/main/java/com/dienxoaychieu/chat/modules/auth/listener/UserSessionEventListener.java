@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.auth.listener;
 
 import com.dienxoaychieu.chat.modules.auth.application.UserSessionControlService;
-import com.dienxoaychieu.chat.shared.events.UserLockedEvent;
+import com.dienxoaychieu.chat.modules.user.event.UserLockedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

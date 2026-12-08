@@ -6,14 +6,14 @@ import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ModerationAler
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ModerationAlertResponse;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.ModerationResolveRequest;
 import com.dienxoaychieu.chat.modules.moderation.application.ModerationQueryService;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationStatusEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationTargetTypeEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.ViolationCategoryEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationTargetTypeEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ViolationCategoryEnum;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.AdminRoomLockRequest;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -32,12 +32,12 @@ import org.springframework.web.bind.annotation.*;
 public class AdminModerationController {
 
     private final ModerationQueryService moderationQueryService;
-    private final IUpdate<ModerationAlertResponse, ModerationResolveRequest> moderationResolveService;
-    private final IDelete<Void, Long> adminDeleteMessageService;
-    private final IUpdate<Void, AdminRoomLockRequest> adminRoomLockService;
+    private final UpdateUseCase<ModerationAlertResponse, ModerationResolveRequest> moderationResolveService;
+    private final DeleteUseCase<Void, Long> adminDeleteMessageService;
+    private final UpdateUseCase<Void, AdminRoomLockRequest> adminRoomLockService;
 
-    private final ICreate<BannedWordResponse, BannedWordCreateRequest> bannedWordCreateService;
-    private final IDelete<Void, Long> bannedWordDeleteService;
+    private final CreateUseCase<BannedWordResponse, BannedWordCreateRequest> bannedWordCreateService;
+    private final DeleteUseCase<Void, Long> bannedWordDeleteService;
 
     // 1. Lấy danh sách cảnh báo vi phạm từ AI
     @GetMapping("/alerts")

@@ -3,8 +3,8 @@ package com.dienxoaychieu.chat.modules.auth.api.user;
 import com.dienxoaychieu.chat.modules.auth.api.dto.ForgotPasswordRequest;
 import com.dienxoaychieu.chat.modules.auth.api.dto.ResetPasswordRequest;
 import com.dienxoaychieu.chat.modules.auth.application.AuthPasswordService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -24,10 +24,10 @@ public class AuthPasswordController {
     private final AuthPasswordService authPasswordService;
 
     @Qualifier("userForgotPasswordService")
-    private final IUpdate<String, ForgotPasswordRequest> forgotPasswordService;
+    private final UpdateUseCase<String, ForgotPasswordRequest> forgotPasswordService;
 
     @Qualifier("userResetPasswordService")
-    private final IUpdate<String, ResetPasswordRequest> resetPasswordService;
+    private final UpdateUseCase<String, ResetPasswordRequest> resetPasswordService;
 
     // Yêu cầu gửi mã OTP quên mật khẩu
     @PostMapping("/password/forgot")

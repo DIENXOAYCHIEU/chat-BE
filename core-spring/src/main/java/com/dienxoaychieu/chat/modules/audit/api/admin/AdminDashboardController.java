@@ -4,7 +4,7 @@ import com.dienxoaychieu.chat.modules.audit.api.dto.DashboardOverviewResponse;
 import com.dienxoaychieu.chat.modules.audit.api.dto.GrowthStatResponse;
 import com.dienxoaychieu.chat.modules.audit.api.dto.StorageStatResponse;
 import com.dienxoaychieu.chat.modules.audit.application.DashboardQueryService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

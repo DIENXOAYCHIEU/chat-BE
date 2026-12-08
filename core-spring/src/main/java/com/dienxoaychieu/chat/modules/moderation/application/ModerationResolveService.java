@@ -1,19 +1,19 @@
 package com.dienxoaychieu.chat.modules.moderation.application;
 
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.dienxoaychieu.chat.modules.moderation.api.AdminModerationMapper;
+import com.dienxoaychieu.chat.modules.moderation.api.mapper.AdminModerationMapper;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ModerationAlertResponse;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.ModerationResolveRequest;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationActionEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlert;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlertRepository;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationStatusEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationActionEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.ModerationAlert;
+import com.dienxoaychieu.chat.modules.moderation.domain.repository.ModerationAlertRepository;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Dịch vụ xử lý và kết luận cảnh báo kiểm duyệt (xác nhận/bỏ qua) và ghi nhật ký quản trị
 @Service
 @RequiredArgsConstructor
-public class ModerationResolveService implements IUpdate<ModerationAlertResponse, ModerationResolveRequest> {
+public class ModerationResolveService implements UpdateUseCase<ModerationAlertResponse, ModerationResolveRequest> {
 
     private final ModerationAlertRepository moderationAlertRepository;
     private final UserQueryService baseUserService;

@@ -4,9 +4,9 @@ import com.dienxoaychieu.chat.modules.room.api.dto.response.AdminRoomDetailRespo
 import com.dienxoaychieu.chat.modules.room.api.dto.request.AdminRoomLockRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.AdminRoomResponse;
 import com.dienxoaychieu.chat.modules.room.application.AdminRoomQueryService;
-import com.dienxoaychieu.chat.modules.room.domain.RoomTypeEnum;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.*;
 public class AdminRoomController {
 
     private final AdminRoomQueryService adminRoomQueryService;
-    private final IUpdate<Void, AdminRoomLockRequest> adminRoomLockService;
+    private final UpdateUseCase<Void, AdminRoomLockRequest> adminRoomLockService;
 
     // Lọc và tìm kiếm toàn bộ phòng chat trên hệ thống theo từ khóa, loại phòng, trạng thái khóa, số thành viên
     @GetMapping

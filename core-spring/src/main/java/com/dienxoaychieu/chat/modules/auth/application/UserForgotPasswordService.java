@@ -3,8 +3,8 @@ package com.dienxoaychieu.chat.modules.auth.application;
 import com.dienxoaychieu.chat.modules.user.application.UserAccountStateService;
 import com.dienxoaychieu.chat.modules.auth.api.dto.ForgotPasswordRequest;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,11 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 // Xử lý yêu cầu quên mật khẩu và gửi OTP qua email
 @Service("userForgotPasswordService")
 @RequiredArgsConstructor
-public class UserForgotPasswordService implements IUpdate<String, ForgotPasswordRequest> {
+public class UserForgotPasswordService implements UpdateUseCase<String, ForgotPasswordRequest> {
 
     private final UserQueryService baseUserService;
     private final UserAccountStateService userAccountStateService;
-    private final IVerification passwordResetVerificationService;
+    private final VerificationService passwordResetVerificationService;
 
     // Tìm người dùng theo email, kiểm tra trạng thái khóa và gửi mã OTP đặt lại mật khẩu
     @Override

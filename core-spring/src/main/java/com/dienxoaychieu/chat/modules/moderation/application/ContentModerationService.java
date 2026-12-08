@@ -1,16 +1,16 @@
 package com.dienxoaychieu.chat.modules.moderation.application;
 
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.moderation.domain.BannedWord;
-import com.dienxoaychieu.chat.modules.moderation.domain.BannedWordRepository;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationActionEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlert;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlertRepository;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationStatusEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationTargetTypeEnum;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.BannedWord;
+import com.dienxoaychieu.chat.modules.moderation.domain.repository.BannedWordRepository;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationActionEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.ModerationAlert;
+import com.dienxoaychieu.chat.modules.moderation.domain.repository.ModerationAlertRepository;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationTargetTypeEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;

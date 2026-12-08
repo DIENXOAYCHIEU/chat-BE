@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.message.api.dto;
 
-import com.dienxoaychieu.chat.modules.message.domain.MessageTypeEnum;
+import com.dienxoaychieu.chat.modules.message.domain.enums.MessageTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.room.api.dto.response;
 
-import com.dienxoaychieu.chat.modules.room.domain.MemberStatusEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 

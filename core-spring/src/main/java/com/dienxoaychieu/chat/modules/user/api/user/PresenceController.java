@@ -2,7 +2,7 @@ package com.dienxoaychieu.chat.modules.user.api.user;
 
 import com.dienxoaychieu.chat.modules.user.api.dto.UserPresenceResponse;
 import com.dienxoaychieu.chat.modules.user.application.PresenceQueryService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

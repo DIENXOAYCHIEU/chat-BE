@@ -2,9 +2,9 @@ package com.dienxoaychieu.chat.modules.auth.application;
 
 import com.dienxoaychieu.chat.modules.auth.api.dto.ResetPasswordRequest;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthPasswordService {
 
     private final UserQueryService baseUserService;
-    private final IVerification setPasswordVerificationService;
+    private final VerificationService setPasswordVerificationService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 

@@ -6,9 +6,9 @@ import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomInvitePreviewRes
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomInviteResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomInviteRevokeRequest;
 import com.dienxoaychieu.chat.modules.room.application.RoomInviteQueryService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.*;
 public class RoomInviteController {
 
     private final RoomInviteQueryService roomInviteQueryService;
-    private final ICreate<RoomInviteResponse, RoomInviteCreateRequest> roomInviteCreateService;
-    private final IDelete<Void, RoomInviteRevokeRequest> roomInviteRevokeService;
-    private final ICreate<RoomInviteJoinResponse, String> roomInviteJoinService;
+    private final CreateUseCase<RoomInviteResponse, RoomInviteCreateRequest> roomInviteCreateService;
+    private final DeleteUseCase<Void, RoomInviteRevokeRequest> roomInviteRevokeService;
+    private final CreateUseCase<RoomInviteJoinResponse, String> roomInviteJoinService;
 
     // Tạo mới link mời công khai cho phòng chat nhóm (chỉ dành cho ADMIN)
     @PostMapping("/{roomId}/invites")

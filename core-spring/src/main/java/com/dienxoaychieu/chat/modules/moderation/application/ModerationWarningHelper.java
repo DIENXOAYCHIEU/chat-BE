@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.moderation.application;
 
-import com.dienxoaychieu.chat.shared.events.AdminWarningNotificationEvent;
+import com.dienxoaychieu.chat.modules.moderation.event.AdminWarningNotificationEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.ModerationResolveRequest;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlert;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlertRepository;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationStatusEnum;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.enums.RoleEnum;
-import com.dienxoaychieu.chat.shared.properties.AppProperties;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.ModerationAlert;
+import com.dienxoaychieu.chat.modules.moderation.domain.repository.ModerationAlertRepository;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.enums.RoleEnum;
+import com.dienxoaychieu.chat.infrastructure.properties.AppProperties;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

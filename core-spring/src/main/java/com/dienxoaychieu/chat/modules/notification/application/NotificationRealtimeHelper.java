@@ -2,7 +2,7 @@ package com.dienxoaychieu.chat.modules.notification.application;
 
 import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationResponse;
 import com.dienxoaychieu.chat.modules.notification.api.dto.NotificationUnreadCountResponse;
-import com.dienxoaychieu.chat.shared.realtime.transport.BaseRealtimeService;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.BaseRealtimeService;
 import org.springframework.stereotype.Component;
 
 // Phát sự kiện realtime thông báo cá nhân tới người dùng

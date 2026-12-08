@@ -2,13 +2,13 @@ package com.dienxoaychieu.chat.modules.moderation.application;
 
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.ReportCreateRequest;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.ReportResponse;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationActionEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlert;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlertRepository;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationStatusEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationActionEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.ModerationAlert;
+import com.dienxoaychieu.chat.modules.moderation.domain.repository.ModerationAlertRepository;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import com.dienxoaychieu.chat.modules.moderation.application.ReportTargetResolver.AlertTargetContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Xử lý tạo báo cáo vi phạm (tin nhắn, người dùng, phòng) vào hàng đợi kiểm duyệt
 @Service("reportCreateService")
 @RequiredArgsConstructor
-public class ReportCreateService implements ICreate<ReportResponse, ReportCreateRequest> {
+public class ReportCreateService implements CreateUseCase<ReportResponse, ReportCreateRequest> {
 
     private final ModerationAlertRepository moderationAlertRepository;
     private final UserQueryService baseUserService;

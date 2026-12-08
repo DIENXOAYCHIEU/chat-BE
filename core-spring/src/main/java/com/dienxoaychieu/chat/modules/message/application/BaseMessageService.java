@@ -1,9 +1,9 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.message.domain.MessageRepository;
-import com.dienxoaychieu.chat.modules.room.domain.PinnedMessageRepository;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
+import com.dienxoaychieu.chat.modules.room.domain.repository.PinnedMessageRepository;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

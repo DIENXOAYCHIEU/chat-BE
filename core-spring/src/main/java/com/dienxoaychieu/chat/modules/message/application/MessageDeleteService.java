@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.modules.message.api.MessageMapper;
+import com.dienxoaychieu.chat.modules.message.api.mapper.MessageMapper;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
 import com.dienxoaychieu.chat.modules.room.application.RoomQueryService;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Thu hồi (xóa mềm) tin nhắn và đồng bộ realtime tới phòng chat
 @Service("messageDeleteService")
 @RequiredArgsConstructor
-public class MessageDeleteService implements IDelete<MessageResponse, Long> {
+public class MessageDeleteService implements DeleteUseCase<MessageResponse, Long> {
 
     private static final long RECALL_TIME_LIMIT_MINUTES = 15; // Giới hạn 15 phút
 

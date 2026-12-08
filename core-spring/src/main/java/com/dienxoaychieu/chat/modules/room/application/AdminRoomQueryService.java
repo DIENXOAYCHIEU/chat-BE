@@ -1,16 +1,16 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.message.domain.MessageRepository;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlertRepository;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationStatusEnum;
-import com.dienxoaychieu.chat.modules.room.api.AdminRoomMapper;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
+import com.dienxoaychieu.chat.modules.moderation.domain.repository.ModerationAlertRepository;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
+import com.dienxoaychieu.chat.modules.room.api.mapper.AdminRoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.AdminRoomDetailResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.AdminRoomResponse;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomRepository;
-import com.dienxoaychieu.chat.modules.room.domain.RoomTypeEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomRepository;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;

@@ -1,17 +1,17 @@
 package com.dienxoaychieu.chat.modules.auth.application;
 
-import com.dienxoaychieu.chat.modules.auth.domain.VerificationToken;
-import com.dienxoaychieu.chat.modules.auth.domain.VerificationTokenRepository;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.mail.MailService;
+import com.dienxoaychieu.chat.modules.auth.domain.model.VerificationToken;
+import com.dienxoaychieu.chat.modules.auth.domain.repository.VerificationTokenRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.infrastructure.mail.MailService;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
-public abstract class AbstractVerificationService implements IVerification {
+public abstract class AbstractVerificationService implements VerificationService {
 
     protected final VerificationTokenRepository tokenRepository;
     protected final MailService mailService;

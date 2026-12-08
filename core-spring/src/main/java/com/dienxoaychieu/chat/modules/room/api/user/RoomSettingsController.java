@@ -11,8 +11,8 @@ import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateIsMutedRequ
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateLastMsgDtRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateNameRequest;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -34,15 +34,15 @@ public class RoomSettingsController {
 
     private final UserQueryService baseUserService;
 
-    private final IUpdate<RoomResponse, RoomUpdateNameRequest> roomUpdateNameService;
-    private final IUpdate<RoomResponse, RoomUpdateBgRequest> roomUpdateBgService;
-    private final IUpdate<RoomResponse, RoomUpdateAvtRequest> roomUpdateAvtService;
-    private final IUpdate<RoomResponse, RoomUpdateApprovalRequest> roomUpdateApprovalService;
-    private final IUpdate<RoomMemberResponse, RoomUpdateIsMutedRequest> roomUpdateIsMutedService;
-    private final IUpdate<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
+    private final UpdateUseCase<RoomResponse, RoomUpdateNameRequest> roomUpdateNameService;
+    private final UpdateUseCase<RoomResponse, RoomUpdateBgRequest> roomUpdateBgService;
+    private final UpdateUseCase<RoomResponse, RoomUpdateAvtRequest> roomUpdateAvtService;
+    private final UpdateUseCase<RoomResponse, RoomUpdateApprovalRequest> roomUpdateApprovalService;
+    private final UpdateUseCase<RoomMemberResponse, RoomUpdateIsMutedRequest> roomUpdateIsMutedService;
+    private final UpdateUseCase<RoomMemberResponse, RoomUpdateLastMsgDtRequest> roomUpdateLastMsgDtService;
 
     @Qualifier("roomUpdateNotificationSettingService")
-    private final IUpdate<RoomMemberResponse, RoomNotificationSettingRequest> roomUpdateNotificationSettingService;
+    private final UpdateUseCase<RoomMemberResponse, RoomNotificationSettingRequest> roomUpdateNotificationSettingService;
 
     @PatchMapping("/name")
     public ResponseEntity<SuccessResponse<RoomResponse>> updateRoomName(@Valid @RequestBody RoomUpdateNameRequest request) {

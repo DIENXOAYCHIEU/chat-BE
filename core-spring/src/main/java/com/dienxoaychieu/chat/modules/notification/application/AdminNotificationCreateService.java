@@ -1,20 +1,20 @@
 package com.dienxoaychieu.chat.modules.notification.application;
 
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.dienxoaychieu.chat.modules.notification.api.AdminNotificationMapper;
+import com.dienxoaychieu.chat.modules.notification.api.mapper.AdminNotificationMapper;
 import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationCreateRequest;
 import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationResponse;
-import com.dienxoaychieu.chat.modules.notification.domain.Notification;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipient;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRecipientRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationRepository;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationStatusEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTypeEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.model.Notification;
+import com.dienxoaychieu.chat.modules.notification.domain.model.NotificationRecipient;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRecipientRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.repository.NotificationRepository;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationStatusEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTypeEnum;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service("adminNotificationCreateService")
 @RequiredArgsConstructor
 public class AdminNotificationCreateService
-        implements ICreate<AdminNotificationResponse, AdminNotificationCreateRequest> {
+        implements CreateUseCase<AdminNotificationResponse, AdminNotificationCreateRequest> {
 
     private final NotificationRepository notificationRepository;
     private final NotificationRecipientRepository recipientRepository;

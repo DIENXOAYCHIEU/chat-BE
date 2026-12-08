@@ -1,13 +1,13 @@
 package com.dienxoaychieu.chat.modules.auth.application;
 
 import com.dienxoaychieu.chat.modules.user.application.UserAccountStateService;
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.dienxoaychieu.chat.modules.moderation.application.AdminTargetUserValidator;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.modules.user.domain.UserRepository;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.repository.UserRepository;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Buộc đăng xuất người dùng tức thì qua Redis blacklist và ghi audit log
 @Service
 @RequiredArgsConstructor
-public class AdminForceLogoutService implements IUpdate<Void, Long> {
+public class AdminForceLogoutService implements UpdateUseCase<Void, Long> {
 
     private final UserRepository userRepository;
     private final UserQueryService baseUserService;

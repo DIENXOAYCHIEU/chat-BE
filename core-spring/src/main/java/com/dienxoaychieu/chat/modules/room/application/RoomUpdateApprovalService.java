@@ -2,11 +2,11 @@ package com.dienxoaychieu.chat.modules.room.application;
 
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomResponse;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomUpdateApprovalRequest;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomRepository;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Bật/tắt chế độ yêu cầu quản trị viên duyệt khi vào nhóm qua link mời
 @Service("roomUpdateApprovalService")
 @RequiredArgsConstructor
-public class RoomUpdateApprovalService implements IUpdate<RoomResponse, RoomUpdateApprovalRequest> {
+public class RoomUpdateApprovalService implements UpdateUseCase<RoomResponse, RoomUpdateApprovalRequest> {
 
     private final RoomRepository roomRepository;
     private final RoomQueryService baseRoomService;

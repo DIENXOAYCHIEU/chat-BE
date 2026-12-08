@@ -2,9 +2,9 @@ package com.dienxoaychieu.chat.modules.message.application;
 
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageReactionSummary;
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.message.domain.MessageReaction;
-import com.dienxoaychieu.chat.modules.message.domain.MessageReactionRepository;
-import com.dienxoaychieu.chat.modules.user.domain.User;
+import com.dienxoaychieu.chat.modules.message.domain.model.MessageReaction;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageReactionRepository;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;

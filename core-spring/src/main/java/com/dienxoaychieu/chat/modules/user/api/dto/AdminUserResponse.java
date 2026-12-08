@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.user.api.dto;
 
-import com.dienxoaychieu.chat.shared.enums.RoleEnum;
+import com.dienxoaychieu.chat.modules.user.domain.enums.RoleEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;

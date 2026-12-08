@@ -5,11 +5,11 @@ import com.dienxoaychieu.chat.modules.user.api.dto.ContactCreateRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.ContactFavoriteRequest;
 import com.dienxoaychieu.chat.modules.user.api.dto.ContactResponse;
 import com.dienxoaychieu.chat.modules.user.application.ContactQueryService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.ICreate;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
-import com.dienxoaychieu.chat.shared.web.interfaces.IRestore;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.usecase.CreateUseCase;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
+import com.dienxoaychieu.chat.common.usecase.RestoreUseCase;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,14 +26,14 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ContactController {
 
-    private final ICreate<ContactResponse, ContactCreateRequest> contactCreateService;
+    private final CreateUseCase<ContactResponse, ContactCreateRequest> contactCreateService;
     private final ContactQueryService contactQueryService;
 
-    private final IUpdate<ContactResponse, ContactBlockRequest> contactUpdateIsBlockedService;
-    private final IUpdate<ContactResponse, ContactFavoriteRequest> contactUpdateIsFavoriteService;
+    private final UpdateUseCase<ContactResponse, ContactBlockRequest> contactUpdateIsBlockedService;
+    private final UpdateUseCase<ContactResponse, ContactFavoriteRequest> contactUpdateIsFavoriteService;
 
-    private final IDelete<ContactResponse, Long> contactDeleteService;
-    private final IRestore<ContactResponse, Long> contactRestoreService;
+    private final DeleteUseCase<ContactResponse, Long> contactDeleteService;
+    private final RestoreUseCase<ContactResponse, Long> contactRestoreService;
 
     // 1. Thêm người dùng vào danh bạ theo email
     @PostMapping

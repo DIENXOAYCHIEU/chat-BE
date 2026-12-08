@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.domain.MemberStatusEnum;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Hủy yêu cầu tham gia nhóm đang chờ duyệt của người dùng
 @Service("roomCancelJoinRequestService")
 @RequiredArgsConstructor
-public class RoomCancelJoinRequestService implements IDelete<Void, Long> {
+public class RoomCancelJoinRequestService implements DeleteUseCase<Void, Long> {
 
     private final RoomDetailRepository roomDetailRepository;
     private final RoomQueryService baseRoomService;

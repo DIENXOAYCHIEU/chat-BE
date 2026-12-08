@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.broker.RoomMemberCacheService;
-import com.dienxoaychieu.chat.modules.room.domain.MemberRoleEnum;
-import com.dienxoaychieu.chat.modules.room.domain.MemberStatusEnum;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.application.port.RoomMemberCachePort;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -24,7 +24,7 @@ public class RoomMemberManagementHelper {
     private final RoomDetailRepository roomDetailRepository;
     private final UserQueryService userQueryService;
     private final RoomNotificationHelper roomNotificationHelper;
-    private final RoomMemberCacheService roomMemberCacheService;
+    private final RoomMemberCachePort roomMemberCachePort;
     private final RoomMemberValidator roomMemberValidator;
 
     // 1. Gửi lời mời vào nhóm (chưa thêm thành viên ngay, đợi đối phương đồng ý)
@@ -64,7 +64,7 @@ public class RoomMemberManagementHelper {
                 .toList();
 
         roomDetailRepository.deleteAllByRoomIdAndUserIdsAndStatus(room.getId(), removeIds, MemberStatusEnum.APPROVED);
-        roomMemberCacheService.syncRoomMembers(room.getId());
+        roomMemberCachePort.syncRoomMembers(room.getId());
         roomNotificationHelper.notifyMembersRemoved(room, currentUser, removedUsers);
 
         return currentDetails.stream()
@@ -98,7 +98,7 @@ public class RoomMemberManagementHelper {
 
         RoomDetail saved = roomDetailRepository.save(detail);
         if (targetStatus == MemberStatusEnum.APPROVED) {
-            roomMemberCacheService.syncRoomMembers(room.getId());
+            roomMemberCachePort.syncRoomMembers(room.getId());
         }
         return saved;
     }

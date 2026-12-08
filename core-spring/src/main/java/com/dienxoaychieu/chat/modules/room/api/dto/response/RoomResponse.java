@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.room.api.dto.response;
 
 import com.dienxoaychieu.chat.modules.message.api.dto.MessageResponse;
-import com.dienxoaychieu.chat.modules.room.domain.RoomTypeEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.RoomTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.ArrayList;

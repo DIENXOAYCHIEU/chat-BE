@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.room.api.dto.request;
 
-import com.dienxoaychieu.chat.modules.room.domain.MemberStatusEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 

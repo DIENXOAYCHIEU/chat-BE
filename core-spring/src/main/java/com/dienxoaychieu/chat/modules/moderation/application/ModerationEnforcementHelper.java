@@ -1,14 +1,14 @@
 package com.dienxoaychieu.chat.modules.moderation.application;
 
 import com.dienxoaychieu.chat.modules.message.application.BaseMessageService;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.message.domain.MessageRepository;
-import com.dienxoaychieu.chat.modules.moderation.api.AdminModerationMapper;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.message.domain.repository.MessageRepository;
+import com.dienxoaychieu.chat.modules.moderation.api.mapper.AdminModerationMapper;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.request.ModerationResolveRequest;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationAlert;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationTargetTypeEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.model.ModerationAlert;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationTargetTypeEnum;
 import com.dienxoaychieu.chat.modules.room.application.AdminRoomLockService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -1,7 +1,7 @@
 package com.dienxoaychieu.chat.modules.moderation.api.dto.request;
 
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationActionEnum;
-import com.dienxoaychieu.chat.modules.moderation.domain.ModerationStatusEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationActionEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ModerationStatusEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;

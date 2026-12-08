@@ -2,7 +2,7 @@ package com.dienxoaychieu.chat.modules.room.api.user;
 
 import com.dienxoaychieu.chat.modules.room.api.dto.response.PinnedMessageResponse;
 import com.dienxoaychieu.chat.modules.room.application.RoomPinService;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

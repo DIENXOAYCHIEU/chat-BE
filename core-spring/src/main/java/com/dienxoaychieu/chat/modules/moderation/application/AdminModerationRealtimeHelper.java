@@ -2,7 +2,7 @@ package com.dienxoaychieu.chat.modules.moderation.application;
 
 import com.dienxoaychieu.chat.modules.message.application.BaseMessageRealtimeService;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.AdminModerationMessageResponse;
-import com.dienxoaychieu.chat.shared.realtime.transport.BaseRealtimeService;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.BaseRealtimeService;
 import org.springframework.stereotype.Component;
 
 // Phát sự kiện realtime khi quản trị viên xóa tin nhắn vi phạm

@@ -1,12 +1,12 @@
 package com.dienxoaychieu.chat.modules.moderation.application;
 
-import com.dienxoaychieu.chat.shared.events.AuditLogEvent;
+import com.dienxoaychieu.chat.modules.audit.event.AuditLogEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.dienxoaychieu.chat.modules.message.application.BaseMessageService;
-import com.dienxoaychieu.chat.modules.message.domain.Message;
-import com.dienxoaychieu.chat.modules.moderation.api.AdminModerationMapper;
+import com.dienxoaychieu.chat.modules.message.domain.model.Message;
+import com.dienxoaychieu.chat.modules.moderation.api.mapper.AdminModerationMapper;
 import com.dienxoaychieu.chat.modules.moderation.api.dto.response.AdminModerationMessageResponse;
-import com.dienxoaychieu.chat.shared.web.interfaces.IDelete;
+import com.dienxoaychieu.chat.common.usecase.DeleteUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 // Xóa mềm tin nhắn vi phạm theo chỉ định của quản trị viên và ghi audit log
 @Service
 @RequiredArgsConstructor
-public class AdminDeleteMessageService implements IDelete<Void, Long> {
+public class AdminDeleteMessageService implements DeleteUseCase<Void, Long> {
 
     private final BaseMessageService baseMessageService;
     private final AdminModerationMapper adminModerationMapper;

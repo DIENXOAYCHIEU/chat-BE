@@ -1,11 +1,11 @@
 package com.dienxoaychieu.chat.modules.notification.application;
 
 import com.dienxoaychieu.chat.modules.notification.api.dto.AdminNotificationCreateRequest;
-import com.dienxoaychieu.chat.modules.notification.domain.NotificationTargetEnum;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.enums.RoleEnum;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.ForbiddenException;
+import com.dienxoaychieu.chat.modules.notification.domain.enums.NotificationTargetEnum;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.modules.user.domain.enums.RoleEnum;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.ForbiddenException;
 import org.springframework.stereotype.Component;
 
 // Kiểm tra quyền và dữ liệu tạo thông báo quản trị hệ thống

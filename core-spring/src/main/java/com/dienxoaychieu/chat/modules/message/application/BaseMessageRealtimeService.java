@@ -1,8 +1,8 @@
 package com.dienxoaychieu.chat.modules.message.application;
 
-import com.dienxoaychieu.chat.shared.realtime.events.MessageRealtimeEvents;
-import com.dienxoaychieu.chat.shared.realtime.transport.BaseRealtimeService;
-import com.dienxoaychieu.chat.shared.realtime.transport.RealtimeDestinations;
+import com.dienxoaychieu.chat.infrastructure.realtime.events.MessageRealtimeEvents;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.BaseRealtimeService;
+import com.dienxoaychieu.chat.infrastructure.realtime.transport.RealtimeDestinations;
 import lombok.RequiredArgsConstructor;
 
 // Lớp nền tảng dùng chung để phát các sự kiện realtime liên quan tới tin nhắn phòng chat

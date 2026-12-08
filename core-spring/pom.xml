@@ -150,24 +150,37 @@
 	            </executions>
 	        </plugin>
 
-	        <!-- Xuất file openapi.json ra thư mục contracts/rest -->
+	        <!-- Xuất riêng file openapi-user.json và openapi-admin.json ra thư mục contracts/rest -->
 	        <plugin>
 	            <groupId>org.springdoc</groupId>
 	            <artifactId>springdoc-openapi-maven-plugin</artifactId>
 	            <version>1.4</version>
 	            <executions>
 	                <execution>
-	                    <id>integration-test</id>
+	                    <id>generate-user-openapi</id>
+	                    <phase>integration-test</phase>
 	                    <goals>
 	                        <goal>generate</goal>
 	                    </goals>
+	                    <configuration>
+	                        <apiDocsUrl>http://localhost:8080/v3/api-docs/user</apiDocsUrl>
+	                        <outputFileName>openapi-user.json</outputFileName>
+	                        <outputDir>${project.basedir}/../contracts/rest</outputDir>
+	                    </configuration>
+	                </execution>
+	                <execution>
+	                    <id>generate-admin-openapi</id>
+	                    <phase>integration-test</phase>
+	                    <goals>
+	                        <goal>generate</goal>
+	                    </goals>
+	                    <configuration>
+	                        <apiDocsUrl>http://localhost:8080/v3/api-docs/admin</apiDocsUrl>
+	                        <outputFileName>openapi-admin.json</outputFileName>
+	                        <outputDir>${project.basedir}/../contracts/rest</outputDir>
+	                    </configuration>
 	                </execution>
 	            </executions>
-	            <configuration>
-	                <apiDocsUrl>http://localhost:8080/v3/api-docs</apiDocsUrl>
-	                <outputFileName>openapi.json</outputFileName>
-	                <outputDir>${project.basedir}/../contracts/rest</outputDir>
-	            </configuration>
 	        </plugin>
 	    </plugins>
 	</build>

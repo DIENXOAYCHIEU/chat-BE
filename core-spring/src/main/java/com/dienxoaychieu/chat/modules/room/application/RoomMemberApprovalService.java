@@ -1,19 +1,19 @@
 package com.dienxoaychieu.chat.modules.room.application;
 
-import com.dienxoaychieu.chat.modules.room.api.RoomMapper;
+import com.dienxoaychieu.chat.modules.room.api.mapper.RoomMapper;
 import com.dienxoaychieu.chat.modules.room.api.dto.request.RoomMemberApprovalRequest;
 import com.dienxoaychieu.chat.modules.room.api.dto.response.RoomMemberResponse;
-import com.dienxoaychieu.chat.modules.room.broker.RoomMemberCacheService;
-import com.dienxoaychieu.chat.modules.room.domain.MemberRoleEnum;
-import com.dienxoaychieu.chat.modules.room.domain.MemberStatusEnum;
-import com.dienxoaychieu.chat.modules.room.domain.Room;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetail;
-import com.dienxoaychieu.chat.modules.room.domain.RoomDetailRepository;
+import com.dienxoaychieu.chat.modules.room.application.port.RoomMemberCachePort;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberRoleEnum;
+import com.dienxoaychieu.chat.modules.room.domain.enums.MemberStatusEnum;
+import com.dienxoaychieu.chat.modules.room.domain.model.Room;
+import com.dienxoaychieu.chat.modules.room.domain.model.RoomDetail;
+import com.dienxoaychieu.chat.modules.room.domain.repository.RoomDetailRepository;
 import com.dienxoaychieu.chat.modules.user.application.UserQueryService;
-import com.dienxoaychieu.chat.modules.user.domain.User;
-import com.dienxoaychieu.chat.shared.exceptions.BadRequestException;
-import com.dienxoaychieu.chat.shared.exceptions.ResourceNotFoundException;
-import com.dienxoaychieu.chat.shared.web.interfaces.IUpdate;
+import com.dienxoaychieu.chat.modules.user.domain.model.User;
+import com.dienxoaychieu.chat.common.exception.BadRequestException;
+import com.dienxoaychieu.chat.common.exception.ResourceNotFoundException;
+import com.dienxoaychieu.chat.common.usecase.UpdateUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,14 +21,14 @@ import org.springframework.transaction.annotation.Transactional;
 // Duyệt hoặc từ chối yêu cầu tham gia nhóm qua link mời
 @Service("roomMemberApprovalService")
 @RequiredArgsConstructor
-public class RoomMemberApprovalService implements IUpdate<RoomMemberResponse, RoomMemberApprovalRequest> {
+public class RoomMemberApprovalService implements UpdateUseCase<RoomMemberResponse, RoomMemberApprovalRequest> {
 
     private final RoomDetailRepository roomDetailRepository;
     private final RoomQueryService baseRoomService;
     private final UserQueryService baseUserService;
     private final RoomMemberValidator roomMemberValidator;
     private final RoomNotificationHelper roomNotificationHelper;
-    private final RoomMemberCacheService roomMemberCacheService;
+    private final RoomMemberCachePort roomMemberCachePort;
     private final RoomMapper roomMapper;
     private final RoomLockValidator roomLockValidator;
 
@@ -59,7 +59,7 @@ public class RoomMemberApprovalService implements IUpdate<RoomMemberResponse, Ro
 
         RoomDetail savedDetail = roomDetailRepository.save(targetDetail);
         if (request.getStatus() == MemberStatusEnum.APPROVED) {
-            roomMemberCacheService.syncRoomMembers(room.getId());
+            roomMemberCachePort.syncRoomMembers(room.getId());
         }
 
         roomNotificationHelper.notifyJoinRequestDecision(room, admin, savedDetail.getUser(), request.getStatus());

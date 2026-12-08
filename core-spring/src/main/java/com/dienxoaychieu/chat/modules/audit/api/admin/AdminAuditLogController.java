@@ -2,8 +2,8 @@ package com.dienxoaychieu.chat.modules.audit.api.admin;
 
 import com.dienxoaychieu.chat.modules.audit.api.dto.AdminAuditLogResponse;
 import com.dienxoaychieu.chat.modules.audit.application.AdminAuditLogService;
-import com.dienxoaychieu.chat.modules.audit.domain.AuditActionEnum;
-import com.dienxoaychieu.chat.shared.web.SuccessResponse;
+import com.dienxoaychieu.chat.modules.audit.domain.enums.AuditActionEnum;
+import com.dienxoaychieu.chat.common.web.SuccessResponse;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

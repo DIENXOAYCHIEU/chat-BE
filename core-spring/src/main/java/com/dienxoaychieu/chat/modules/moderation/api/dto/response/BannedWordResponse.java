@@ -1,6 +1,6 @@
 package com.dienxoaychieu.chat.modules.moderation.api.dto.response;
 
-import com.dienxoaychieu.chat.modules.moderation.domain.ViolationCategoryEnum;
+import com.dienxoaychieu.chat.modules.moderation.domain.enums.ViolationCategoryEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
